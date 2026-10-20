@@ -197,6 +197,8 @@ Reorientación completa tras reunión con el tutor. Detalle completo en `00_CONT
 
 ## 2026-09-19 — Truncador de flujos (`src/capture/pcap_truncator.py`)
 
+> **SUSTITUIDO por** «Decisión: fronteras de conexión tomadas de Zeek y un pcap por ocurrencia de 5-tupla (2026-10-05)» y «Asignación en orden de llegada y cierre de la validación del truncador (2026-10-05)». El truncador ya no usa `FlowManager` ni timeouts propios: las fronteras salen del conn.log de referencia.
+
 Primera y única pieza de código propio del TFG en la nueva orientación: `truncate_pcap(pcap_entrada, pcap_salida, n)` copia un pcap dejando solo los primeros `n` paquetes de cada flujo TCP/UDP, para poder pasar ese pcap truncado por Zeek y medir qué tan pronto se detecta cada ataque.
 
 **Reutiliza `FlowManager` sin modificarlo**, tal como pedía el plan ("se conserva, no se toca todavía"). El reto técnico fue que `FlowManager.process_packet(...)` no devuelve el objeto `Flow` que acaba de tocar, y el truncador necesita saber, paquete a paquete, cuántos lleva ya ese flujo para decidir si lo escribe o lo descarta. Solución sin tocar `FlowManager`: tras llamar a `process_packet(...)`, se busca el `Flow` correspondiente leyendo directamente el diccionario público `flow_manager.flows` con la misma clave/clave-inversa que `FlowManager` ya calcula internamente (duplicar ese cálculo de tupla de 5 elementos es inevitable sin tocar el fichero, pero es solo la construcción de la tupla — toda la lógica real de agrupación, expiración por timeout y barrido periódico sigue viviendo enteramente dentro de `FlowManager`, sin duplicar nada de eso). `Flow.packet_count` ya existía y cuenta paquetes en ambas direcciones, así que sirve directamente como "posición de este paquete dentro de su flujo" sin añadir ningún campo nuevo a `Flow`.
@@ -222,6 +224,8 @@ Todos los tests pasan. Se comprobó además que ni `Flow`, ni `FlowManager`, ni 
 
 ## 2026-09-19 — El timeout del truncador tiene que coincidir con el de Zeek, no con el de CICFlowMeter/Argus
 
+> **SUSTITUIDO por** «Decisión: fronteras de conexión tomadas de Zeek y un pcap por ocurrencia de 5-tupla (2026-10-05)». El truncador ya no aplica timeouts; además, el `tcp_inactivity_timeout` de Zeek 9.0 es 5 min, no 5 días («Truncador v2»).
+
 Problema detectado (por el usuario, no por los tests): `FlowManager` traía el timeout de inactividad de 120 s tomado de CICFlowMeter/Argus, pero **Zeek usa timeouts muy distintos** — por defecto, varios días de inactividad para TCP (`tcp_inactivity_timeout`). Si el truncador hubiera seguido usando 120 s por defecto, una conexión TCP real con una pausa de solo un par de minutos se habría visto como **dos flujos** (N paquetes cada uno, 2N en total) mientras que Zeek, al procesar el mismo pcap, la habría visto como **una sola conexión** (2N paquetes reales). El número de flujos — y por tanto el contenido exacto de cada pcap truncado a N — dejaría de corresponder con lo que Zeek reporta en `conn.log`, invalidando la comparación central del experimento (cuántos paquetes hacen falta para detectar cada ataque, medido sobre lo que Zeek ve).
 
 El test 5 (N muy grande) no lo detectaba porque con N muy grande no se trunca nada — el bug solo se manifiesta cuando el timeout parte un flujo en dos *antes* de llegar al límite N, y ningún test anterior tenía un hueco de inactividad en su pcap sintético.
@@ -237,6 +241,8 @@ El test 5 (N muy grande) no lo detectaba porque con N muy grande no se trunca na
 **Validación pendiente, y es empírica, no se puede hacer con tests sintéticos.** Ningún test unitario puede demostrar que 5 días es realmente "suficientemente alto" para igualar el comportamiento de Zeek en tráfico real — eso depende de cómo Zeek gestiona timeouts en la práctica (hay más matices: `tcp_attempt_delay`, el manejo de conexiones a medio cerrar, etc., que un valor único de inactividad no captura del todo). La comprobación definitiva, pendiente para cuando haya pcaps reales de CICIDS2017 y Zeek instalado: **procesar el mismo pcap sin truncar con `truncate_pcap(..., n=infinito_practico)` y con Zeek directamente, y comparar el número de flujos que reporta el truncador (`flujos_totales`) contra el número de líneas de `conn.log`.** Si no coinciden, el timeout por defecto del truncador está mal calibrado respecto a Zeek y hay que ajustarlo antes de confiar en ningún resultado del barrido de N.
 
 ## 2026-09-19 — Timeout por protocolo e instrumentación de memoria en el truncador
+
+> **SUSTITUIDO por** «Decisión: fronteras de conexión tomadas de Zeek y un pcap por ocurrencia de 5-tupla (2026-10-05)». Ya no hay `FlowManager` por protocolo ni timeouts en el truncador.
 
 Dos cuestiones abiertas por el cambio de timeout anterior, señaladas por el usuario (no por los tests, que no las cubrían).
 
@@ -343,9 +349,13 @@ Van de `172.16.0.1` a cinco máquinas internas (`192.168.10.5`, `.8`, `.9`, `.14
 
 `src/ml/weka_schema.py` es la **única fuente de dominios** de todos los ARFF del barrido: las declaraciones `@attribute` salen de ahí, nunca de los datos, para que todos los ficheros tengan cabeceras idénticas y sean comparables en Weka. `DOMINIO_SERVICE` se escribe a mano (valores presentes en `ddos_ventana_labeled.csv` con las comas cambiadas por `_`, en orden alfabético, más `none` y `other`).
 
+> **SUSTITUIDO (origen de `DOMINIO_SERVICE`) por** «Referencia J48 con los dos CSV (2026-10-05)»: el dominio se recalcula sobre la unión de `ddos_ventana_labeled.csv` y `benigno_1130_1330_labeled.csv` (valor nuevo: `gssapi_krb_smb`). El resto de este apartado sigue vigente.
+
 `escribir_arff` (en `src/ml/prepare_weka.py`) descarta `EXCLUIDO` y selecciona por lista blanca `proto`, `service`, `conn_state`, siete numéricos y la clase. Los NaN numéricos pasan a 0, y en `service` el NaN pasa a `none` y lo desconocido a `other`. Si `proto`, `conn_state` o la etiqueta tienen un valor fuera de dominio, lanza un error en vez de corregirlo en silencio. Resultado en `data/weka/ddos_full.arff`: 117.268 instancias (94.614 `DDoS`, 22.654 `BENIGN`), 0 valores de `service` cambiados a `other`.
 
 ## Primer J48 sobre el DDoS con flujo completo
+
+> **SUSTITUIDO por** «Referencia J48 con los dos CSV (2026-10-05)», que usa los dos bloques de tráfico y el etiquetado ampliado. Siguen vigentes las columnas excluidas y sus motivos, el tratamiento de NaN y las notas sobre Weka (`-i`, código de salida, locale).
 
 > **Prueba de la cadena, no referencia definitiva.** Este resultado solo demuestra que CSV → ARFF → Weka funciona de punta a punta. Se repetirá cuando se añada el tráfico benigno de otras horas y, si procede, `ampli_conn.zeek`.
 
@@ -502,6 +512,8 @@ Compromiso de la propuesta: "comprobar que trabajar con información parcial no 
 
 ## Truncador v2: copia byte a byte y cierre TCP como Zeek
 
+> **SUSTITUIDO por** «Decisión: fronteras de conexión tomadas de Zeek y un pcap por ocurrencia de 5-tupla (2026-10-05)». Sigue vigente la copia byte a byte con `RawPcapReader`/`RawPcapWriter` y la confirmación de la pérdida LDAP; el cierre TCP por FIN/RST y los timeouts dejan de usarse.
+
 ### Cambios en `src/capture/pcap_truncator.py`
 
 - **Copia byte a byte.** Lee con `RawPcapReader` y escribe con `RawPcapWriter` los bytes originales, con el timestamp y el `wirelen` originales. La 5-tupla y los flags TCP se leen a mano de los bytes (Ethernet, VLAN, IPv4 e IPv6 sin cabeceras de extensión); el paquete nunca se reconstruye. Desaparecen `_asegurar_ethernet` y la reasignación de `.time`. La salida es un pcap clásico con el mismo linktype (Ethernet) y la misma resolución (µs). Con cualquier otro linktype, o con más de una interfaz, lanza un error.
@@ -624,6 +636,8 @@ Los residuos de la regla alternativa son sobre todo UDP al puerto 88 (Kerberos):
 **Pendiente de decisión:** cómo definir la asignación (el apartado A.2 tal como estaba no se cumple en los datos). No se ha ejecutado Zeek ni la validación, y no se ha actualizado `results/validacion_truncador.txt`.
 
 ## Regla de asignación: conexión más reciente con `ts` ≤ t (2026-10-05)
+
+> **SUSTITUIDO por** «Asignación en orden de llegada y cierre de la validación del truncador (2026-10-05)»: la comparación usa T = mayor timestamp visto en la 5-tupla, no el timestamp del propio paquete. Siguen vigentes la investigación de los residuos (fragmentación IP, desorden temporal) y el criterio «cero discrepancias sin causa identificada».
 
 **Decisión.** Cada paquete TCP/UDP se asigna a la **conexión más reciente de su 5-tupla con `ts` ≤ tiempo del paquete** (tolerancia de 1 µs). Sustituye a la regla de intervalos `[ts, ts + duration]`.
 
@@ -866,8 +880,26 @@ El árbol entrenado con todos los datos clasifica bien todas las instancias de e
 | Zeek | 9.0.0 | `/opt/zeek/bin/zeek`, Ubuntu 22.04.1 LTS en WSL |
 | tshark | 3.6.2 (paquete 3.6.2-2) | Ubuntu 22.04.1 LTS en WSL |
 
-## Pendiente
+## Pendiente (actualizado 2026-10-20)
 
-- Exportar los flujos capturados a CSV con columnas comparables a UNSW-NB15, para poder contrastar features extraídas en vivo con el dataset usado en `src/ml/check_dataset.py`.
-- Entrenar un primer modelo de ML sobre UNSW-NB15 (de momento `check_dataset.py` solo inspecciona el dataset).
-- Conectar `src/main.py` (vacío) como punto de entrada real del pipeline completo.
+El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
+
+1. **Propagación de etiquetas y ARFF por N.** Para cada N:
+   - Unir los conn.log de los `occ{k}` y emparejar cada conexión con la de referencia en dos pasos: 5-tupla + `ts` exacto; después, 5-tupla con |diferencia de `ts`| ≤ 10 µs y candidato único.
+   - Exigir emparejamiento 1:1: ninguna conexión de referencia (no EXCLUIDO) ausente, ninguna sobrante ni repetida.
+   - Escribir el ARFF en el **orden del conn.log de referencia**, con un CSV paralelo que guarde la clave de cada fila (uid de referencia, 5-tupla, `ts`). Así todos los ARFF (cada N y el completo) tienen las mismas conexiones en el mismo orden, y las particiones de la validación cruzada son idénticas entre N.
+   - Decidir qué se hace con ICMP y el resto de tráfico que no es TCP/UDP, que el truncador no corta: excluirlo del ARFF o documentar que conserva el flujo completo.
+2. **Script de barrido con semillas.** Para cada N (y el flujo completo), J48, RandomForest y PART con las opciones por defecto de Weka 3.8.6, `-x 10` y `-s 1..10`. Se extrae el F1 por clase de cada ejecución (validada por contenido) y se calculan su media y su desviación típica. Se registra también la semilla propia de RandomForest (`-S`, por defecto 1).
+3. **Cálculo del N mínimo.** Menor N tal que, para ese N y todos los mayores, el F1 medio se mantiene en al menos el 90 / 95 / 99 % del F1 con flujo completo.
+4. **Resúmenes descriptivos:**
+   - por N y clase, la `duration` de las conexiones truncadas (tiempo hasta el paquete N): mediana, p90 y máximo;
+   - por clase, la distribución de `orig_pkts + resp_pkts` en el conn.log completo.
+5. **Comprobaciones adicionales del truncador:**
+   - byte a byte por conexión: los paquetes de cada conexión en el pcap truncado son exactamente sus N primeros, en el mismo orden;
+   - comprobación independiente de Zeek con tshark. La versión instalada (3.6.2) **no tiene** `tcp.stream.pnum`: se cuenta por `tcp.stream`/`udp.stream` con `uniq -c` en cada `occ{k}`, donde cada 5-tupla tiene una sola conexión.
+6. **Etiquetado del martes (SSH-Patator):**
+   - parametrizar `label_conn.py` por escenario (IPs, puerto, ventana, etiqueta, exclusiones), tomando IPs y horarios de la documentación oficial del CIC y de [13];
+   - añadir la regla de intentos sin efecto ("Attempted", Liu et al. 2022), que generaliza `sin_datos`;
+   - recalcular `DOMINIO_SERVICE` y el dominio de clase;
+   - calcular en la validación el umbral de fragmentación fijado (más del 0,1 % de conexiones, o cualquier conexión de ataque).
+7. **Ampliación de características por conexión.** `ampli_conn.zeek` (apartado del 29/09) y zeek-flowmeter (apartado del 05/10) se refieren al **mismo pendiente**: decidir si se enriquece el conn.log estándar con características adicionales. Son dos posibles implementaciones (un script de Zeek propio o el paquete zeek-flowmeter). Ninguna está decidida ni implementada. Mientras no se decida, la referencia J48 no es definitiva.
