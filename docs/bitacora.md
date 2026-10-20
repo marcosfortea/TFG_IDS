@@ -1,0 +1,861 @@
+# Bitácora del TFG
+
+Registro cronológico de decisiones técnicas y cambios, para usar como base al redactar la memoria.
+
+## 2026-09-12 — Corrección de `capturer.py`
+
+- `print(f"IP Origen:", ip_origen)` no interpolaba: la f-string sin `{}` imprimía el texto literal seguido de la variable como argumento aparte de `print`, no un valor formateado dentro de la cadena. Se corrigió a `print(f"IP Origen: {ip_origen}")` en todos los campos.
+- Sin captura, `Ctrl+C` durante `sniff()` producía un traceback sin controlar. Se añadió manejo de `KeyboardInterrupt`.
+- Sin permisos de administrador/root, `sniff()` lanza `PermissionError` con un traceback de Scapy poco claro. Se añadió un mensaje explícito.
+
+## 2026-09-12 — Conexión del pipeline capture → flow → features
+
+Antes de este cambio, `capturer.py` solo imprimía cada paquete por pantalla; `FlowManager` (agrupación en flujos bidireccionales por 5-tupla) y `FeatureExtractor` (duración, tasa, tamaños medios) existían pero no estaban conectados entre sí ni con la captura.
+
+- `process_packet` en `capturer.py` ahora filtra paquetes sin IP o con protocolo distinto de TCP/UDP (que `FlowManager` no soporta) y pasa el resto a una instancia compartida de `FlowManager`.
+- Se añadió `print_summary()`, que al terminar la captura recorre los flujos acumulados y muestra las features calculadas por `FeatureExtractor` para cada uno.
+- Se creó `src/capture/__init__.py`, que faltaba y rompía el import como paquete (`from src.capture.capturer import ...`).
+- Se creó `src/demo_pipeline.py`: una demo que no necesita privilegios de administrador ni tráfico real. Construye paquetes sintéticos en memoria con Scapy (`IP()/TCP()/UDP()`, nunca enviados a la red) y los pasa por el mismo `process_packet`/`print_summary` que usa la captura real, para verificar que la cadena completa (captura → flujo → features) funciona de forma repetible y sin depender del entorno.
+  - Ejecución: `python -m src.demo_pipeline`.
+  - Resultado de prueba: 4 paquetes sintéticos (3 TCP entre las mismas IPs/puertos, 1 UDP sin respuesta) se agruparon correctamente en 2 flujos, con `spkts`/`dpkts` y tamaños medios coherentes con las direcciones forward/backward.
+
+## 2026-09-13 — Instalación y verificación de Npcap
+
+- Sin Npcap, `sniff()` de Scapy no puede capturar en Windows porque no existe ningún driver que exponga las interfaces de red en modo captura/raw — falla al iniciar la captura.
+- Tras instalar Npcap, se verificó su funcionamiento sin necesitar una segunda terminal: `Get-Service npcap` devuelve estado `Running`, y `Get-NetAdapter` confirma que las interfaces (Wi-Fi, Ethernet, adaptadores virtuales de VMware/Cisco AnyConnect) están visibles.
+- Sigue siendo necesario ejecutar `python -m src.capture.capturer` desde una terminal con permisos de administrador — Npcap resuelve la falta de driver, pero no sustituye el requisito de privilegios elevados (ese es el `PermissionError` que ya se maneja en el propio script).
+
+## 2026-09-13 — Exportación de flujos a CSV en tres bloques
+
+Hasta ahora las features solo se imprimían por pantalla (`print_summary`) y se perdían al cerrar el programa; no había forma de persistirlas para entrenar o comparar con UNSW-NB15.
+
+- Se creó `src/features/csv_exporter.py` con `export_flows_to_csv(flows, output_path)`, que recibe una lista de flujos cerrados y escribe un CSV con tres bloques de columnas, fijados ya en nombre y orden aunque no todos tengan datos todavía:
+  - **Identificación** (`flow_id, src_ip, src_port, dst_ip, dst_port, proto_num, start_time, end_time`): nunca se usa como feature del modelo. Se guarda solo para etiquetar y depurar — en un entorno sintético la IP identificaría la máquina atacante y el modelo aprendería la IP en vez del patrón de ataque, así que se excluye deliberadamente del bloque de features. Es un argumento a incluir en la memoria/defensa.
+  - **Etapa de observación** (`stage, observed_pkts, observed_bytes, elapsed_time`): `stage` vale siempre `"full"` en esta fase. Se añade ya la columna, vacía de significado por ahora, para no tener que reescribir el esquema del CSV ni el código de carga cuando en la Fase 3 se introduzcan ventanas parciales (`n1, n2, n3, n5, n10...`).
+  - **Features + etiquetas** (nomenclatura UNSW-NB15: `dur, proto, service, state, spkts, dpkts, sbytes, dbytes, rate, sttl, dttl, sload, dload, sinpkt, dinpkt, sjit, djit, swin, dwin, stcpb, dtcpb, tcprtt, synack, ackdat, smean, dmean, attack_cat, label`): de momento solo las 8 que ya calcula `FeatureExtractor` (`dur, spkts, dpkts, sbytes, dbytes, rate, smean, dmean`) llevan valor; el resto se escribe vacío a propósito, para fijar el esquema completo desde ya y añadir el cálculo del resto por tandas sin volver a tocar el CSV.
+  - Nota para el trabajo futuro: `synack`, `ackdat` y `tcprtt` se derivan del handshake TCP, es decir, están disponibles ya en el tercer paquete del flujo — son candidatas naturales para detección muy temprana (antes de que el flujo termine), lo cual es un argumento a desarrollar en la memoria.
+- `capturer.py` gana `capture_and_export(duration_seconds, output_path)`, que captura durante un tiempo fijo (`sniff(..., timeout=...)`) y exporta los flujos acumulados con `export_flows_to_csv`.
+- Test offline (`src/features/test_csv_exporter.py`): genera flujos sintéticos, exporta a un CSV temporal, y comprueba con asserts que las columnas y el orden coinciden con el esquema, que el número de filas coincide con el número de flujos, que `stage` es siempre `"full"` y que una feature no implementada (`attack_cat`) queda vacía. No necesita permisos ni tráfico real.
+- Test manual con tráfico real (`src/capture/test_capture_export_live.py`): captura 30 segundos de tráfico local, exporta a `flows_test.csv` y comprueba con `pandas.read_csv` que el número de filas coincide con el número de flujos cerrados. Requiere administrador/root y Npcap, por lo que no se ejecuta en automático — hay que correrlo manualmente con `python -m src.capture.test_capture_export_live`.
+
+## 2026-09-13 — Lectura de pcaps (UNSW-NB15) sin captura en vivo
+
+El dataset UNSW-NB15 se distribuye también como pcaps de tráfico ya etiquetado (~1 GB cada uno). Hasta ahora el pipeline solo aceptaba paquetes en vivo desde `sniff()`; para poder generar CSVs de entrenamiento a partir de esos pcaps hacía falta una ruta de entrada alternativa que reutilizase el mismo `FlowManager`/`FeatureExtractor`/`export_flows_to_csv`.
+
+- `FlowManager.close_all_flows()` (nuevo): vacía `self.flows` y devuelve la lista de flujos acumulados. Hasta ahora `FlowManager` no tenía ningún concepto de "cerrar" un flujo — simplemente los acumulaba indefinidamente en el diccionario. Al terminar de leer un pcap no hay más paquetes que puedan llegar, así que todos los flujos abiertos se consideran cerrados en ese punto.
+- `capturer.process_packet(packet, manager=None)`: se le añadió el parámetro opcional `manager` (por defecto el `FlowManager` global del módulo) para poder reutilizar exactamente la misma lógica de parseo de paquetes (extraer IPs/puertos/protocolo desde el objeto Scapy) tanto desde la captura en vivo como desde la lectura de un pcap, sin duplicar código.
+- `src/capture/pcap_reader.py` — `read_pcap_and_export(pcap_path, output_path)`: crea un `FlowManager` propio (aislado del de la captura en vivo), itera el pcap con `PcapReader` (no `rdpcap`) para no cargar el fichero completo en memoria — importante porque los pcaps de UNSW-NB15 pesan del orden de 1 GB y `rdpcap` los cargaría enteros en RAM de golpe —, alimenta cada paquete al `FlowManager`, y al llegar al final cierra todos los flujos pendientes y los exporta con `export_flows_to_csv`.
+- Test (`src/capture/test_pcap_reader.py`): genera un pcap sintético en disco con `wrpcap` (3 flujos conocidos: TCP con 2 paquetes forward + 1 backward, UDP con 1 paquete sin respuesta, TCP con 1 forward + 1 backward), lo lee con `read_pcap_and_export`, y comprueba con asserts que el CSV resultante tiene el número de filas esperado y que `spkts`/`dpkts` de cada flujo coinciden exactamente con los paquetes construidos. No necesita red ni permisos de administrador — es una prueba totalmente offline sobre fichero.
+
+## 2026-09-13 — Cierre de flujos por inactividad, contador de paquetes y más casos de test
+
+**Timestamps del paquete, no reloj del sistema.** Antes, `Flow.start_time`/`end_time` se fijaban con `time.time()`: en captura en vivo eso era razonable, pero al leer un pcap con `PcapReader` los paquetes se procesan casi instantáneamente uno detrás de otro, así que `duration()` habría dado siempre ~0 independientemente del tiempo real transcurrido entre paquetes en la red. Se cambió `Flow.add_packet(packet_size, direction, timestamp=None)` para que `start_time`/`end_time` se fijen con el timestamp del paquete (si no se pasa ninguno, cae a `time.time()` para no romper las llamadas existentes). `capturer.process_packet` ahora extrae `float(packet.time)` — en Scapy es el timestamp real de captura tanto en `sniff()` en vivo como en `PcapReader` (viene de la cabecera del frame del pcap) — y lo pasa hasta `Flow`.
+
+**Cierre por timeout de inactividad (`FlowManager`).** Un flujo no tiene forma de saber que "ha terminado" salvo por inferencia: si no llega ningún paquete suyo durante mucho tiempo, se asume cerrado. Se añadió `FlowManager(timeout_seconds=120)` (constante `DEFAULT_TIMEOUT_SECONDS`, el valor que usan CICFlowMeter y Argus — defendible y comparable en la memoria). En cada paquete procesado, antes de buscar su flujo, `_expire_inactive_flows(timestamp)` recorre los flujos abiertos y mueve a `self.closed_flows` los que llevan más de `timeout_seconds` sin recibir un paquete (comparando contra el timestamp del paquete actual, no un reloj independiente — es la única noción de tiempo disponible al leer un pcap). Si después llega un paquete con la misma 5-tupla, como esa entrada ya no está en `self.flows`, se crea un flujo nuevo: por eso un hueco largo en la misma conexión genera dos filas en el CSV, no una. `close_all_flows()` ahora devuelve `closed_flows + flujos aún abiertos` y limpia ambos, así que sigue siendo el único método que hay que llamar al terminar de leer el fichero para no perder ningún flujo (ni los cerrados por timeout durante la lectura, ni los que seguían abiertos al llegar al final).
+  - Nota de rendimiento: `_expire_inactive_flows` recorre todos los flujos abiertos en cada paquete (O(n) por paquete). Es correcto pero no óptimo si hay muchísimos flujos concurrentes; queda marcado con un comentario `ponytail:` en el código como candidato a optimizar con una cola ordenada por última actividad si algún pcap grande de UNSW-NB15 lo necesita.
+  - `capture_and_export` (captura en vivo) también se cambió para exportar con `flow_manager.close_all_flows()` en vez de `list(flow_manager.flows.values())`, para no perder los flujos que hayan expirado por timeout durante una captura larga.
+
+**Contador de paquetes.** `capturer.process_packet` ahora devuelve un motivo (`"procesado"`, `"no_ip"`, `"no_tcp_udp"`, `"malformado"`, esta última si la extracción de campos lanza una excepción inesperada) en vez de simplemente `return`. `read_pcap_and_export` en `pcap_reader.py` tabula esos motivos y ahora devuelve `(flows, counters)` en vez de solo `flows`, e imprime el desglose (leídos, procesados, descartados por motivo) al terminar.
+
+**Test ampliado (`src/capture/test_pcap_reader.py`)**, todo con pcaps sintéticos generados con `wrpcap`, fijando el timestamp de cada paquete manualmente (`packet.time = ...`) para controlar exactamente los huecos de tiempo sin tener que esperar de verdad ni depender del reloj de la máquina:
+  - Flujo unidireccional (solo origen→destino) → `dpkts == 0`.
+  - Flujo de un solo paquete → una fila, `dur == 0` exacto (posible precisamente porque `start_time`/`end_time` ahora usan el timestamp del paquete: con un único paquete ambos valen lo mismo).
+  - Paquete ARP mezclado con paquetes TCP → se cuenta como descartado (`sin_ip`), y el resto de paquetes se procesan sin excepción. Los paquetes de esta prueba se generan con capa `Ether()` de por medio (no solo `IP()/TCP()` sueltos) porque un pcap tiene un único linktype global: mezclar tramas Ethernet con paquetes IP "crudos" en el mismo fichero haría que Scapy interpretase mal unos u otros al releerlos.
+  - Misma 5-tupla con un hueco mayor que `DEFAULT_TIMEOUT_SECONDS` entre dos paquetes → se generan dos flujos separados (2 filas), validando el cierre por timeout.
+  - Los tres casos del test anterior (3 flujos conocidos) se conservan como caso de regresión.
+
+Todos los tests pasan sin red ni privilegios de administrador. También se reejecutaron `demo_pipeline`, `test_csv_exporter`, `test_directions` y `test_feature_extractor` para confirmar que el cambio de firma (`timestamp` opcional) no rompe nada. `test_flow.py` y `test_manager.py` ya fallaban antes de esta sesión por un import roto (`from flow...` en vez de `from src.flow...`) — no relacionado con este cambio, queda pendiente de corregir si se pide.
+
+## 2026-09-13 — Imports rotos arreglados y barrido de timeout pasado a periódico
+
+**A. `test_flow.py` y `test_manager.py`.** Los dos importaban con `from flow...` en vez de `from src.flow...`, algo que ya estaba roto antes de esta sesión (no lo causó ningún cambio reciente) y que los dejaba fuera de cualquier ejecución de la batería de tests. Se corrigió el import en ambos. `test_flow.py` además llamaba a `flow.add_packet(1000)` sin el argumento `direction`, que nunca ha tenido valor por defecto — se completó como `add_packet(1000, "forward")`. `test_manager.py` no necesitó más cambios: como `Flow.add_packet` y `FlowManager.process_packet` reciben `timestamp` como parámetro opcional, las llamadas antiguas sin timestamp siguen funcionando igual que antes. Los dos tests se ejecutaron y pasan.
+
+**B. El barrido de inactividad recorría todos los flujos, pero en cada paquete.** La sesión anterior implementó correctamente que el barrido revisa *todos* los flujos abiertos (no solo el del paquete entrante), así que un flujo inactivo sí llegaba a expirar — pero al ejecutarse en cada llamada a `process_packet`, el coste era O(n) por paquete, con n = número de flujos concurrentes. Con pcaps de UNSW-NB15 de ~1 GB y potencialmente cientos de miles de flujos abiertos a la vez, eso habría anulado la ventaja de usar `PcapReader` en modo iterador: la lectura sería O(1) en memoria pero el procesado se volvería cuadrático en el peor caso.
+
+Se cambió a un barrido periódico: `FlowManager` ahora acepta `sweep_interval` (por defecto `DEFAULT_SWEEP_INTERVAL = 1000`) y solo llama a `_expire_inactive_flows` cada `sweep_interval` paquetes procesados, no en cada uno. Que un flujo tarde hasta `sweep_interval` paquetes en expirar formalmente no afecta a la corrección final: `close_all_flows()` sigue recogiendo al terminar el fichero cualquier flujo que quedara sin barrer, así que ningún flujo se pierde ni se exporta de menos — solo cambia el momento en que la memoria se libera durante la lectura, que es justamente lo que hacía falta optimizar.
+
+- `read_pcap_and_export` gana el parámetro opcional `sweep_interval`, que reenvía al `FlowManager` que crea internamente.
+- El caso 4 del test (`test_pcap_reader.py`, hueco > timeout en la misma 5-tupla) tuvo que pasar `sweep_interval=1` explícitamente: con el valor por defecto de 1000 y solo 3 paquetes en ese pcap sintético, el barrido nunca se habría llegado a disparar dentro del test. `sweep_interval=1` reproduce el barrido por-paquete de antes, que es lo que hace falta para un pcap tan pequeño; en producción se deja el valor por defecto.
+
+Se reejecutó toda la batería de tests (`test_pcap_reader`, `test_csv_exporter`, `test_flow`, `test_manager`, `test_directions`, `test_feature_extractor`, `demo_pipeline`) y todos pasan.
+
+## 2026-09-13 — Nuevas features (proto, sttl, dttl, sload, dload) y fix de conteo de bytes (Argus/UNSW-NB15)
+
+**Bug de conteo de bytes, encontrado al verificar lo pedido.** `capturer.py` calculaba `longitud = len(packet)`, que en Scapy mide la trama completa tal como se capturó: si el paquete viene con cabecera Ethernet (siempre, tanto en `sniff()` en vivo como en un pcap real de NIC), esos 14 bytes de Ethernet se sumaban a `sbytes`/`dbytes`. Argus — y por tanto UNSW-NB15, que se generó con Argus — cuenta el tamaño **a nivel IP** (cabecera IP + payload, sin la capa de enlace). Con el bug, cualquier comparación de `sbytes`/`dbytes`/`sload`/`dload` contra el dataset oficial en la Fase 3 habría estado sistemáticamente desviada en +14 bytes por paquete. Se cambió a medir la longitud a partir de la capa IP en vez de la trama completa.
+  - Primer intento, `packet[IP].len` (el campo "Total Length" de la propia cabecera IP): correcto para tráfico real (capturado o leído de un pcap, donde el paquete siempre está disecado desde bytes de verdad), pero **rompió `demo_pipeline.py`**, que construye paquetes en memoria con `IP()/TCP()` y los pasa directamente a `process_packet` sin serializarlos nunca. En Scapy, `.len` es un campo calculado que vale `None` hasta que el paquete se serializa y **se vuelve a disecar** desde esos bytes (serializar solo no basta: `bytes(pkt)` no reescribe `pkt.len`). Al ser `None`, la comparación `packet_size < 0` en `FlowManager.process_packet` lanzaba `TypeError`, capturado por el `except Exception` genérico como "malformado" — resultado: 0 flujos exportados en la demo, sin ningún error visible.
+  - Se cambió a `len(packet[IP])`: mide lo mismo (bytes desde la capa IP en adelante) pero lo calcula al vuelo construyendo la representación en bytes de esa capa, así que funciona igual de bien con paquetes recién creados en memoria que con paquetes disecados desde una captura real. Verificado que da el mismo valor (40 bytes para un `IP()/TCP()` sin payload ni opciones) en ambos casos.
+  - Moraleja para la memoria: cualquier feature calculada a partir del tamaño de paquete debe medirse igual en captura en vivo, en lectura de pcap **y** en cualquier prueba sintética en memoria — los tres caminos pasan por el mismo `process_packet`, pero Scapy no garantiza que todos los campos de un paquete tengan el mismo comportamiento en los tres casos.
+
+**Features nuevas en `FeatureExtractor`:**
+- `proto`: `flow.protocol.lower()` — para que coincida con la nomenclatura en minúsculas de UNSW-NB15 (`tcp`, `udp`...).
+- `sttl` / `dttl`: TTL del **primer** paquete de cada dirección, no la media — en UNSW-NB15 es prácticamente constante dentro de un mismo flujo, así que promediar no aportaría nada y complicaría el cálculo. `Flow` ahora recibe `ttl` en `add_packet(packet_size, direction, timestamp=None, ttl=None)` y solo lo guarda la primera vez que ve un paquete en cada dirección (`self.sttl`/`self.dttl` empiezan en `None`). Si una dirección no ha visto ningún paquete (flujo unidireccional), `FeatureExtractor` expone `0` en vez de `None`, para no romper la exportación a CSV ni el `pandas.read_csv` posterior.
+- `sload` / `dload`: bits por segundo (`sbytes * 8 / dur`, `dbytes * 8 / dur`). Decisión: si `dur == 0` (un flujo de un único paquete, que es el único caso en que puede pasar dado que `dur` usa el timestamp del primer y último paquete), el valor se fija explícitamente a `0`, nunca `inf` ni `NaN` — dividir por cero en este contexto no tiene una "tasa por segundo" que reportar, y dejar pasar un `inf`/`NaN` al CSV rompería silenciosamente cualquier librería de ML aguas abajo que no lo espere explícitamente.
+- `capturer.process_packet` ahora también extrae `ttl = packet[IP].ttl` y lo pasa hasta `Flow` a través de `FlowManager.process_packet(..., ttl=None)`. A diferencia de `.len`, el campo `ttl` de Scapy sí tiene un valor por defecto real (64) incluso en paquetes recién construidos sin serializar, así que no sufre el mismo problema que `.len`.
+- `csv_exporter.py`: `proto, sttl, dttl, sload, dload` pasan de columnas vacías a columnas con valor real en `_IMPLEMENTED_FEATURES`.
+
+**Test (`src/capture/test_pcap_reader.py`, casos 1, 2 y 5 nuevo):**
+- Caso 1 (unidireccional) ampliado: además de `dpkts == 0`, ahora comprueba `dttl == 0` y `dload == 0`.
+- Caso 2 (un solo paquete) ampliado: además de `dur == 0`, comprueba `sload == 0` y `dload == 0`.
+- Caso 5 (nuevo): flujo con bytes y timestamps elegidos a mano — 2 paquetes TCP/IP sin payload ni opciones (40 bytes cada uno, verificado con `PcapReader`, no asumido) hacia un lado y 1 hacia el otro, con timestamps que dan `dur = 2.0 s` exactos. Se comprueba que `sload == 320.0` y `dload == 160.0` bit/s exactamente (`sbytes=80`, `dbytes=40`), además de `proto == "tcp"` y `sttl == dttl == 64` (el TTL por defecto de Scapy).
+
+Toda la batería de tests (`test_pcap_reader`, `test_csv_exporter`, `demo_pipeline`, `test_flow`, `test_manager`, `test_directions`, `test_feature_extractor`) se reejecutó tras el arreglo del bug de `len(packet[IP])` y todo pasa.
+
+## 2026-09-16 — Fase 2, paso 1: inspección de UNSW-NB15 train/test
+
+`src/ml/inspect_dataset.py` (creado por el usuario, reemplaza a `check_dataset.py`).
+
+**Forma de los conjuntos** — coincide con lo esperado, confirma que es el dataset oficial correcto:
+- TRAIN: `(175341, 45)`
+- TEST: `(82332, 45)`
+- 45 columnas, con `attack_cat` y `label` al final (misma lista que ya se había visto en `check_dataset.py`).
+
+**Distribución de clases (`attack_cat`)** — desbalance fuerte, como se esperaba:
+
+| Clase | train (filas) | train (%) | test (filas) | test (%) |
+|---|---|---|---|---|
+| Normal | 56000 | 31.94 | 37000 | 44.94 |
+| Generic | 40000 | 22.81 | 18871 | 22.92 |
+| Exploits | 33393 | 19.04 | 11132 | 13.52 |
+| Fuzzers | 18184 | 10.37 | 6062 | 7.36 |
+| DoS | 12264 | 6.99 | 4089 | 4.97 |
+| Reconnaissance | 10491 | 5.98 | 3496 | 4.25 |
+| Analysis | 2000 | 1.14 | 677 | 0.82 |
+| Backdoor | 1746 | 1.00 | 583 | 0.71 |
+| Shellcode | 1133 | 0.65 | 378 | 0.46 |
+| Worms | 130 | 0.07 | 44 | 0.05 |
+
+**Las proporciones train/test NO son parecidas**, y no por simple ruido de muestreo: si el split fuera una partición aleatoria estratificada, cada clase debería aparecer en test con un recuento cercano a `filas_train * (82332/175341) ≈ filas_train * 0.4696`. Al comprobarlo:
+- `Normal` aparece en test un ~41% por encima de lo esperado (más peso relativo en test).
+- `Generic` aparece casi exactamente como lo esperado (ratio ≈ 1.0).
+- Las 8 clases restantes (`Exploits, Fuzzers, DoS, Reconnaissance, Analysis, Backdoor, Shellcode, Worms`) aparecen todas con un recuento ≈ 0.71 veces el esperado — de forma sorprendentemente uniforme entre sí, pero sistemáticamente por debajo.
+
+Conclusión para tener en cuenta al evaluar modelos en la Fase 2: el cambio de proporciones entre train y test (sobre todo el peso mucho mayor de `Normal` en test) puede mover las métricas agregadas (accuracy, precision/recall por clase) solo por el cambio de base rate, no por diferencias reales de generalización del modelo. Al interpretar resultados hay que mirar métricas por clase (F1 por clase, matriz de confusión), no solo el agregado.
+
+## 2026-09-16 — Fase 2, pasos 1-6: inspección completa de `inspect_dataset.py`
+
+Script ampliado con todos los pasos pedidos (tabla comparativa train/test, tipos/nulos/rangos, categóricas, cobertura train/test, fuga de información, ficheros auxiliares). Ejecutado entero sin errores ni warnings. Resumen de lo que importa para decisiones de la Fase 2 (el detalle completo, columna a columna, está en la salida del script, no se transcribe aquí entero):
+
+**Paso 2 — buenas noticias para el preprocesado**: cero nulos, cero valores negativos, cero infinitos y cero columnas numéricas constantes en las 45 columnas de train. Tampoco hay celdas vacías o solo-espacios en `proto`, `service`, `state` ni `attack_cat`. El problema de `ct_ftp_cmd` con espacios en blanco que avisó el tutor **no aparece** en `UNSW_NB15_training-set.csv`/`testing-set.csv` — esa columna ya viene como `int64` limpio en estos ficheros concretos (train/test-set, no los csv en bruto `UNSW-NB15_1-4.csv`, que no se han inspeccionado celda a celda todavía).
+
+**Paso 3/4 — categóricas, cobertura train/test**: `proto` tiene 133 valores en train y 131 en test; `icmp` y `rtp` solo aparecen en train, nunca en test (dirección inofensiva: un encoder ajustado con train nunca verá esos dos valores en test). `state` es el caso preocupante: `ACC` y `CLO` aparecen en **test pero no en train** (afectan a 5 filas de test, 0.01%) — si se ajusta un `OneHotEncoder` (o similar) solo con las categorías de train, esas filas producirían una categoría no vista en inferencia. Hay que usar `handle_unknown="ignore"` (o equivalente) al codificar `state`, no dar por hecho que train cubre todo el vocabulario de test.
+
+**Paso 5 — fuga de información, el hallazgo más importante de esta sesión**:
+- `attack_cat` vs `label`: consistente al 100% (`label=0` solo en `Normal`, `label=1` en el resto) — sin sorpresas, confirma que `label` es derivado directamente de `attack_cat`.
+- **`id` no es una clave global ni debe usarse como feature.** Es simplemente el número de fila dentro de cada fichero: train va de 1 a 175341 (su propio `shape[0]`) y test va de 1 a 82332 — **vuelve a empezar en 1**, no continúa la numeración de train. Además, agrupando por `attack_cat`, el rango de `id` de `Generic` (117205–175341) no se solapa nada con el de `Normal` (1–115964): los ficheros **no están barajados aleatoriamente**, hay bloques de categorías concentrados en ciertos rangos de `id`. Consecuencia práctica: si en la Fase 2 se hace cualquier partición manual adicional (p.ej. validación dentro de train), hay que barajar explícitamente (`shuffle=True` / `train_test_split` con `shuffle`) y nunca usar `id` como feature — codificaría directamente el orden de concatenación del fichero, que está correlacionado con la clase.
+- **Duplicados masivos dentro de cada split, ignorando `id`**: 67601 filas duplicadas en train (~38.5% del total) y 26387 en test (~32.1%). Es decir, más de un tercio de las filas de train son copias exactas (en las 44 columnas de features) de otra fila del propio train. Esto es una característica conocida de UNSW-NB15 (muchos flujos de un mismo tipo de tráfico producen el mismo vector de características), no un error de este script — pero es crítico tenerlo en cuenta: cualquier validación cruzada aleatoria dentro de train sin deduplicar filtraría virtualmente las mismas filas entre entrenamiento y validación, inflando las métricas de forma artificial.
+- **Fuga train↔test real, no solo dentro de cada split**: 4247 filas de test (~5.16% del test) son idénticas, columna a columna (sin `id`), a alguna fila de train. El split oficial train/test de UNSW-NB15 no es perfectamente disjunto en el espacio de features. Es una limitación conocida y citable del dataset (mencionada en la literatura sobre UNSW-NB15), no algo introducido aquí. Hay que documentarlo como limitación en la memoria y decidir en la Fase 2 si se reportan también métricas sobre una versión deduplicada del split, además de las del split oficial.
+
+**Paso 6 — ficheros auxiliares**:
+- `NUSW-NB15_features.csv` (latin-1, se confirma que UTF-8 falla con `UnicodeDecodeError` como avisó el tutor) documenta el esquema de **49 columnas** de los csv en bruto (`UNSW-NB15_1.csv`...`_4.csv`): incluye `srcip, sport, dstip, dsport, Stime, Ltime` y usa nombres con mayúsculas distintas a los de train/test-set (`Sload` vs `sload`, `Spkts` vs `spkts`...) e incluso un nombre con typo (`ct_src_ ltm`, con espacio). **Es un esquema distinto al de `UNSW_NB15_training-set.csv`/`testing-set.csv`** (45 columnas, sin IP/puertos/timestamps, con `id` en su lugar) — los 45 de train/test-set son una versión ya derivada/curada de estas 49. Relevante para la Fase 3: al procesar los pcaps y comparar contra estos csv en bruto o contra Argus, hay que mapear nombres (case-insensitive + el typo del espacio) y tener presente que `srcip/dstip/sport/dsport` sí existen ahí (útiles para el emparejamiento por 5-tupla con el GT), a diferencia de train/test-set.
+- `UNSW-NB15_1.csv`: confirmado que no tiene cabecera (`header=None` necesario) y tiene 49 columnas, consistente con `NUSW-NB15_features.csv`. La columna 47 (`attack_cat`) sale `NaN` para tráfico normal en vez de una cadena vacía, y la 48 (`label`) es `0`/`1` — a tener en cuenta al parsear en la Fase 3.
+
+## 2026-09-16 — Cierre del paso 1: conflictos de etiqueta y cobertura de categóricas
+
+**Conflictos de etiqueta (mismo vector de features en `feature_cols` = todas las columnas menos `id`, `attack_cat`, `label`, distinta `attack_cat`).** Para no agrupar el dataset entero por rendimiento, primero se filtran solo las filas duplicadas en `feature_cols` (`duplicated(keep=False)`) y se agrupa solo sobre esas.
+
+- **train**: 1772 grupos de vectores idénticos con más de una clase, 30528 filas afectadas (17.41% del total). **Techo teórico de accuracy: 90.75%** (sumando, por cada grupo, el recuento de su clase mayoritaria, y contando enteras las filas sin duplicado, todo dividido entre el total de filas).
+- **test**: 575 grupos en conflicto, 8809 filas (10.7%). Techo teórico: 93.6%.
+- Es un límite duro del propio dataset, no del modelo: con este conjunto de 41 features, ningún clasificador —por bueno que sea— puede superar ese techo, porque hay filas con exactamente las mismas features etiquetadas con clases distintas. Da una referencia realista de qué accuracy es "buena" en la Fase 2: acercarse al 90.75% en train es prácticamente óptimo, no hace falta (ni es posible honestamente) apuntar a algo más alto ahí.
+- Las combinaciones de clases en conflicto más frecuentes son sorprendentemente grandes: en train, una combinación de 6 clases (`Analysis, Backdoor, DoS, Exploits, Fuzzers, Reconnaissance`) comparte vector de features en 16618 filas — un 9.5% de todo el train. Sugiere que, con esta granularidad de features, varias categorías de ataque son indistinguibles en una fracción no trivial del dataset. Relevante para interpretar la matriz de confusión de la Fase 2: confusiones entre esas clases concretas pueden no ser un fallo del modelo sino del propio espacio de features.
+
+**Cobertura acumulada de `proto`, `service`, `state` (train), vía `value_counts(normalize=True).cumsum()`:**
+
+| Columna | valores para 90% | 95% | 99% | 99.9% | total valores |
+|---|---|---|---|---|---|
+| proto | 4 | 43 | 113 | 129 | 133 |
+| service | 3 | 5 | 7 | 9 | 13 |
+| state | 2 | 3 | 4 | 4 | 9 |
+
+- `proto` tiene una cola larguísima: 113 de sus 133 valores hacen falta para llegar al 99%, y la inmensa mayoría de esos son protocolos con una sola fila en todo train (0.06% cada uno — icmp variantes exóticas, protocolos de routing, etc.). Un one-hot directo sobre `proto` generaría más de 100 columnas casi vacías. Decisión para la Fase 2: agrupar los protocolos poco frecuentes (fuera del top ~10, que ya cubren >95%) en una categoría `otro` antes de codificar, en vez de mantener las 133 categorías.
+- `service` y `state` están mucho más concentrados (7 y 4 valores cubren el 99% respectivamente) — no necesitan el mismo tratamiento, se pueden codificar tal cual.
+
+## 2026-09-16 — Fase 2: `src/ml/preprocessing.py` (funciones reutilizables, sin entrenar todavía)
+
+Funciones separadas para poder reutilizarlas igual en la Fase 2 (CSV oficial) y en la Fase 3 (dataset propio), sin acoplar la lectura de datos al ajuste del preprocesador ni al entrenamiento:
+- `cargar_split(ruta)`, `separar_X_y(df)` (con `ValueError` claro si falta `attack_cat`, para detectar pronto un CSV con el esquema equivocado).
+- `construir_preprocesador()`: `ColumnTransformer` sin ajustar — `OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=0.001, sparse_output=False)` sobre `proto/service/state`, `remainder="passthrough"` para las numéricas (sin escalar todavía; añadir un `StandardScaler` más adelante es sustituir ese `"passthrough"` por un `Pipeline`, no reestructurar nada).
+- `ajustar_y_guardar` / `cargar_y_aplicar`: separan explícitamente `fit` (solo con train) de `transform` (train y test), guardando con `joblib` en vez de volver a llamar a `fit` cada vez — evita la fuga clásica de ajustar el encoder también con test.
+
+**`min_frequency=0.001` en la práctica**, ejecutando `python -m src.ml.preprocessing` (train (175341, 45) → X con 42 columnas tras quitar `id/label/attack_cat`, de las cuales 39 numéricas + 3 categóricas):
+- `proto`: 133 valores distintos → 16 columnas one-hot (15 categorías individuales con ≥0.11% + 1 columna "infrequent" agrupando el resto). Coincide exactamente con el corte que ya se había visto en el cierre del paso 1 (los valores con 0.06% quedan todos agrupados).
+- `service`: 13 valores → 9 columnas.
+- `state`: 9 valores → 5 columnas (`INT, FIN, CON, REQ` individuales + 1 "infrequent" agrupando `RST, ECO, PAR, URN, no`).
+- Total: 39 (passthrough) + 16 + 9 + 5 = **69 columnas** en `X_train_t`/`X_test_t`, mismo número en ambos (`(175341, 69)` y `(82332, 69)`) — confirma que el encoder ajustado solo con train generaliza a test sin generar columnas nuevas ni perder ninguna.
+- Preprocesador guardado en `models/preprocesador.joblib`.
+
+## 2026-09-19 — CAMBIO DE RUMBO (aprobado con el tutor el 19/09/2026)
+
+Reorientación completa tras reunión con el tutor. Detalle completo en `00_CONTEXTO_TFG.md` y `01_PLAN_TFG.md` (un nivel por encima de este repo, en `TrabajoFinalGrado/`). Resumen para esta bitácora:
+
+- **Dataset**: UNSW-NB15 → **CICIDS2017** (pendiente de confirmación final, pero es la dirección de trabajo).
+- **Herramientas**: el pipeline propio de extracción de características se sustituye por **Zeek** (extracción) + **Weka** (clasificación), por indicación expresa del tutor de usar herramientas existentes.
+- **Objetivo**: ya no es "clasificar antes de que acabe el flujo" en general, sino **determinar el número mínimo N de paquetes necesario para detectar cada tipo de ataque** (DoS/LOIC, SSH-Patator, y PortScan si hay tiempo).
+- **Código propio**: se reduce a una sola pieza, el **truncador de flujos** — la parte que ninguna herramienta existente ofrece (Zeek/CICFlowMeter/Argus procesan siempre el flujo completo, no "los primeros N paquetes").
+- **`FeatureExtractor` y `csv_exporter` (esquema UNSW-NB15) quedan apartados**, no se borran: Zeek asume la extracción de características; `FeatureExtractor` se conserva como posible validación cruzada contra Zeek más adelante (el propio bug de los 14 bytes de Ethernet en `sload`, encontrado y corregido en esta bitácora el 13/09, es el tipo de discrepancia que esa validación destaparía).
+- **Se conservan y cambian de papel**: `Flow`, `FlowManager` y `pcap_reader` — pasan a ser el núcleo del truncador, sin modificarse todavía.
+- **`inspect_dataset.py` y todo el trabajo sobre UNSW-NB15 queda sin uso** (no se borra, documentado por si se retoma).
+
+## 2026-09-19 — Truncador de flujos (`src/capture/pcap_truncator.py`)
+
+Primera y única pieza de código propio del TFG en la nueva orientación: `truncate_pcap(pcap_entrada, pcap_salida, n)` copia un pcap dejando solo los primeros `n` paquetes de cada flujo TCP/UDP, para poder pasar ese pcap truncado por Zeek y medir qué tan pronto se detecta cada ataque.
+
+**Reutiliza `FlowManager` sin modificarlo**, tal como pedía el plan ("se conserva, no se toca todavía"). El reto técnico fue que `FlowManager.process_packet(...)` no devuelve el objeto `Flow` que acaba de tocar, y el truncador necesita saber, paquete a paquete, cuántos lleva ya ese flujo para decidir si lo escribe o lo descarta. Solución sin tocar `FlowManager`: tras llamar a `process_packet(...)`, se busca el `Flow` correspondiente leyendo directamente el diccionario público `flow_manager.flows` con la misma clave/clave-inversa que `FlowManager` ya calcula internamente (duplicar ese cálculo de tupla de 5 elementos es inevitable sin tocar el fichero, pero es solo la construcción de la tupla — toda la lógica real de agrupación, expiración por timeout y barrido periódico sigue viviendo enteramente dentro de `FlowManager`, sin duplicar nada de eso). `Flow.packet_count` ya existía y cuenta paquetes en ambas direcciones, así que sirve directamente como "posición de este paquete dentro de su flujo" sin añadir ningún campo nuevo a `Flow`.
+
+**Decisión de diseño clave: llamar a `process_packet` para TODOS los paquetes del flujo, no solo los que se escriben.** Aunque un paquete vaya a descartarse por superar N, se sigue contando en el `FlowManager` igualmente. Esto tiene dos efectos importantes: (1) el barrido por timeout y la detección de huecos siguen funcionando exactamente igual que en captura completa, con o sin truncado; (2) al final, `flow_manager.close_all_flows()` da la lista de flujos con su `packet_count` **real y total** (no solo el de los paquetes escritos), lo que permite clasificar cada flujo como truncado (`packet_count > n`) o completo (`packet_count <= n`) de una sola pasada, sin necesidad de llevar un contador aparte durante el bucle principal.
+
+**`Ether()/paquete` no hereda el timestamp original.** Se verificó explícitamente antes de escribir el truncador: crear `Ether() / paquete` da como resultado un paquete cuyo atributo `.time` es la hora de creación del objeto `Ether()` (el reloj del sistema en ese instante), no el timestamp del paquete original envuelto. Sin corregirlo, todo el pcap truncado habría salido con timestamps de "cuándo se ejecutó el script" en vez de los timestamps reales de captura — habría roto silenciosamente cualquier cálculo de duración que haga Zeek aguas abajo. `_asegurar_ethernet` reasigna `envuelto.time = paquete.time` explícitamente tras el envoltorio.
+
+**Envolver en `Ether()` solo cuando hace falta, no siempre.** El plan pedía "envuelve en Ether() al escribir", pero los pcaps reales de CICIDS2017 (y cualquier captura real) ya vienen con trama Ethernet. Envolver incondicionalmente los duplicaría (`Ether()/Ether()/IP()/...`), lo cual rompería la relectura — es el mismo problema de linktype único por fichero que ya se documentó el 13/09 al mezclar ARP con TCP/IP en un test. `_asegurar_ethernet` comprueba `Ether in paquete` primero y solo envuelve si hace falta (el caso real, con pcaps de verdad, nunca envuelve; el envoltorio solo se ejerce sobre paquetes sintéticos construidos sin capa Ethernet, como en los propios tests).
+
+**Paquetes fuera de cualquier flujo TCP/UDP (ARP, ICMP...) pasan siempre íntegros.** El truncado solo tiene sentido para flujos definidos por 5-tupla; cualquier otro paquete no pertenece a ningún flujo y se escribe sin tocar, para no perder contexto que Zeek pudiera necesitar y para no introducir sesgo en tráfico ajeno al experimento.
+
+**Escritura incremental de verdad.** Se usa `PcapWriter` como gestor de contexto (`with ... as escritor: escritor.write(paquete)` paquete a paquete), no `wrpcap()` con una lista acumulada — `wrpcap` exige tener todos los paquetes en memoria antes de escribir, inviable para los 8-13 GB de los pcaps de CICIDS2017. Es la misma razón por la que `pcap_reader.py` usa `PcapReader` en vez de `rdpcap` en lectura; aquí se aplica el mismo criterio en escritura.
+
+**Tests (`src/capture/test_pcap_truncator.py`)**, todos con pcaps sintéticos, sin red ni administrador — los 5 casos pedidos, verificados ahora mismo:
+1. Flujo de 10 paquetes, N=3 → salen exactamente los 3 primeros por timestamp.
+2. Flujo de 2 paquetes, N=5 → pasa entero (2 de 2).
+3. Flujo unidireccional → trunca igual que uno bidireccional.
+4. Dos flujos entrelazados en el tiempo (paquetes de A y B intercalados por timestamp) con N=2 → cada flujo se trunca de forma independiente (no hay un límite global de paquetes escritos) y el orden temporal de lo que queda coincide exactamente con el del fichero original.
+5. **El test más importante, de no distorsión**: N mucho mayor que el flujo más largo, con un paquete ARP mezclado. La salida es paquete a paquete idéntica a la entrada (misma 5-tupla, mismo TTL, mismo timestamp, mismo orden) y el ARP pasa íntegro. Si este test falla, el truncador estaría alterando el tráfico incluso cuando no debería truncar nada, lo que invalidaría cualquier comparación futura entre "conn.log truncado a N" y "conn.log completo".
+
+Todos los tests pasan. Se comprobó además que ni `Flow`, ni `FlowManager`, ni `pcap_reader.py`, ni `FeatureExtractor`, ni `csv_exporter.py` se han modificado en esta tarea (`git status` solo muestra `pcap_truncator.py` y su test como nuevos) — respeta la instrucción explícita del plan de no tocar esas piezas todavía.
+
+## 2026-09-19 — El timeout del truncador tiene que coincidir con el de Zeek, no con el de CICFlowMeter/Argus
+
+Problema detectado (por el usuario, no por los tests): `FlowManager` traía el timeout de inactividad de 120 s tomado de CICFlowMeter/Argus, pero **Zeek usa timeouts muy distintos** — por defecto, varios días de inactividad para TCP (`tcp_inactivity_timeout`). Si el truncador hubiera seguido usando 120 s por defecto, una conexión TCP real con una pausa de solo un par de minutos se habría visto como **dos flujos** (N paquetes cada uno, 2N en total) mientras que Zeek, al procesar el mismo pcap, la habría visto como **una sola conexión** (2N paquetes reales). El número de flujos — y por tanto el contenido exacto de cada pcap truncado a N — dejaría de corresponder con lo que Zeek reporta en `conn.log`, invalidando la comparación central del experimento (cuántos paquetes hacen falta para detectar cada ataque, medido sobre lo que Zeek ve).
+
+El test 5 (N muy grande) no lo detectaba porque con N muy grande no se trunca nada — el bug solo se manifiesta cuando el timeout parte un flujo en dos *antes* de llegar al límite N, y ningún test anterior tenía un hueco de inactividad en su pcap sintético.
+
+**Cambios en `src/capture/pcap_truncator.py`:**
+- `truncate_pcap` gana el parámetro `timeout_seconds`, que se pasa directamente a `FlowManager(timeout_seconds=...)` en vez de dejar que use su propio valor por defecto (120 s, que sigue siendo el correcto para el resto de usos del `FlowManager` — captura en vivo, lectura de pcap sin truncar — no se ha tocado ese default).
+- Valor por defecto: `TRUNCATOR_TIMEOUT_SECONDS = 5 * 24 * 3600` (5 días), igual que `tcp_inactivity_timeout` de Zeek. Es un valor deliberadamente alto: el objetivo no es modelar bien cuándo "termina" una conexión (eso ya no es responsabilidad del truncador), sino garantizar que el truncador **nunca separe una conexión que Zeek mantendría unida**. Un timeout demasiado bajo es el error real (parte flujos que Zeek no parte); uno demasiado alto en el peor caso solo hace que un flujo "muerto" siga técnicamente abierto en memoria más tiempo del necesario, lo cual es inofensivo para el truncador (no acumula paquetes, solo un contador por flujo).
+- De paso se expuso también `sweep_interval` (mismo patrón que ya tiene `pcap_reader.read_pcap_and_export`): necesario para poder forzar el barrido de expiración en un test con pocos paquetes, ya que `FlowManager` solo revisa el timeout cada `sweep_interval` paquetes (1000 por defecto) y no en cada uno.
+- `flujos_totales` en el contador devuelto **ya existía** desde la primera versión del truncador; no hizo falta añadir nada para el punto 2 de esta tarea, solo confirmar que sigue ahí para poder compararlo con el número de líneas de `conn.log`.
+
+**Test nuevo (caso 6 en `test_pcap_truncator.py`):** dos ráfagas de 5 paquetes con la misma 5-tupla, separadas por un hueco de 136 s (> 120 s). Con `timeout_seconds=60` (más bajo que el hueco) salen dos flujos y `2*N` paquetes; con el timeout por defecto (5 días, mayor que el hueco) sale un único flujo y `N` paquetes. Verificado que `TRUNCATOR_TIMEOUT_SECONDS` (5 días) es mayor que el hueco del test, para que la aserción del caso "timeout alto" sea válida por construcción y no por casualidad numérica. Los 6 casos pasan.
+
+**Validación pendiente, y es empírica, no se puede hacer con tests sintéticos.** Ningún test unitario puede demostrar que 5 días es realmente "suficientemente alto" para igualar el comportamiento de Zeek en tráfico real — eso depende de cómo Zeek gestiona timeouts en la práctica (hay más matices: `tcp_attempt_delay`, el manejo de conexiones a medio cerrar, etc., que un valor único de inactividad no captura del todo). La comprobación definitiva, pendiente para cuando haya pcaps reales de CICIDS2017 y Zeek instalado: **procesar el mismo pcap sin truncar con `truncate_pcap(..., n=infinito_practico)` y con Zeek directamente, y comparar el número de flujos que reporta el truncador (`flujos_totales`) contra el número de líneas de `conn.log`.** Si no coinciden, el timeout por defecto del truncador está mal calibrado respecto a Zeek y hay que ajustarlo antes de confiar en ningún resultado del barrido de N.
+
+## 2026-09-19 — Timeout por protocolo e instrumentación de memoria en el truncador
+
+Dos cuestiones abiertas por el cambio de timeout anterior, señaladas por el usuario (no por los tests, que no las cubrían).
+
+**1. Timeout por protocolo.** Los 5 días son el `tcp_inactivity_timeout` de Zeek, pero Zeek usa 60 s por defecto para UDP (`udp_inactivity_timeout`) e ICMP. Con un único timeout de 5 días aplicado a todo, dos ráfagas UDP separadas por unos minutos seguirían siendo un solo flujo para el truncador pero dos para Zeek — el segundo le llegaría a Zeek vacío o mutilado. Importa porque el tráfico UDP (sobre todo DNS) es una parte grande de la clase benigna en CICIDS2017.
+
+Se comprobó primero si `FlowManager` admite esto sin tocarlo: **no** — `_expire_inactive_flows` usa un único `self.timeout_seconds` escalar para todos los flujos, sin mirar el protocolo (aunque el protocolo ya forma parte de la clave de 5-tupla). No hizo falta modificarlo: como TCP y UDP nunca comparten clave, **dos instancias independientes de `FlowManager`** (una por protocolo, cada una con su propio `timeout_seconds`) son exactamente equivalentes a un timeout por protocolo, sin ningún riesgo de que un flujo TCP y uno UDP se crucen. Se resolvió enteramente en `pcap_truncator.py`, sin tocar `flow_manager.py`.
+
+- `TIMEOUT_TCP_SECONDS = 5*24*3600` (5 días) y `TIMEOUT_UDP_SECONDS = 60` (60 s), ambos con los valores por defecto de Zeek, y ambos sobreescribibles por parámetro (`timeout_tcp_seconds`, `timeout_udp_seconds`) para los tests.
+- **ICMP queda sin tocar**, igual que antes: sigue pasando íntegro (como ARP), sin agruparse en ningún flujo. Agruparlo requeriría una definición de 5-tupla distinta (sin puertos, por tipo/código de ICMP en vez de puertos TCP/UDP), y no había ningún test pidiéndolo. Pendiente de decidir si se trata igual que UDP (60 s) más adelante.
+- Test (caso 6 en `test_pcap_truncator.py`): mismo hueco de 120 s entre dos ráfagas de la misma 5-tupla, una vez en UDP y otra en TCP. Con los valores por defecto (sin sobreescribir nada salvo `sweep_interval` para forzar el barrido en un pcap sintético pequeño), UDP sale partido en dos flujos (120s > 60s) y TCP sale como un único flujo (120s ≪ 5 días). Pasa.
+
+**2. Instrumentación de memoria (solo medir, no optimizar).** Con 5 días de timeout, en un pcap de una jornada completa ningún flujo TCP expira nunca durante el procesamiento — el diccionario de flujos abiertos de `FlowManager` crece monótonamente hasta el final del fichero. No hay medición todavía de si eso cabe en memoria con los pcaps reales de CICIDS2017 (el de Friday son 8,3 GB).
+
+- El contador que devuelve `truncate_pcap` gana `max_flujos_simultaneos`: el pico de `len(flujos abiertos)` (sumando los dos `FlowManager`, TCP y UDP) alcanzado en cualquier momento del procesamiento. Se mide en cada paquete de flujo procesado (dos `len()` y una suma, coste despreciable frente a la E/S de un pcap de varios GB) — no se ha cambiado nada del comportamiento del truncador, solo se observa.
+- **Riesgo identificado, pendiente de medir con datos reales**: no se sabe todavía si `max_flujos_simultaneos` en un pcap de 8-13 GB se mantiene en un número manejable de objetos `Flow` en memoria o si crece lo bastante como para ser un problema. Cada objeto `Flow` es pequeño (una docena de escalares), así que el límite práctico probablemente esté en el número de flujos concurrentes distintos, no en su tamaño individual — pero eso hay que comprobarlo, no darlo por supuesto.
+- **Mitigación prevista si hiciera falta** (no implementada todavía, ver `max_flujos_simultaneos` primero con datos reales antes de decidir): dejar de guardar el objeto `Flow` completo para los flujos que ya han superado los N paquetes que interesan — una vez que `packet_count > n`, el truncador ya no necesita nada de ese flujo salvo saber que sigue "vivo" para poder seguir contando sus paquetes (para las estadísticas de `flujos_truncados`) y para poder decidir, cuando llegue el siguiente paquete, si pertenece a este flujo o a uno nuevo tras un hueco largo. Bastaría con sustituir el `Flow` completo por un registro mínimo (última actividad + contador), liberando el resto del estado en cuanto deja de hacer falta.
+
+## 2026-09-28 — Etiquetado de conexiones Zeek para el DDoS (LOIC) de CICIDS2017
+
+`src/labeling/label_conn.py`. Es la metodología de etiquetado del TFG, así que el criterio queda escrito aquí con su justificación.
+
+### Entrada
+
+`data/zeek/ddos_ventana_conn.log`: `conn.log` de Zeek 9.0.0 sobre una ventana del pcap de Friday-Afternoon-DDoS. 118.337 conexiones, de 15:50:00 a 16:24:56 hora local del CIC — cubre entera la ventana de ataque documentada (15:56–16:16) más ~6 min antes y ~9 min después.
+
+`read_conn_log` lee el formato TSV de Zeek tomando los nombres de columna de la línea `#fields`, y el separador y el valor de campo vacío de `#separator` y `#unset_field` en vez de darlos por supuestos (defensivo y barato: si el log viniera con otra configuración, el parser no lo interpretaría mal en silencio). El valor de campo vacío (`-`) se convierte en `NaN`. También descarta la línea `#close` del final, que cae fuera del bloque de cabecera y de otro modo entraría como una fila de datos.
+
+### Criterio de etiquetado
+
+Tres etiquetas, con **comparación exacta de campos** (nunca búsqueda de subcadenas):
+
+- **`DDoS`**: `id.orig_h == 172.16.0.1` Y `id.resp_h == 192.168.10.50` Y `id.resp_p == 80` Y `ts` dentro de [1499453760, 1499454960] (ambos extremos incluidos) Y `orig_bytes > 0`.
+- **`EXCLUIDO`**: cumple todo lo anterior salvo `orig_bytes > 0`. No se cuenta ni como ataque ni como benigna.
+- **`BENIGN`**: todo lo demás.
+
+La ventana en epoch corresponde a 2017-07-07 18:56:00–19:16:00 UTC, que es 15:56–16:16 en hora local del CIC (UTC−3), el intervalo que el CIC documenta para el DDoS con LOIC. Verificado convirtiendo los propios valores en la salida del script, no asumido.
+
+Por qué la comparación tiene que ser exacta y no por subcadena: `172.16.0.1` es subcadena de `172.16.0.10`, `172.16.0.11`, etc. Un `str.contains` etiquetaría como atacante a máquinas distintas. Hay un test específico para esto (una conexión desde `172.16.0.10` que debe salir `BENIGN`).
+
+Por qué existe `EXCLUIDO` en vez de etiquetar esas conexiones como ataque: Engelen, Rimmer y Joosen (WTMC 2021) documentaron que el etiquetado original de CICIDS2017 marcaba como ataque conexiones sin transferencia de datos — intentos de conexión indistinguibles de un error de red. Incluirlas como ataque enseña al modelo a detectar "intento de conexión fallido", no el ataque. Excluirlas en lugar de pasarlas a benignas evita el error simétrico: si son intentos del atacante, tampoco son tráfico benigno legítimo.
+
+### Resultado sobre el log real
+
+| Etiqueta | Conexiones | % |
+|---|---|---|
+| DDoS | 94.614 | 79,95% |
+| BENIGN | 23.723 | 20,05% |
+| EXCLUIDO | 0 | 0% |
+
+### Dos hallazgos que hay que tener en cuenta
+
+**1. `EXCLUIDO` sale 0, y está verificado que no es un bug del criterio.** De las 94.614 conexiones que encajan con el patrón del ataque dentro de la ventana, **todas** tienen `orig_bytes > 0` (ninguna a 0, ninguna vacía) y **todas** tienen `conn_state = RSTO`. La cláusula de verificación es correcta pero no se activa en este fichero. La explicación encaja con lo previsto en el plan: el problema que documentaron Engelen et al. era de **CICFlowMeter** y del etiquetado original del CIC, no de los pcaps; Zeek reconstruye las conexiones correctamente y esos artefactos no aparecen. Es evidencia a favor de la decisión de trabajar desde los pcaps con Zeek, y conviene decirlo así en la memoria: la salvaguarda se mantiene aunque aquí no corte nada, porque sí va a importar en SSH-Patator y PortScan, donde los intentos sin carga útil son lo normal.
+
+**2. Riesgo serio para el barrido de N: la cláusula `orig_bytes > 0` no se puede aplicar sobre los logs truncados.** En un pcap truncado a N=1 o N=2, una conexión TCP se corta antes de que haya carga útil (un SYN suelto no transporta datos), así que `orig_bytes` valdrá 0 en casi todas las conexiones de ataque. Si el etiquetado se recalculase sobre cada `conn.log` truncado, casi todo el ataque pasaría a `EXCLUIDO` en los N bajos y el experimento quedaría vacío justo en la zona que más interesa medir. **Decisión a aplicar cuando se monte el barrido:** las etiquetas se calculan una sola vez sobre el `conn.log` del pcap **sin truncar**, y se propagan a las versiones truncadas emparejando por 5-tupla + ventana temporal (el `uid` de Zeek no sirve: se regenera en cada ejecución). Queda anotado aquí porque es fácil de pasar por alto y rompería los resultados en silencio.
+
+**3. 1.069 conexiones de ataque quedan fuera de la ventana** (resuelto más abajo, en la entrada del 28/09 sobre la opción (b)). Tal como quedó el primer criterio, estaban etiquetadas como `BENIGN`. De las 95.708 conexiones con origen `172.16.0.1`, 1.094 caen fuera de la ventana temporal: 1.069 son `172.16.0.1 → 192.168.10.50:80` entre las 16:16:00 y las 16:24:40 (justo después del final documentado), y las otras 25 van a cinco máquinas distintas al puerto 1 (5 cada una, probablemente artefacto de sondeo, despreciables). Esas 1.069 son **indistinguibles** de las 94.614 etiquetadas como ataque: mismo origen, mismo destino, mismo puerto, `service = http`, `orig_bytes > 0` y `conn_state = RSTO` en todas. Lo más probable es que el ataque siguiera después de las 16:16 y que la hora de fin documentada por el CIC esté redondeada.
+
+Es el peor tipo de ruido de etiqueta: son ~4,5% de la clase benigna y le enseñan al modelo que tráfico de ataque es benigno. **Decisión pendiente de tomar** (no se ha cambiado nada por ahora, el script usa la ventana documentada tal cual): (a) extender la ventana hasta el final del tráfico del atacante, (b) marcarlas `EXCLUIDO` para sacarlas del entrenamiento sin afirmar que son ataque, o (c) dejarlas como están y documentar la limitación. La opción (b) es la más conservadora y la más coherente con el criterio que ya se usa para las conexiones sin datos: no afirmar de más, pero tampoco contaminar la clase benigna.
+
+### Tests
+
+`src/labeling/test_label_conn.py`, sobre un `conn.log` sintético de 7 filas escrito a mano con la misma cabecera que Zeek 9.0.0: conexión de ataque, atacante fuera de ventana, patrón de ataque con `orig_bytes = 0`, tráfico benigno normal, patrón de ataque con `orig_bytes = "-"`, IP que contiene la del atacante como subcadena (`172.16.0.10`), y atacante a otro puerto. Comprueba además que el parser descarta cabecera y `#close`, que `-` se convierte en `NaN`, y que `label_ddos` no modifica el DataFrame de entrada. Pasan.
+
+## 2026-09-28 — Decisión sobre el tráfico de ataque fuera de la ventana oficial (opción b)
+
+### Hallazgo: el ataque continúa 8 minutos más allá del fin documentado por el CIC
+
+El CIC documenta el DDoS con LOIC del viernes por la tarde de 15:56 a 16:16 (hora local, UTC−3). En el `conn.log` de Zeek, el tráfico con el patrón exacto del ataque (`172.16.0.1 → 192.168.10.50:80`) **no se detiene a las 16:16: sigue hasta las 16:24:40**, 8 minutos después. Son 1.069 conexiones, e **indistinguibles** de las 94.614 que sí caen dentro de la ventana: mismo origen, mismo destino, mismo puerto, `service = http`, `orig_bytes > 0` y `conn_state = RSTO` en todas ellas. La explicación más probable es que la hora de fin documentada esté redondeada y el ataque siguiera un rato más.
+
+Es un hallazgo a reportar en la memoria: el etiquetado por ventana temporal de CICIDS2017 no cierra exactamente donde dice la documentación, lo cual es exactamente el tipo de imprecisión que Engelen et al. (2021) critican del etiquetado original.
+
+### Decisión tomada: opción (b), marcarlas `EXCLUIDO`
+
+Se descartaron las otras dos alternativas y por qué:
+- **Extender la ventana** hasta las 16:24:40 daría ~1.069 conexiones de ataque más, pero obligaría a apartarse de la ventana oficial del CIC, que es **la citable**. Cualquier número del TFG basado en una ventana propia sería más difícil de defender y de comparar con otros trabajos.
+- **Dejarlas `BENIGN`** metería 1.069 conexiones de ataque en la clase benigna (~4,5% de ella): ruido de etiqueta del peor tipo, porque le enseña al modelo que tráfico de ataque es tráfico normal.
+- **`EXCLUIDO`** (elegida): no se afirma que sean ataque —no se toca la ventana oficial— pero tampoco se contamina la clase benigna. Es además coherente con el criterio que ya se aplicaba a las conexiones sin datos transferidos: cuando no se puede afirmar la etiqueta con la ventana oficial, la conexión se aparta en lugar de forzarla a un lado.
+
+Implementación: `label_ddos` separa ahora el **patrón del ataque** (IP origen + IP destino + puerto destino, sin tiempo) de la **ventana temporal**. Todo lo que encaja con el patrón queda `EXCLUIDO` por defecto, y solo el subconjunto que además está dentro de la ventana y transfirió datos pasa a `DDoS`. Así los dos motivos de exclusión (sin datos dentro de ventana / patrón de ataque fuera de ventana) caen del mismo criterio, y el `main` los desglosa por separado para que se vean en la salida.
+
+### Recuentos nuevos sobre el log real
+
+| Etiqueta | Conexiones | % | Antes |
+|---|---|---|---|
+| DDoS | 94.614 | 79,95% | 94.614 |
+| BENIGN | 22.654 | 19,14% | 23.723 |
+| EXCLUIDO | 1.069 | 0,90% | 0 |
+
+Desglose de las exclusiones: 0 por estar en ventana sin datos transferidos, 1.069 por patrón de ataque fuera de la ventana. La clase de ataque no cambia (sigue en 94.614): la decisión solo saca ruido de la clase benigna, no añade ni quita ataque.
+
+### Las 25 conexiones restantes del atacante: mensajes de error ICMP
+
+De las 95.708 conexiones con origen `172.16.0.1`, 94.614 son ataque y 1.069 quedan excluidas; las **25** que faltaban para cuadrar (95.708 = 94.614 + 1.069 + 25) son **ICMP, no TCP**. Lo que a primera vista parecía "puerto 1" no es un puerto: en ICMP, Zeek guarda el **tipo** en `id.orig_p` y el **código** en `id.resp_p`, así que las 25 son **tipo 3, código 1 = Destination Host Unreachable**.
+
+Van de `172.16.0.1` a cinco máquinas internas (`192.168.10.5`, `.8`, `.9`, `.14`, `.15`), **ninguna a la víctima** `192.168.10.50`, todas sin respuesta (`resp_pkts = 0`, `conn_state = OTH`), y todas entre las 16:16:27 y las 16:24:40 — el mismo tramo posterior a la ventana. Son mensajes de error de red emitidos por el gateway del atacante, muy probablemente efecto colateral de la saturación del propio DDoS, no carga del ataque.
+
+**Decisión: se dejan como `BENIGN`.** No encajan en el patrón del ataque (que exige `id.resp_p == 80` sobre TCP), no van dirigidas a la víctima, y son 25 de 22.654 benignas (0,1%): despreciables. Tampoco las toca el truncador, que no agrupa ICMP en flujos (pasan íntegras), así que el tratamiento es coherente de punta a punta del pipeline.
+
+### Test añadido
+
+`test_label_conn.py` pasa a 8 filas sintéticas y cubre los dos lados de la frontera temporal: patrón de ataque **antes** de la ventana y patrón de ataque **después** del fin documentado (este último replica el caso real de las 16:16–16:24:40, con `conn_state = RSTO` como en los datos). Ambos deben salir `EXCLUIDO`. Recuento esperado del log sintético: 1 `DDoS`, 4 `EXCLUIDO`, 3 `BENIGN`. Pasa.
+
+## Exportación a ARFF para Weka
+
+`src/ml/weka_schema.py` es la **única fuente de dominios** de todos los ARFF del barrido: las declaraciones `@attribute` salen de ahí, nunca de los datos, para que todos los ficheros tengan cabeceras idénticas y sean comparables en Weka. `DOMINIO_SERVICE` se escribe a mano (valores presentes en `ddos_ventana_labeled.csv` con las comas cambiadas por `_`, en orden alfabético, más `none` y `other`).
+
+`escribir_arff` (en `src/ml/prepare_weka.py`) descarta `EXCLUIDO` y selecciona por lista blanca `proto`, `service`, `conn_state`, siete numéricos y la clase. Los NaN numéricos pasan a 0, y en `service` el NaN pasa a `none` y lo desconocido a `other`. Si `proto`, `conn_state` o la etiqueta tienen un valor fuera de dominio, lanza un error en vez de corregirlo en silencio. Resultado en `data/weka/ddos_full.arff`: 117.268 instancias (94.614 `DDoS`, 22.654 `BENIGN`), 0 valores de `service` cambiados a `other`.
+
+## Primer J48 sobre el DDoS con flujo completo
+
+> **Prueba de la cadena, no referencia definitiva.** Este resultado solo demuestra que CSV → ARFF → Weka funciona de punta a punta. Se repetirá cuando se añada el tráfico benigno de otras horas y, si procede, `ampli_conn.zeek`.
+
+### Columnas usadas
+
+`proto`, `service`, `conn_state`, `duration`, `orig_bytes`, `resp_bytes`, `orig_pkts`, `orig_ip_bytes`, `resp_pkts`, `resp_ip_bytes` y la clase (`class`, desde `label`). La selección es por lista blanca en `escribir_arff`.
+
+### Columnas excluidas y motivo
+
+| Columna | Motivo |
+|---|---|
+| `ts`, `uid`, `id.orig_h`, `id.orig_p`, `id.resp_h`, `id.resp_p` | Identifican la conexión y el escenario concreto (instante, IPs y puertos), no el comportamiento del tráfico. |
+| `history` | 526 valores distintos: nominal demasiado disperso para declararlo como dominio fijo. |
+| `local_orig`, `local_resp` | Se derivan de las IPs (red local o no), así que heredan el mismo problema que las direcciones. |
+| `tunnel_parents` | Vacía: NaN en las 118.337 filas. |
+| `missed_bytes` | Mide pérdidas de la captura, no una propiedad del tráfico. |
+| `ip_proto` (columna 23, fuera de las 21 del `conn.log` estándar más `label`) | Redundante con `proto`: sus valores 6/17/1 se corresponden exactamente con tcp/udp/icmp (102.381 / 15.930 / 26 filas). |
+
+### Tratamiento de NaN
+
+- Numéricos: NaN → 0 (91 filas BENIGN en `duration`, `orig_bytes` y `resp_bytes`).
+- `service`: NaN → `none` (1.692 filas), las comas pasan a `_` y lo que queda fuera de `DOMINIO_SERVICE` pasa a `other` (0 filas).
+- `proto`, `conn_state` y la etiqueta no se corrigen: un valor fuera de dominio lanza un error.
+
+### Comando de Weka (3.8.6, Corretto 17)
+
+```
+java -Xmx4g -cp "C:\Program Files\Weka-3-8-6\weka.jar" weka.classifiers.trees.J48 -t data\weka\ddos_full.arff -x 10 -s 1 -v -C 0.25 -M 2
+```
+
+La salida se guarda en `results/ddos_full_j48_s1.txt` (UTF-8, con `| Out-File -Encoding utf8`).
+
+**Comando definitivo, con locale fijado:**
+
+```
+java -Duser.language=en -Duser.country=US -Xmx4g -cp "C:\Program Files\Weka-3-8-6\weka.jar" weka.classifiers.trees.J48 -t data\weka\ddos_full.arff -x 10 -s 1 -v -C 0.25 -M 2
+```
+
+Sin esas opciones, Weka usa el locale del sistema (español) y escribe los números con coma decimal (`1,000`). Eso es ambiguo al parsear, porque se puede leer como separador de miles. Con `en-US` sale `1.000`. Comparando las dos ejecuciones (sin contar las líneas de tiempo), la única diferencia es el separador decimal: los resultados son idénticos.
+
+En PowerShell 5.1, las opciones `-D` deben ir entre comillas (`"-Duser.language=en" "-Duser.country=US"`). Si no, PowerShell parte el argumento por el punto, Java no arranca y el fichero de salida queda vacío. Java recibe exactamente el mismo argumento que en el comando de arriba.
+
+- **En Weka 3.8.6 no existe la opción `-i`.** Con ella, Weka rechaza la ejecución (`Illegal options: -i`). Las estadísticas por clase salen por defecto, y la ayuda solo ofrece `-do-not-output-per-class-statistics` para desactivarlas.
+- **Weka devuelve código de salida 0 aunque falle.** Por eso los resultados se validan por el contenido del fichero: debe contener `Stratified cross-validation`, `Detailed Accuracy By Class` y `Confusion Matrix`, y no contener `Weka exception`.
+- Con Java 17, Weka imprime por stderr una `InaccessibleObjectException` al cargar el gestor de paquetes (`WekaPackageClassLoaderManager`). No afecta a la ejecución ni aparece en el fichero de resultados.
+
+### Resultados (validación cruzada estratificada de 10 particiones, semilla 1)
+
+- Instancias: 117.268. Aciertos: 100 %.
+- DDoS: precision 1,000, recall 1,000, F-Measure 1,000.
+- Matriz de confusión:
+
+  ```
+       a     b   <-- classified as
+   22654     0 |     a = BENIGN
+       0 94614 |     b = DDoS
+  ```
+
+- Árbol: raíz `resp_bytes` (≤ 11594 → BENIGN; si no, `orig_bytes` ≤ 136 → DDoS, > 136 → BENIGN). 3 hojas, tamaño 5.
+
+La separación es perfecta con dos umbrales de bytes, sin usar `conn_state`, y supera el F-Measure de 0,9995 de la regla `conn_state = RSTO → DDoS`. Un resultado tan limpio indica que el problema, con el tráfico benigno actual, es trivial. Esto refuerza que no sirve como referencia hasta ampliar la parte benigna.
+
+### Interpretación del árbol
+
+- `resp_bytes > 11594` corresponde a los 11.595 bytes de respuesta del servidor víctima. Es una propiedad de la **víctima**, no del atacante.
+- `orig_bytes <= 136` corresponde a la petición de 20 bytes de LOIC. Es el **comportamiento del atacante**.
+- Un árbol de 3 hojas no puede memorizar 117.268 instancias, así que la separación es real y no un sobreajuste.
+
+### Hipótesis registrada antes del barrido de N (2026-09-29)
+
+- **N ≤ 2-3:** solo hay handshake, así que se espera un F1 bajo.
+- **N ≈ 3-4:** aparece el primer paquete de datos del cliente (`orig_bytes = 20`), y con él la primera separación esperada.
+- **`resp_bytes` completo necesita casi todo el flujo:** la raíz del árbol actual no estará disponible con N pequeños.
+- **Hipótesis:** N* ≈ 4, sostenido por `orig_bytes`.
+- **Riesgo:** el tráfico benigno de otras horas puede contener peticiones pequeñas con respuestas grandes, lo que generaría falsos positivos.
+
+## Etiquetado ampliado: el Bot ARES fuera de su ventana
+
+### Hallazgo
+
+El CIC documenta el Bot ARES el viernes de 10:02 a 11:02 (hora local). Sus cinco víctimas (`192.168.10.5`, `.8`, `.9`, `.14`, `.15`) **siguen intentando conectar con el servidor de control `205.174.165.73:8080` muchas horas después**. Todos los intentos son TCP y fallan:
+
+| Log | Intentos del Bot | Estado | Rango (hora local) |
+|---|---|---|---|
+| `benigno_1130_1330` | 1.506 | 1.506 `REJ` | 11:30:10 – 13:29:53 |
+| `ddos_ventana` | 383 | 317 `REJ` + 66 `S0` | 15:51:09 – 16:24:54 |
+
+Por víctima: `.8` y `.15` reintentan el doble que las otras tres (429 frente a 216 en el bloque benigno; 109 frente a 55 en el recorte del DDoS). Con el etiquetado anterior, todos estos intentos quedaban como `BENIGN` y contaminaban la clase benigna con tráfico de un ataque.
+
+En el recorte del DDoS hay además **7 conexiones con `205.174.165.x` que no salen de las víctimas del Bot**: `192.168.10.25` → `205.174.165.68:80`, TCP, todas `S0` (sin respuesta), entre 15:58:14 y 15:59:32, desde dos puertos de origen (53627 y 53629, con reintentos). También se excluyen: cualquier conexión con la red del atacante es sospechosa y no puede contar como benigna.
+
+### Corrección de la hipótesis de las 25 ICMP
+
+La entrada anterior atribuía las 25 ICMP `172.16.0.1` → máquinas internas (tipo 3, código 1, Destination Host Unreachable) a un efecto colateral del DDoS, y las dejaba como `BENIGN`. **La hipótesis era errónea.** Sus destinos son exactamente las cinco víctimas del Bot, y coinciden en el tiempo con sus reintentos hacia `205.174.165.73`. Son los avisos del gateway a las víctimas del Bot de que su servidor de control no es alcanzable. Pasan a `EXCLUIDO` con motivo `bot_icmp`.
+
+### Reglas nuevas (`label_ddos`, la primera que se cumple decide)
+
+1. Algún extremo en `205.174.165.0/24` → `EXCLUIDO` / `red_atacante`.
+2. ICMP de `172.16.0.1` a una víctima del Bot → `EXCLUIDO` / `bot_icmp`.
+3. Patrón DDoS (`172.16.0.1` → `192.168.10.50`, **TCP**, puerto 80):
+   - en ventana (1499453760–1499454960, cerrada) y `orig_bytes > 0` → `DDoS`;
+   - en ventana sin datos → `EXCLUIDO` / `sin_datos`;
+   - fuera de la ventana, a menos de 1800 s de un extremo (estricto: a 1800 s justos ya no) → `EXCLUIDO` / `contiguo`;
+   - más lejos → `BENIGN`.
+4. Resto → `BENIGN`.
+
+El CSV etiquetado gana una columna `motivo` (vacía salvo en `EXCLUIDO`). `escribir_arff` selecciona columnas por lista blanca, así que no la ve. `test_label_conn.py` cubre 20 casos: cada regla, el `/24` exacto (`205.174.166.x` no cuenta), ICMP a una máquina que no es del Bot, el patrón DDoS sobre UDP, el borde de los 1800 s por ambos lados (1799,999999 s → `contiguo`; 1800 s → `BENIGN`) y el fin exacto de la ventana (→ `DDoS`).
+
+### Recuentos
+
+| Log | Total | DDoS | BENIGN | EXCLUIDO | contiguo | red_atacante | bot_icmp |
+|---|---|---|---|---|---|---|---|
+| `ddos_ventana` | 118.337 | 94.614 | 22.239 | 1.484 | 1.069 | 390 | 25 |
+| `benigno_1130_1330` | 39.030 | 0 | 37.524 | 1.506 | 0 | 1.506 | 0 |
+| Suma | 157.367 | 94.614 | 59.763 | 2.990 | 1.069 | 1.896 | 25 |
+
+La clase de ataque no cambia (94.614). La benigna del recorte del DDoS baja de 22.654 a 22.239 (−415 = 383 del Bot + 7 hacia `205.174.165.68` + 25 ICMP). Por tanto, `data/weka/ddos_full.arff` y el J48 de la entrada anterior se hicieron con el etiquetado viejo.
+
+### Las 11 conexiones web legítimas del bloque benigno
+
+En `benigno_1130_1330` hay **11 conexiones `172.16.0.1` → `192.168.10.50:80`/TCP**, entre 11:47:47 y 13:06:00, más de dos horas antes del DDoS. Todas terminan en `SF` (cierre normal), y 4 de ellas no llevan datos. Las que sí los llevan tienen peticiones de 703 a 1.396 bytes y respuestas de 1.412 a 11.670 bytes, sin nada parecido a la ráfaga de LOIC. `172.16.0.1` es el gateway/NAT por el que entra el tráfico externo, así que estas conexiones son visitas web normales al servidor desde fuera. Siguen como `BENIGN`.
+
+### Por qué el margen de 30 minutos va por la hora y no por el contenido
+
+El tráfico de ataque que sigue después del fin documentado (hasta las 16:24:40) es indistinguible por contenido del etiquetado como DDoS: mismo origen, destino, puerto, tamaños y `conn_state`. Una regla basada en el contenido (por ejemplo, "petición de 20 bytes") usaría como criterio de etiquetado justo las características que el modelo debe aprender, y el resultado sería circular. El único criterio independiente del tráfico es el tiempo. El margen de 30 minutos cubre de sobra los 8 minutos observados de cola del ataque. Todo lo que queda a más de 30 minutos (como estas 11 conexiones, a más de dos horas) se considera tráfico web legítimo desde el exterior.
+
+## Validación empírica del truncador (n = 100.000)
+
+Compromiso de la propuesta: "comprobar que trabajar con información parcial no altera la reconstrucción de los flujos". Script: `src/validation/validate_truncator.py` (se ejecuta con `python -m src.validation.validate_truncator`). Informe: `results/validacion_truncador.txt`.
+
+**Procedimiento.** Se trunca `ddos_ventana.pcap` con n = 100.000 (mayor que cualquier flujo), así que la salida debería ser el pcap original. El original y el truncado se pasan por Zeek 9.0.0 en WSL (`~/val_orig`, `~/val_nmax`), y los conn.log se emparejan por 5-tupla + `ts`. Notas del entorno:
+
+- La distro WSL por defecto es `docker-desktop`, que no tiene bash, así que se usa `wsl -d Ubuntu`.
+- `zeek` solo entra en el PATH desde `~/.bashrc`, que `bash -lc` no aplica, así que se llama como `/opt/zeek/bin/zeek`.
+
+**Contadores del truncador:** 1.615.315 paquetes leídos y 1.615.315 escritos, 67.507 flujos, 0 truncados, 52.974 flujos simultáneos como máximo, 1.580 s (26 min).
+
+**Comparación de conn.log.** Resultado: **no son idénticos.**
+
+- Hay 118.337 conexiones en cada lado. Se emparejan todas, no falta ninguna en ninguno de los dos lados y no hay claves repetidas.
+- `duration`, `orig_bytes`, `resp_bytes`, `orig_pkts`, `resp_pkts` y `conn_state` coinciden en todas.
+- `history` difiere en 33 conexiones y `missed_bytes` en 37 (las 33 anteriores más 4). Todas son LDAP (389 y 3268) contra `192.168.10.3`. En el truncado aparecen huecos (`g`/`G` en `history`), y `missed_bytes` suma 30.773 frente a 6.473 en el original. Así, el pcap reescrito con scapy pierde bytes en algunos paquetes LDAP. La causa no está investigada.
+
+**Flujos del truncador frente a conexiones de Zeek. Resultado: no coinciden.** El truncador cuenta 67.507 flujos, y el conn.log original tiene 118.311 conexiones TCP+UDP. La causa es la reutilización de la 5-tupla:
+
+- En el conn.log hay 65.467 5-tuplas distintas (sin dirección).
+- 18.090 de ellas aparecen en más de una conexión de Zeek (70.934 conexiones en total).
+- Zeek abre una conexión nueva cuando una TCP termina y la 5-tupla se reutiliza. El truncador acumula paquetes por 5-tupla con un timeout TCP de 5 días, así que todas esas conexiones forman un solo flujo.
+- Consecuencia: con n pequeño, la segunda y siguientes conexiones de una 5-tupla reutilizada no reciben ningún paquete y desaparecen del conn.log truncado. La validación con n = 100.000 no lo detecta porque no corta nada.
+
+**Otra observación (fuera del conn.log).** El pcap original es pcapng y contiene tramas 802.3 (`Dot3`), 125 entre los primeros 200.000 paquetes. `_asegurar_ethernet` solo comprueba `Ether` y les antepone otra cabecera `Ether()` con MAC de broadcast. No son IP, así que no afectan al conn.log.
+
+**Decisión:** no se genera todavía el pcap con n = 4. Primero hay que decidir cómo se definen los flujos del truncador (separar por cierre TCP, como Zeek) y explicar la pérdida de bytes LDAP. El truncador no se ha modificado.
+
+## Truncador v2: copia byte a byte y cierre TCP como Zeek
+
+### Cambios en `src/capture/pcap_truncator.py`
+
+- **Copia byte a byte.** Lee con `RawPcapReader` y escribe con `RawPcapWriter` los bytes originales, con el timestamp y el `wirelen` originales. La 5-tupla y los flags TCP se leen a mano de los bytes (Ethernet, VLAN, IPv4 e IPv6 sin cabeceras de extensión); el paquete nunca se reconstruye. Desaparecen `_asegurar_ethernet` y la reasignación de `.time`. La salida es un pcap clásico con el mismo linktype (Ethernet) y la misma resolución (µs). Con cualquier otro linktype, o con más de una interfaz, lanza un error.
+- **Hipótesis de la pérdida LDAP confirmada.** De los 3.519 paquetes LDAP con carga de `ddos_ventana.pcap`, Scapy reconstruye 217 con bytes distintos (por ejemplo, 3.135 bytes pasan a 2.950). Su disector LDAP reescribe la carga a partir de las capas interpretadas.
+- **Flujo = conexión de Zeek.** Una conexión TCP queda cerrada al ver un RST o un FIN en cada sentido. Tras el cierre, un SYN sin ACK abre un flujo nuevo, y cualquier paquete posterior a 5 s también. Valores comprobados en `share/zeek/base/init-bare.zeek` de Zeek 9.0: `tcp_close_delay = 5 secs` y `tcp_reset_delay = 5 secs`.
+- **Corrección del timeout TCP.** El truncador usaba 5 días como `tcp_inactivity_timeout` de Zeek, pero el valor real en Zeek 9.0 es **5 min**. Pasa a 5 min (UDP sigue en 1 min, que era correcto).
+- **`FlowManager` se deja intacto.** El truncador deja de usarlo: lleva un diccionario propio con el estado de cierre, que `FlowManager` no tiene. Cada 1.000 paquetes olvida los flujos que ya no pueden recibir más paquetes. Eso solo acota la memoria y no cambia ninguna decisión.
+- **Tests (`test_pcap_truncator.py`, 12 casos, pasan).**
+  - Cierre con FIN y SYN nuevo a los 2 s y a los 16 s: dos flujos en ambos casos.
+  - Cierre con RST y SYN a 1 s y a 7 s: dos flujos.
+  - Paquete que no es SYN 4 s después del cierre: mismo flujo; a los 5,5 s: flujo nuevo.
+  - FIN en un solo sentido: no cierra.
+  - Copia byte a byte con timestamps al microsegundo y una trama 802.3.
+- **Velocidad.** Truncar `ddos_ventana.pcap` pasa de 1.580 s a unos 15–30 s.
+
+### Validación (`results/validacion_truncador.txt`)
+
+Zeek sobre el original: 198 s, 118.337 conexiones.
+
+**a) n = 100.000 (truncador 31,5 s, Zeek 82,4 s): cero discrepancias.** Las 118.337 conexiones se emparejan y coinciden en **todos** los campos salvo `uid` (aleatorio en cada ejecución de Zeek), incluidos `history` y `missed_bytes`.
+
+**b) Flujos frente a conexiones TCP+UDP:** 118.071 flujos frente a 118.311 conexiones (−240). Antes eran 67.507.
+
+**c) n pequeño: no pasa.**
+
+| n | Truncador | Zeek | Faltan | Sobran | Paquetes ≠ min(n, orig.) | Discrepancias |
+|---|---|---|---|---|---|---|
+| 1 | 15,5 s | 5,7 s | 458 (303 tcp, 155 udp) | 0 | 109 | 567 |
+| 2 | 13,9 s | 9,8 s | 638 (482 tcp, 156 udp) | 388 tcp | 472 | 1.498 |
+| 4 | 15,3 s | 20,8 s | 445 (432 tcp, 13 udp) | 388 tcp | 480 | 1.313 |
+
+**Todas las discrepancias caen en 5-tuplas con más de una conexión en el original** (314, 629 y 458 5-tuplas para n = 1, 2 y 4; en todas hay reutilización). Son dos mecanismos:
+
+1. **Riesgo contrario (previsto): al truncar desaparecen los FIN/RST.**
+   - Ejemplo del Bot: `192.168.10.8:9494` → `205.174.165.73:8080` hace SYN → RST, SYN → RST... El original tiene una conexión `Sr` (1+1 paquetes) por intento. Con n = 1 solo queda cada SYN, Zeek no ve ningún RST y fusiona los SYN en una conexión (3+0 paquetes).
+   - Ejemplo del DDoS: puertos de `172.16.0.1` reutilizados unos 80 s después. La primera conexión pierde su RST, y Zeek añade a ella el primer paquete de la segunda o parte la segunda en otro punto (conexión que "sobra" con `ts` desplazado 6 µs).
+   - El truncador separa bien los flujos, pero Zeek, sin los paquetes de cierre, no puede reproducir la separación del original.
+2. **Temporizadores de Zeek por analizador (no previsto).** DNS sobre UDP: `192.168.10.3:61163` → `192.168.10.1:53` tiene tres conexiones separadas por 36 s y 161 s. Zeek las separa aunque `udp_inactivity_timeout` es 60 s, porque `dns_session_timeout = 10 sec`. También existe `netbios_ssn_session_timeout = 15 sec`, y hay un caso afectado en el puerto 139. El truncador solo aplica los timeouts genéricos por protocolo.
+
+**Resultado:** no se guarda `ddos_ventana_n4_conn.log`. Queda pendiente decidir cómo tratar las 5-tuplas reutilizadas.
+
+## Artefacto de referencia: conn.log de Zeek sobre los pcaps completos (2026-10-05)
+
+El conn.log de Zeek sobre cada pcap completo pasa a ser **la base del etiquetado y del truncado**. Son los dos ficheros que lee `label_conn.py` para generar los CSV etiquetados, y su número de conexiones coincide con el de esos CSV. Son copias byte a byte de los generados en WSL (`~/zeek_ddos_C/conn.log` y `~/zeek_benigno/conn.log`, mismo SHA-256).
+
+| | `ddos_ventana` | `benigno_1130_1330` |
+|---|---|---|
+| conn.log | `data/zeek/ddos_ventana_conn.log` | `data/zeek/benigno_1130_1330_conn.log` |
+| SHA-256 del conn.log | `b1af1d2f9c0e3668c77f71a65cac8c069d5717fe514beb786daa2c851747f583` | `5f9d1efa85b88a7594d8e62a5b0acb2baaad62ba59aabbf8a6183cb42a208afe` |
+| pcap de entrada | `data/pcaps/ddos_ventana.pcap` | `data/pcaps/benigno_1130_1330.pcap` |
+| SHA-256 del pcap | `0fb4e4de185cc212991f6d96ed141ffbb10236442972e7492067c4e8f077a794` | `9fce92c0b5bff0714abd3f9413fce325ce0d28e00dfc614e0f73e0bf5ceba90c` |
+| Conexiones (= filas del CSV etiquetado) | 118.337 | 39.030 |
+| Generado | 2026-09-28 | 2026-09-29 |
+
+**Versión de Zeek:** 9.0.0 (`/opt/zeek/bin/zeek --version`). Es la única instalada en el Ubuntu de WSL; el conn.log no guarda la versión.
+
+**Comandos exactos** (de `~/.bash_history`, shell interactivo de Ubuntu en WSL con `/opt/zeek/bin` en el PATH):
+
+```
+mkdir -p ~/zeek_ddos_C && cd ~/zeek_ddos_C
+zeek -C -r /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/pcaps/ddos_ventana.pcap
+cp ~/zeek_ddos_C/conn.log /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/zeek/ddos_ventana_conn.log
+
+mkdir -p ~/zeek_benigno && cd ~/zeek_benigno
+zeek -C -r /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/pcaps/benigno_1130_1330.pcap
+cp ~/zeek_benigno/conn.log /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/zeek/benigno_1130_1330_conn.log
+```
+
+**Regla:** estos conn.log **no se regeneran**. Si alguna vez hubiera que hacerlo, se rehace todo lo que depende de ellos: etiquetas y truncados.
+
+## Decisión: fronteras de conexión tomadas de Zeek y un pcap por ocurrencia de 5-tupla (2026-10-05)
+
+**Decisión.** El truncador deja de decidir por su cuenta dónde empieza y acaba cada conexión: nada de timeouts de inactividad, cierre por FIN/RST ni temporizadores por analizador. Recibe el pcap y su conn.log de referencia, y asigna cada paquete TCP/UDP a una conexión de ese conn.log. Las conexiones de cada 5-tupla se numeran por `ts` (1, 2, 3...), y los N primeros paquetes de la k-ésima se escriben en `..._n{N}_occ{k}.pcap`, así que ningún fichero contiene dos conexiones con la misma 5-tupla. ICMP y el resto de IP que no es TCP/UDP van íntegros a `occ1`; lo que no es IP no se escribe. Zeek se pasa por cada `occ{k}` por separado y los conn.log se unen.
+
+**Justificación.** Las fronteras de cada conexión se toman del conn.log de Zeek sobre el pcap completo. Asignar un paquete a su conexión es decidible en el momento en que el paquete llega: Zeek procesa la captura en orden y decide si un paquete abre una conexión nueva usando solo los paquetes anteriores (cierre previo, tiempo transcurrido, temporizadores vencidos). Las características solo usan los N primeros paquetes de cada conexión, así que no entra información posterior en el modelo.
+
+**Alternativas descartadas:**
+
+- **Conservar FIN/RST más allá de N:** introduce información futura. En LOIC, el RST es justo la firma del flujo completo.
+- **Excluir las 5-tuplas reutilizadas:** afectaría sobre todo al ataque, porque LOIC reutiliza puertos.
+- **Replicar los temporizadores de Zeek:** es frágil y depende de la versión. Ya pasó con el timeout TCP, que era de 5 min y no de 5 días.
+
+**Implementación** (`src/capture/pcap_truncator.py`). Copia byte a byte con `RawPcapReader`/`RawPcapWriter`, la 5-tupla se lee a mano de los bytes, y los tiempos se comparan en microsegundos enteros con tolerancia de 1 µs. Tests (`test_pcap_truncator.py`, 4 casos, pasan):
+
+- dos conexiones consecutivas en la misma 5-tupla van a `occ1` y `occ2`;
+- un paquete fuera de todo intervalo se cuenta y no se escribe (a 1 µs del borde entra; a 2 µs, no);
+- una conexión con menos de N paquetes pasa entera;
+- copia byte a byte, con ICMP en `occ1` y la trama 802.3 descartada.
+
+### Primera ejecución: el intervalo `[ts, ts + duration]` no cubre todos los paquetes de la conexión
+
+Recuentos de control con n = 100.000:
+
+| | `ddos_ventana` | `benigno_1130_1330` |
+|---|---|---|
+| Paquetes TCP/UDP sin conexión | **6.671** | **13.693** |
+| Paquetes en más de una conexión | 0 | 0 |
+| Conexiones sin paquetes | 0 | 0 |
+| Ficheros K | 33 | 112 |
+| Conexiones en occ1 / occ2 / occ3 / occ4 / occ5 | 65.467 / 18.090 / 16.996 / 15.663 / 2.033 | 30.572 / 3.293 / 2.176 / 1.054 / 601 |
+| Tiempo del truncador | 20,3 s | 7,5 s |
+
+Se para antes de Zeek. Los paquetes sin conexión son todos IPv4, casi todos TCP (6.666 y 13.673), y **todos de 5-tuplas que sí están en el conn.log**. El 98 % cae a menos de 1 s del borde de un intervalo.
+
+**Causa.** El `duration` de Zeek deja de crecer cuando ve el cierre (el segundo FIN), pero los paquetes que llegan después y antes de que venza `tcp_close_delay` (FIN retransmitidos, ACK finales, RST) **siguen contando en `orig_pkts`/`resp_pkts` de esa conexión**.
+
+- Ejemplo: `192.168.10.25:53615` → `192.168.10.50:6756`. `duration = 0,038274` termina exactamente en el FIN del cliente; detrás llegan 14 paquetes más, y Zeek cuenta 28 + 24 = 52, todos los del pcap.
+- Ejemplo: `192.168.10.16:33446` ↔ `104.97.87.215:443`. El intervalo termina en el segundo FIN (241,833144 s), pero los RST y reintentos de los 5 s siguientes son de esa misma conexión. La siguiente conexión de la 5-tupla (`^dR`, `OTH`) empieza a los 249,018 s, más de 5 s después del cierre.
+
+**Contraste (solo lectura, no implementado).** Regla alternativa: un paquete pertenece a la conexión **más reciente de su 5-tupla con `ts` ≤ t**. Mantiene la propiedad de decidibilidad (solo mira conexiones ya abiertas). Comparando los paquetes asignados con `orig_pkts + resp_pkts` de Zeek:
+
+| | `ddos_ventana` | `benigno_1130_1330` |
+|---|---|---|
+| `[ts, ts + duration]`: conexiones con el mismo nº de paquetes que Zeek | 112.756 de 118.311 | 28.461 de 39.029 |
+| Más reciente con `ts` ≤ t: ídem | **118.304** de 118.311 | **39.009** de 39.029 |
+| Más reciente con `ts` ≤ t: paquetes sin conexión | 5 | 20 |
+
+Los residuos de la regla alternativa son sobre todo UDP al puerto 88 (Kerberos): 3 paquetes asignados frente a los 4 de Zeek, probablemente datagramas fragmentados, porque los fragmentos no iniciales no llevan puertos. Hay además algún caso TCP con reutilización de puerto en el mismo microsegundo. No está investigado.
+
+**Pendiente de decisión:** cómo definir la asignación (el apartado A.2 tal como estaba no se cumple en los datos). No se ha ejecutado Zeek ni la validación, y no se ha actualizado `results/validacion_truncador.txt`.
+
+## Regla de asignación: conexión más reciente con `ts` ≤ t (2026-10-05)
+
+**Decisión.** Cada paquete TCP/UDP se asigna a la **conexión más reciente de su 5-tupla con `ts` ≤ tiempo del paquete** (tolerancia de 1 µs). Sustituye a la regla de intervalos `[ts, ts + duration]`.
+
+**Por qué se sustituye.** Zeek sigue contando paquetes en una conexión después de su cierre (FIN retransmitidos, ACK final, RST durante `tcp_close_delay`), aunque su `duration` ya no crezca. Con la regla de intervalos quedaban fuera **6.671** paquetes en `ddos_ventana` y **13.693** en `benigno_1130_1330`.
+
+**Decidibilidad.** La regla mantiene la propiedad del apartado F: solo usa conexiones ya iniciadas en el momento del paquete, y **ya no depende de `duration`**, que solo se conoce cuando la conexión ha terminado.
+
+**Tests** (`test_pcap_truncator.py`, 5 casos, pasan):
+
+- paquetes posteriores al cierre (FIN retransmitido, ACK final) se quedan en la conexión que cierran;
+- dos conexiones consecutivas en la misma 5-tupla: cada paquete va a la suya;
+- un paquete anterior a todas las conexiones de su 5-tupla se cuenta y no se escribe (tolerancia de 1 µs);
+- una conexión con menos de N paquetes pasa entera;
+- copia byte a byte.
+
+**Recuentos de control (A.4):**
+
+| | `ddos_ventana` | `benigno_1130_1330` |
+|---|---|---|
+| Paquetes TCP/UDP sin conexión | 5 | 20 |
+| Paquetes ambiguos (dos inicios a menos de 1 µs) | 0 | 0 |
+| Conexiones sin paquetes | 0 | 0 |
+| Ficheros K | 33 | 112 |
+
+### Investigación de los residuos (solo lectura)
+
+**a) Kerberos UDP/88: fragmentación IP.** Los 25 paquetes sin conexión (5 + 20) son todos **fragmentos iniciales** de datagramas UDP: MF = 1, offset 0, 1.480 bytes de carga IP. Son peticiones Kerberos a `192.168.10.3:88` que no caben en una trama.
+
+- Cada datagrama son 2 fragmentos (1.480 + 111 bytes). Además, cada uno **aparece duplicado** en el pcap (mismo IP ID, ~5 µs después), así que hay 4 fragmentos por petición. Lo mismo pasa con las respuestas.
+- **Cómo cuenta Zeek:** un paquete por **datagrama reasamblado**, no por fragmento. En `192.168.10.50:45053 → .3:88`, Zeek da `orig_pkts = 2` con 4 fragmentos (original + duplicado), y `orig_ip_bytes = 3.222 = 2 × 1.611` (cabecera IP de 20 + 1.480 + 111).
+- **Zeek fecha la conexión con el último fragmento**, cuando el datagrama queda reasamblado. El `ts` de la conexión es el del 2.º fragmento, 3–5 µs después del primero. Por eso el fragmento inicial queda antes del `ts` y fuera de la tolerancia.
+- **El truncador sí reconoce el fragmento inicial como UDP** (lleva la cabecera UDP): el fragmento inicial de la copia duplicada se asigna bien. Los fragmentos no iniciales no llevan puertos y el truncador los trata como "IP que no es TCP/UDP", así que van íntegros a `occ1`.
+- En total hay 5 datagramas fragmentados en `ddos_ventana` (20 fragmentos) y 21 en `benigno_1130_1330` (84 fragmentos), todos UDP/88.
+
+**b) TCP `172.16.0.1:49540` → `192.168.10.50:80`: timestamps no monótonos, no puerto reutilizado en el mismo µs.** Al abrir la 2.ª conexión de la 5-tupla, el SYN-ACK del servidor (paquete 705.006, t = …146160) está en el fichero **antes** que el SYN del cliente (paquete 705.007, t = …146148, 12 µs **anterior**).
+
+- Zeek procesa en orden de fichero: abre la conexión con el SYN-ACK (`ts` = …146160, `history` = `^hSADadfR`, invertida) y le atribuye el SYN que viene detrás.
+- La regla por tiempo asigna ese SYN, de t menor que el `ts`, a la conexión anterior (14 frente a 13 paquetes).
+- El pcap tiene **5.079** paquetes con timestamp menor que algún paquete anterior (`ddos_ventana`) y **267** (`benigno_1130_1330`), pero solo este cruza una frontera de conexión.
+
+**c) Otros residuos:** ninguno.
+
+### Validación (C y D) con la regla nueva (`results/validacion_truncador.txt`)
+
+**Criterio de validación afinado:** "cero discrepancias **sin causa identificada**". Toda discrepancia que quede se clasifica con su causa y su recuento, por pcap y por N. La causa de cada 5-tupla se calcula sobre el pcap original antes de truncar:
+
+- `fragmentacion_ip`: la 5-tupla tiene datagramas fragmentados;
+- `desorden_temporal`: algún paquete va a una conexión distinta según el tiempo o según el orden del fichero.
+
+| pcap | N | Truncador | Zeek (suma de los K ficheros) | K | Discrepancias | Por causa |
+|---|---|---|---|---|---|---|
+| `ddos_ventana` | 100.000 | 19,7 s | 53,3 s | 33 | 12 | 10 `fragmentacion_ip`, 2 `desorden_temporal` |
+| `ddos_ventana` | 1 | 10,6 s | 15,9 s | 33 | 10 | 10 `fragmentacion_ip` |
+| `ddos_ventana` | 2 | 11,8 s | 16,6 s | 33 | 10 | 10 `fragmentacion_ip` |
+| `ddos_ventana` | 4 | 12,2 s | 23,2 s | 33 | 10 | 10 `fragmentacion_ip` |
+| `benigno_1130_1330` | 100.000 | 7,6 s | 48,8 s | 112 | 40 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 1 | 5,1 s | 36,4 s | 112 | 40 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 2 | 5,5 s | 38,7 s | 112 | 40 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 4 | 6,0 s | 42,2 s | 112 | 40 | 40 `fragmentacion_ip` |
+
+**Resultado: 0 discrepancias sin causa identificada.** Detalle de cada causa:
+
+- **`fragmentacion_ip`** (5 conexiones en `ddos_ventana`, 20 en `benigno_1130_1330`): cada una cuenta **dos** discrepancias, una ausente y una sobrante. En el truncado, la conexión existe pero con `ts` desplazado 1–2 µs, el del último fragmento de la copia duplicada, porque el fragmento inicial de la primera copia se descarta. Por eso el emparejamiento por 5-tupla + `ts` falla. Además, la conexión truncada pierde ese datagrama (`orig_pkts` = 1 en lugar de 2). Son conexiones benignas (Kerberos contra el controlador de dominio).
+- **`desorden_temporal`** (1 conexión, solo en `ddos_ventana` con n = 100.000): sobra una conexión de 1 paquete (el SYN que se queda solo en `occ1`), y la conexión real tiene `orig_pkts` 8 en lugar de 9. Con n = 1, 2 y 4 no aparece: la conexión anterior ya ha agotado sus N paquetes y ese SYN se descarta.
+- En `benigno_1130_1330` con n = 100.000, todos los demás campos de todas las conexiones emparejadas coinciden. En `ddos_ventana` solo difiere la conexión del desorden temporal.
+
+Los conn.log de n = 4 se han escrito como **provisionales**: `data/zeek/ddos_ventana_n4_conn_provisional.log` y `data/zeek/benigno_1130_1330_n4_conn_provisional.log`. `data/truncados/` y los `*_val_*` **no se borran** hasta que la validación se dé por buena.
+
+## Asignación en orden de llegada y cierre de la validación del truncador (2026-10-05)
+
+### Artefactos de referencia en solo lectura
+
+Se marcan con `attrib +R` y se recalcula su SHA-256:
+
+| Fichero | SHA-256 | Comprobación |
+|---|---|---|
+| `data/pcaps/ddos_ventana.pcap` | `0fb4e4de185cc212991f6d96ed141ffbb10236442972e7492067c4e8f077a794` | coincide con el anotado |
+| `data/pcaps/benigno_1130_1330.pcap` | `9fce92c0b5bff0714abd3f9413fce325ce0d28e00dfc614e0f73e0bf5ceba90c` | coincide con el anotado |
+| `data/zeek/ddos_ventana_conn.log` | `b1af1d2f9c0e3668c77f71a65cac8c069d5717fe514beb786daa2c851747f583` | coincide con el anotado |
+| `data/zeek/benigno_1130_1330_conn.log` | `5f9d1efa85b88a7594d8e62a5b0acb2baaad62ba59aabbf8a6183cb42a208afe` | coincide con el anotado |
+| `data/pcaps/Friday-WorkingHours.pcap` | `beff0dcce1eebc9b2454582f4dc8ed0ba0112b2c619a710bf03af93147254cd0` | **sin hash previo**: primera anotación, queda como referencia |
+
+### Nueva regla: asignación con el mayor timestamp visto en la 5-tupla
+
+Cada paquete TCP/UDP se asigna a la conexión más reciente de su 5-tupla con `ts` ≤ **T**, donde T es el **mayor timestamp visto hasta ese momento en esa 5-tupla** (incluido el del paquete actual), no el timestamp del propio paquete. La tolerancia sigue en 1 µs.
+
+**Motivo.** El pcap tiene **5.079** paquetes con timestamp no monótono (267 en `benigno_1130_1330`). Zeek procesa en orden de fichero, que es el orden de llegada. Con la regla anterior, 1 conexión LOIC (`172.16.0.1:49540` → `192.168.10.50:80`) perdía su SYN: el SYN-ACK está escrito antes que el SYN, y el SYN es 12 µs anterior. Con N = 14-15 eso habría afectado al barrido. La regla sigue siendo decidible en el momento de llegada del paquete, porque T solo usa paquetes ya vistos.
+
+Test añadido (`test_pcap_truncator.py`, caso 5): un SYN-ACK escrito antes que su SYN, con el SYN 12 µs anterior. Ambos quedan en la conexión que abre el SYN-ACK, y la anterior no recibe el SYN. Los 6 casos pasan.
+
+### Validación (`results/validacion_truncador.txt`)
+
+| pcap | N | Truncador | Zeek (suma de K ficheros) | K | Discrepancias |
+|---|---|---|---|---|---|
+| `ddos_ventana` | 100.000 | 21,1 s | 55,6 s | 33 | 10 `fragmentacion_ip` |
+| `ddos_ventana` | 1 | 11,2 s | 13,5 s | 33 | 10 `fragmentacion_ip` |
+| `ddos_ventana` | 2 | 11,3 s | 16,9 s | 33 | 10 `fragmentacion_ip` |
+| `ddos_ventana` | 4 | 11,7 s | 23,5 s | 33 | 10 `fragmentacion_ip` |
+| `benigno_1130_1330` | 100.000 | 7,3 s | 48,3 s | 112 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 1 | 4,8 s | 36,6 s | 112 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 2 | 5,0 s | 37,8 s | 112 | 40 `fragmentacion_ip` |
+| `benigno_1130_1330` | 4 | 5,1 s | 39,3 s | 112 | 40 `fragmentacion_ip` |
+
+En cada N las discrepancias son 5 + 5 (`ddos_ventana`) y 20 + 20 (`benigno_1130_1330`), ausentes + sobrantes de las mismas conexiones Kerberos. Hay **cero por `desorden_temporal`** y **cero sin causa identificada**. Con n = 100.000, todas las conexiones emparejadas coinciden en todos los campos salvo `uid`.
+
+**Resultado: la validación pasa.** Los conn.log de n = 4 quedan como definitivos: `data/zeek/ddos_ventana_n4_conn.log` y `data/zeek/benigno_1130_1330_n4_conn.log` (copias idénticas de los `_provisional`).
+
+### Limitación aceptada: fragmentos IP no iniciales
+
+El truncador no reconoce los fragmentos IP no iniciales: no llevan puertos y van íntegros a `occ1`.
+
+- **Alcance:** 25 conexiones Kerberos benignas (5 + 20) de unas 157.000. En ellas, `orig_pkts` es 1 en lugar de 2 y el `ts` está desplazado 1-2 µs.
+- **Clase de ataque:** no le afecta.
+- **Decisión:** se documenta y no se corrige, para no añadir complejidad al truncador.
+
+**Umbral fijado de antemano:** si en otro pcap la fragmentación afecta a **más del 0,1 % de las conexiones**, o a **alguna de la clase de ataque**, se implementa el tratamiento de fragmentos.
+
+### Pendiente para la propagación de etiquetas
+
+Las etiquetas se calculan sobre el conn.log de referencia y hay que trasladarlas a los conn.log truncados. El emparejamiento se hará en dos pasos:
+
+1. Por 5-tupla + `ts` exacto.
+2. Para las que no emparejen, por 5-tupla con |diferencia de `ts`| ≤ 10 µs y candidato único.
+
+Así las 25 conexiones con el `ts` desplazado no se convierten en filas `NONE`.
+
+### Limpieza y trazabilidad
+
+**Limpieza.** Se borran los ficheros regenerables:
+
+- `data/truncados/` salvo los `*_n4_occ*.pcap`;
+- `data/zeek/*_val_*`, `data/zeek/occ/` y los `*_n4_conn_provisional.log`;
+- `data/zeek/ddos_ventana_nmax_conn.log` (del truncador antiguo);
+- en WSL, `~/occ/` y `~/val_*`.
+
+Libera 3.385 MB en Windows (1.035 ficheros) y 401 MB en WSL.
+
+**Commit local** `75a60fcdebf0e1d84a7c42c92a0ae66b76c710d3` ("truncador validado: asignación en orden de llegada, un pcap por ocurrencia de 5-tupla"). Contiene:
+
+- `src/capture/pcap_truncator.py` y `test_pcap_truncator.py`;
+- `src/validation/validate_truncator.py`;
+- los `__init__.py` de ambos paquetes;
+- `src/labeling/label_conn.py`, porque el truncador y la validación importan de él `read_conn_log`.
+
+**conn.log de n = 4** (solo lectura, `attrib +R`):
+
+| Fichero | SHA-256 |
+|---|---|
+| `data/zeek/ddos_ventana_n4_conn.log` | `0c1efbc7f278af086ae21c6471cefd168fba7eaffb067bdc819f5da5e3eac2f3` |
+| `data/zeek/benigno_1130_1330_n4_conn.log` | `dec191251954df4a4e42d70d16c863b083edf7df03bb093558169dfd848c7797` |
+
+Los pcaps de los que salen se conservan como entrada de esos logs: `data/truncados/ddos_ventana_n4_occ{1..33}.pcap` (40,8 MB) y `data/truncados/benigno_1130_1330_n4_occ{1..112}.pcap` (17,6 MB).
+
+## Referencia J48 con los dos CSV (2026-10-05)
+
+**Sustituye a la referencia del "Primer J48 sobre el DDoS con flujo completo"**, que solo usaba `ddos_ventana` y el etiquetado antiguo. El ARFF y el resultado antiguos se archivan en `data/weka/obsoleto/ddos_full_solo_ddos_ventana.arff` y `results/obsoleto/ddos_full_j48_s1_solo_ddos_ventana.txt`.
+
+**Prueba de la cadena, no referencia definitiva:** falta decidir zeek-flowmeter.
+
+### Cambios
+
+- `escribir_arff` acepta una **lista de CSV**. Los concatena con una columna `origen` (nombre del fichero), solo para trazabilidad.
+  - La lista blanca de columnas deja fuera `origen` y `motivo`. Comprobado en el ARFF: 11 atributos y ninguna mención a `motivo`, `origen` ni a los valores de `motivo`.
+- `DOMINIO_SERVICE` se recalcula sobre la **unión** de `ddos_ventana_labeled.csv` y `benigno_1130_1330_labeled.csv`. Único valor nuevo: **`gssapi_krb_smb`** (solo aparece en el bloque benigno). No desaparece ninguno. Filas que caen en `other`: 0.
+
+### ARFF (`data/weka/ddos_full.arff`)
+
+| Origen | DDoS | BENIGN | EXCLUIDO (fuera) |
+|---|---|---|---|
+| `ddos_ventana_labeled.csv` | 94.614 | 22.239 | 1.484 |
+| `benigno_1130_1330_labeled.csv` | 0 | 37.524 | 1.506 |
+| **Total escrito** | **94.614** | **59.763** | — |
+
+Son 154.377 instancias, el total esperado.
+
+### Resultado (`results/ddos_full_j48_s1.txt`, validado por contenido)
+
+```
+java "-Duser.language=en" "-Duser.country=US" -Xmx4g -cp "C:\Program Files\Weka-3-8-6\weka.jar" weka.classifiers.trees.J48 -t data\weka\ddos_full.arff -x 10 -s 1 -v -C 0.25 -M 2
+```
+
+- Total Number of Instances: **154.377**. Aciertos: 154.376 (99,9994 %).
+- DDoS: precision 1,000, recall 1,000, F-Measure 1,000 (redondeado a 3 decimales).
+- Matriz de confusión:
+
+  ```
+       a     b   <-- classified as
+   59762     1 |     a = BENIGN
+       0 94614 |     b = DDoS
+  ```
+
+  **1 falso positivo** (una BENIGN clasificada como DDoS en la validación cruzada) y **0 falsos negativos**.
+
+- Árbol (3 hojas, tamaño 5):
+
+  ```
+  orig_bytes <= 20
+  |   orig_bytes <= 2: BENIGN (2055.0)
+  |   orig_bytes > 2: DDoS (94614.0)
+  orig_bytes > 20: BENIGN (57708.0)
+  ```
+
+**Cambio respecto al árbol anterior.** El anterior era `resp_bytes > 11594` y `orig_bytes <= 136` → DDoS. El nuevo **ya no usa `resp_bytes`** (una propiedad de la víctima). Separa solo por `orig_bytes`: DDoS si 2 < `orig_bytes` ≤ 20, que en la práctica es "exactamente 20", porque las 94.614 conexiones DDoS tienen `orig_bytes = 20`, la petición de LOIC.
+
+El árbol entrenado con todos los datos clasifica bien todas las instancias de entrenamiento: ninguna BENIGN tiene 2 < `orig_bytes` ≤ 20. El falso positivo sale de un pliegue de la validación cruzada, cuyo árbol tendría un umbral algo distinto; no se ha identificado la instancia.
+
+### Las 11 conexiones web legítimas (`172.16.0.1` → `192.168.10.50:80`/TCP, BENIGN)
+
+| ts | orig_bytes | resp_bytes | orig_pkts | resp_pkts | conn_state | service | Árbol |
+|---|---|---|---|---|---|---|---|
+| 1499438867.186107 | 1.159 | 2.154 | 9 | 7 | SF | http | BENIGN |
+| 1499438867.361485 | 0 | 0 | 4 | 2 | SF | – | BENIGN |
+| 1499438875.862684 | 0 | 0 | 4 | 2 | SF | – | BENIGN |
+| 1499439229.584619 | 0 | 0 | 4 | 2 | SF | – | BENIGN |
+| 1499439229.548738 | 1.396 | 11.670 | 11 | 9 | SF | http | BENIGN |
+| 1499439235.466520 | 1.387 | 8.559 | 13 | 8 | SF | http | BENIGN |
+| 1499441877.184978 | 703 | 1.412 | 7 | 6 | SF | http | BENIGN |
+| 1499443533.754382 | 703 | 1.414 | 7 | 6 | SF | http | BENIGN |
+| 1499443540.377580 | 703 | 1.414 | 7 | 6 | SF | http | BENIGN |
+| 1499443554.241984 | 0 | 0 | 4 | 2 | SF | – | BENIGN |
+| 1499443560.743626 | 703 | 1.413 | 7 | 6 | SF | http | BENIGN |
+
+**Predicción registrada: se cumple.** Ninguna de las 11 acaba como falso positivo. Matiz: el razonamiento ("peticiones de 700-1.400 bytes, un orden de magnitud por encima del umbral") vale para **7 de las 11**. Las otras 4 tienen `orig_bytes = 0` (conexiones sin carga) y salen BENIGN por la hoja `orig_bytes <= 2`, no por superar el umbral.
+
+### Trazabilidad del ARFF (2026-10-20)
+
+- `data/weka/ddos_full.arff`: SHA-256 `0137e6225343db0173a039b5ffe322f261cb09bf012000d1adafc8d449a62715`.
+- Lo genera `escribir_arff` de `src/ml/prepare_weka.py` con `src/ml/weka_schema.py`, versionados en el commit `48db9ca`.
+- Comprobado regenerándolo con ese código a partir de los dos CSV etiquetados: el fichero sale idéntico byte a byte (mismo SHA-256).
+
+## Pendiente
+
+- Exportar los flujos capturados a CSV con columnas comparables a UNSW-NB15, para poder contrastar features extraídas en vivo con el dataset usado en `src/ml/check_dataset.py`.
+- Entrenar un primer modelo de ML sobre UNSW-NB15 (de momento `check_dataset.py` solo inspecciona el dataset).
+- Conectar `src/main.py` (vacío) como punto de entrada real del pipeline completo.
