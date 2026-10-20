@@ -1,4 +1,4 @@
-from flow.flow import Flow
+from src.legacy.flow.flow import Flow
 
 
 flow = Flow(
@@ -10,8 +10,8 @@ flow = Flow(
 )
 
 
-flow.add_packet(1000)
-flow.add_packet(2000)
+flow.add_packet(1000, "forward")
+flow.add_packet(2000, "forward")
 
 
 print(flow.packet_count)

@@ -1,5 +1,5 @@
-from src.flow.flow import Flow
-from src.features.feature_extractor import FeatureExtractor
+from src.legacy.flow.flow import Flow
+from src.legacy.features.feature_extractor import FeatureExtractor
 
 
 flow = Flow(

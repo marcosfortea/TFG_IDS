@@ -1,4 +1,4 @@
-from flow.flow_manager import FlowManager
+from src.legacy.flow.flow_manager import FlowManager
 
 manager = FlowManager()
 
