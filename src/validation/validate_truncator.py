@@ -18,6 +18,7 @@ original antes de truncar:
 - sin_causa: ninguna de las anteriores.
 
 Se ejecuta desde la raiz del repo: python -m src.validation.validate_truncator"""
+import functools
 import os
 import subprocess
 import time
@@ -34,8 +35,16 @@ N_MAX = 100000
 N_CORTOS = [1, 2, 4]
 INFORME = "results/validacion_truncador.txt"
 
-REPO_EN_WSL = "/mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG"
-CLAVE = ["ts", "proto", "id.orig_h", "id.orig_p", "id.resp_h", "id.resp_p"]
+CLAVE =["ts", "proto", "id.orig_h", "id.orig_p", "id.resp_h", "id.resp_p"]
+
+
+@functools.lru_cache(maxsize=None)
+def repo_en_wsl():
+    """Directorio de trabajo (la raiz del repo) visto desde WSL, con wslpath:
+    sin rutas absolutas en el codigo."""
+    r = subprocess.run(["wsl", "-d", "Ubuntu", "wslpath", "-a", os.getcwd().replace("\\", "/")],
+                       capture_output=True, text=True, check=True)
+    return r.stdout.strip()
 
 
 def _referencia(pcap):
@@ -107,11 +116,12 @@ def zeek_por_ficheros(prefijo, num_ficheros):
     /opt/zeek/bin/zeek: bash no interactivo no aplica el PATH de ~/.bashrc.
     El bucle va por stdin: pasado como argumento, wsl.exe lo trocea."""
     os.makedirs("data/zeek/occ", exist_ok=True)
+    repo = repo_en_wsl()
     bucle = (
         f"for k in $(seq 1 {num_ficheros}); do\n"
         f"  mkdir -p ~/occ/{prefijo}_occ$k && cd ~/occ/{prefijo}_occ$k && rm -f *.log && "
-        f"/opt/zeek/bin/zeek -C -r {REPO_EN_WSL}/data/truncados/{prefijo}_occ$k.pcap && "
-        f"cp conn.log {REPO_EN_WSL}/data/zeek/occ/{prefijo}_occ${{k}}_conn.log || exit 1\n"
+        f"/opt/zeek/bin/zeek -C -r {repo}/data/truncados/{prefijo}_occ$k.pcap && "
+        f"cp conn.log {repo}/data/zeek/occ/{prefijo}_occ${{k}}_conn.log || exit 1\n"
         f"done\n"
     )
     subprocess.run(["wsl", "-d", "Ubuntu", "bash", "-s"], input=bucle.encode(), check=True)
