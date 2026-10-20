@@ -854,6 +854,18 @@ El árbol entrenado con todos los datos clasifica bien todas las instancias de e
 - Lo genera `escribir_arff` de `src/ml/prepare_weka.py` con `src/ml/weka_schema.py`, versionados en el commit `48db9ca`.
 - Comprobado regenerándolo con ese código a partir de los dos CSV etiquetados: el fichero sale idéntico byte a byte (mismo SHA-256).
 
+## Versiones exactas del entorno (2026-10-20)
+
+| Herramienta | Versión | Dónde |
+|---|---|---|
+| Python | 3.14.4 | `.venv` del proyecto (Windows) |
+| Scapy | 2.7.0 | `.venv`; fijada en `requirements.txt` |
+| pandas | 3.0.5 | `.venv`; fijada en `requirements.txt` (numpy 2.5.1) |
+| Java | OpenJDK 17.0.19 LTS, Amazon Corretto 17.0.19.10.1 (build 17.0.19+10-LTS) | Windows |
+| Weka | 3.8.6 (`weka.core.Version`) | `C:\Program Files\Weka-3-8-6\weka.jar` |
+| Zeek | 9.0.0 | `/opt/zeek/bin/zeek`, Ubuntu 22.04.1 LTS en WSL |
+| tshark | 3.6.2 (paquete 3.6.2-2) | Ubuntu 22.04.1 LTS en WSL |
+
 ## Pendiente
 
 - Exportar los flujos capturados a CSV con columnas comparables a UNSW-NB15, para poder contrastar features extraídas en vivo con el dataset usado en `src/ml/check_dataset.py`.
