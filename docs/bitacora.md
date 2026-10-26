@@ -922,6 +922,47 @@ Resto de parámetros: rejilla N = 1..15 más "full"; umbrales p = 0,90 / 0,95 / 
 
 **Fichero:** `data/labeled/exclusiones_adicionales.csv`, 28 filas, SHA-256 `3a5a336453769953a591d26409e4dc29047df5ae442fc33a7c06f8c0eca434c0`, solo lectura (`attrib +R`). Test: `src/ml/test_exclusiones.py` (las dos opciones de D2 y de D3, y opción desconocida → error).
 
+## Barrido del DDoS: constructor de ARFF por N y PARADA 1 (2026-10-26)
+
+**Constructor** (`construir_arff` en `src/ml/prepare_weka.py`, commit `ff7c3e1`):
+- La lista base L es la referencia sin EXCLUIDO, en el orden de `PCAPS` y de cada CSV.
+- Cada conexión del conn.log truncado se empareja con la de referencia en dos pasos (el 2.º solo con D2 = `"tolerancia"`) y se exige emparejamiento 1:1.
+- Todos los ARFF usan la relación `ddos` y van acompañados de un CSV de clave alineado fila a fila.
+- `escribir_arff` comparte con él la lista blanca, el tratamiento de NaN, la validación de dominios y la escritura, y sigue reproduciendo byte a byte el ARFF del 05/10.
+- El ARFF del 05/10 se archiva como `data/weka/obsoleto/ddos_full_2026-10-05.arff` (SHA-256 `0137e622…a62715`, sin cambios).
+- `prepare_weka` se ejecuta ahora como paquete: `python -m src.ml.prepare_weka <n|full>`.
+
+**Lista base L:** 154.349 filas (control cumplido): 94.614 DDoS y 59.735 BENIGN.
+
+**Logs truncados** (`src/validation/generar_logs_rejilla.py`). Reutiliza el truncador, Zeek por ocurrencia, la unión, la comprobación y el diagnóstico de causas de `validate_truncator.py`. Si el log ya existe, compara su hash con el anotado aquí en lugar de regenerarlo.
+
+| conn.log | SHA-256 | Comprobación |
+|---|---|---|
+| `data/zeek/ddos_ventana_n4_conn.log` | (ya anotado) | reutilizado: hash igual al anotado; 10 discrepancias, todas `fragmentacion_ip` |
+| `data/zeek/benigno_1130_1330_n4_conn.log` | (ya anotado) | reutilizado: hash igual al anotado; 40 discrepancias, todas `fragmentacion_ip` |
+| `data/zeek/ddos_ventana_n100000_conn.log` | `0d0003ca7930ac261a88bff289a3ccee1abddef3483bfe1de50363c7d6d80dad` | nuevo; truncador 20,1 s, Zeek 65,0 s (33 ficheros); 10 `fragmentacion_ip` |
+| `data/zeek/benigno_1130_1330_n100000_conn.log` | `83296da373b8a6b8f532301cd4dde3e5649aa7463aad7b2040eb1aa78c343547` | nuevo; truncador 8,5 s, Zeek 51,9 s (112 ficheros); 40 `fragmentacion_ip` |
+
+Los dos logs nuevos quedan en solo lectura. Ninguna discrepancia sin causa.
+
+**PARADA 1 (full, n = 4 y n = 100.000):**
+
+| | full | n = 4 | n = 100.000 |
+|---|---|---|---|
+| Filas de L | 154.349 | 154.349 | 154.349 |
+| Emparejadas exacto / tolerancia | 154.349 / 0 | 154.349 / 0 | 154.349 / 0 |
+| Filas NONE | 0 | 0 | 0 |
+| Truncadas descartadas: emparejadas con EXCLUIDO | — | contiguo 1.069, red_atacante 1.896, bot_icmp 25, no_truncable 2, fragmentacion_ip 1 | ídem |
+| Truncadas descartadas: sobrantes | — | fragmentacion_ip 25 | fragmentacion_ip 25 |
+| Filas con service `other` | 0 | 0 | 0 |
+| DDoS / BENIGN | 94.614 / 59.735 | 94.614 / 59.735 | 94.614 / 59.735 |
+
+De las 26 conexiones con fragmentación, 25 aparecen en el log truncado con el `ts` desplazado y se descartan como sobrantes; la 26.ª (`CqRiZF3GXe25m04gm9`) empareja exactamente con su fila EXCLUIDO.
+
+**Comprobación full frente a n = 100.000:**
+- `ddos_full.arff` y `ddos_n100000.arff` son **idénticos byte a byte**, también sin la línea `@relation`. SHA-256 de ambos: `620b9b4753404436293ad570649aece5ee311cf3632a9776e9bba38243896fa0`.
+- Sus CSV de clave coinciden en todas las columnas. De hecho, el fichero entero es idéntico (SHA-256 `8b0fcdec94e83a0e0ee6bb9c0182a85a9217044dd86c3a98e95a95ed8283e97d`): con n = 100.000 también `emparejamiento` (todo `exacto`) y `completa` (todo verdadero) coinciden.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
