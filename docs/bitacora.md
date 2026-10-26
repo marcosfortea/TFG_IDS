@@ -963,6 +963,11 @@ De las 26 conexiones con fragmentación, 25 aparecen en el log truncado con el `
 - `ddos_full.arff` y `ddos_n100000.arff` son **idénticos byte a byte**, también sin la línea `@relation`. SHA-256 de ambos: `620b9b4753404436293ad570649aece5ee311cf3632a9776e9bba38243896fa0`.
 - Sus CSV de clave coinciden en todas las columnas. De hecho, el fichero entero es idéntico (SHA-256 `8b0fcdec94e83a0e0ee6bb9c0182a85a9217044dd86c3a98e95a95ed8283e97d`): con n = 100.000 también `emparejamiento` (todo `exacto`) y `completa` (todo verdadero) coinciden.
 
+**PARADA 1 revisada: conforme.** Limpieza posterior:
+- Se borran los 145 pcaps `occ` de n = 100.000 (1.701 MB). Se conserva su conn.log unido, con el hash registrado arriba.
+- Se conservan los conn.log intermedios de `data/zeek/occ/`.
+- Se borra `src/capture/capturer.py`, un fichero vacío sin versionar que había quedado tras mover el código a `src/legacy/`.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
