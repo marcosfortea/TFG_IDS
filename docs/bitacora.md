@@ -887,7 +887,7 @@ Valores fijados en `src/ml/config_barrido.py` (commit `374eccf`). Cada decisión
 | | Constante | Valor | Motivo |
 |---|---|---|---|
 | D1 | `POLITICA_AUSENTES` | `"abortar"` | La validación del 05/10 dio cero conexiones ausentes; una ausencia es un fallo del pipeline, no un dato. |
-| D2 | `KERBEROS_FRAGMENTADAS` | `"excluir"` | 25 conexiones benignas (0,016 %) con fragmentación IP que el truncador no trata. Excluirlas permite comprobar que el ARFF de "full" y el de n = 100.000 son idénticos. Precedente: Ivars poda las conexiones mal procesadas por Zeek. |
+| D2 | `KERBEROS_FRAGMENTADAS` | `"excluir"` | 26 conexiones benignas (0,017 %) con fragmentación IP que el truncador no trata; 25 de ellas causaron discrepancia en la validación del 05/10 y la 26.ª (`CqRiZF3GXe25m04gm9`) no, porque su primer fragmento llega 1 µs antes del `ts`, dentro de la tolerancia. Se excluyen todas por el fenómeno, no por el margen. Excluirlas permite comprobar que el ARFF de "full" y el de n = 100.000 son idénticos. Precedente: Ivars poda las conexiones mal procesadas por Zeek. (Corregido el 2026-10-26: el primer cálculo de la sección 2 dio 26, no 25; ver «Exclusiones adicionales».) |
 | D3 | `NO_TCP_UDP` | `"excluir"` | 2 conexiones benignas que el truncador no recorta; mantenerlas metería características de flujo completo en cada N. |
 | D4 | `SEMILLAS` | 1..10 | Como Guarino et al. (media y desviación sobre 10 particiones); equivale a 10 repeticiones de validación cruzada de 10. |
 | D5 | `HERRAMIENTA_BARRIDO` | `"script"` | Los comandos exactos de Weka quedan registrados para el anexo, el F1 se calcula desde los recuentos y el barrido es reanudable. |
@@ -896,6 +896,31 @@ Valores fijados en `src/ml/config_barrido.py` (commit `374eccf`). Cada decisión
 Resto de parámetros: rejilla N = 1..15 más "full"; umbrales p = 0,90 / 0,95 / 0,99, principal 0,95; F1 mínimo de la referencia 0,90; clasificador del barrido J48 (RandomForest y PART, solo tras confirmación). Los tres se lanzan con las opciones por defecto de Weka 3.8.6, sin opciones del clasificador.
 
 **Regla "sin_datos" del DDoS**, tal como está en `src/labeling/label_conn.py` (líneas 92, 110-112 y 118-119): dentro de la franja documentada (`ts` entre 1499453760 y 1499454960, extremos incluidos), una conexión con el patrón del ataque (`172.16.0.1` → `192.168.10.50`, TCP, puerto 80) se etiqueta DDoS si `orig_bytes > 0`; si `orig_bytes` es 0 o está vacío (`-`, leído como NaN), se excluye con motivo `sin_datos`. `resp_bytes` no interviene. En `ddos_ventana` excluye 0 conexiones.
+
+## Barrido del DDoS: exclusiones adicionales (2026-10-26)
+
+`src/ml/exclusiones.py` genera `data/labeled/exclusiones_adicionales.csv` (columnas `origen`, `uid_ref`, `motivo`) sin tocar los CSV etiquetados. La detección de fragmentos reutiliza la de la validación (`_extraer` del truncador y `_fragmento_inicial` de `validate_truncator.py`) sobre el pcap **original**.
+
+| pcap | `fragmentacion_ip` (D2) | `no_truncable` (D3) | Etiqueta |
+|---|---|---|---|
+| `ddos_ventana` | 5 | 1 | todas BENIGN |
+| `benigno_1130_1330` | **21** | 1 | todas BENIGN |
+| **Total** | **26** | **2** | 28 filas |
+
+**Se esperaban 20 en `benigno_1130_1330` y salen 21.** La regla escrita es "conexiones UDP de referencia cuya 5-tupla tiene datagramas IPv4 fragmentados", y la conexión 21.ª (`CqRiZF3GXe25m04gm9`, `192.168.10.16:33573` → `192.168.10.3:88`, Kerberos) la cumple. No apareció en la validación del 05/10 porque su primer fragmento llega solo 1 µs antes del `ts` de Zeek, dentro de la tolerancia del truncador, que la asigna bien:
+
+| Paquete | Tiempo respecto al `ts` | Fragmento |
+|---|---|---|
+| 282368 | −1 µs | inicial (MF = 1, offset 0), 1.514 bytes |
+| 282369 | 0 µs | segundo (offset 1480), 113 bytes |
+| 282370 | +47 µs | inicial, copia duplicada |
+| 282371 | +49 µs | segundo, copia duplicada |
+
+**Decisión (opción a):** se mantiene la regla tal como está escrita. El criterio es el fenómeno que el truncador no trata, no si causa discrepancia con 1 µs de margen. Se excluyen las 26.
+
+**Control de la lista base L (apartado 3a):** 154.377 − 26 − 2 = **154.349 filas** (antes se esperaban 154.350).
+
+**Fichero:** `data/labeled/exclusiones_adicionales.csv`, 28 filas, SHA-256 `3a5a336453769953a591d26409e4dc29047df5ae442fc33a7c06f8c0eca434c0`, solo lectura (`attrib +R`). Test: `src/ml/test_exclusiones.py` (las dos opciones de D2 y de D3, y opción desconocida → error).
 
 ## Pendiente (actualizado 2026-10-20)
 
