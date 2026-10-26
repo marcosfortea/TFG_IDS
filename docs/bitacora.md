@@ -1114,6 +1114,13 @@ Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,
 - **Opciones efectivas: aprobado.** La línea de comandos de Weka no imprime "Scheme" (ni "Options:" cuando no se pasan opciones al clasificador). Las opciones efectivas se obtienen una vez por clasificador con `weka.core.Utils.toCommandLine(new <clase>())` vía `jshell` y se registran en la columna `opciones` de `metricas_{clf}.csv`. Random Forest mantiene `-num-slots 1`, su valor por defecto; no se cambia.
 - **Nombres `ddos_full_{clf}_s{seed}.txt`: conforme.**
 
+## Barrido del DDoS: barrido completo de J48 (2026-10-26)
+
+`python -m src.ml.barrido_weka j48`, con n = 1..15 y full y semillas 1..10, en el commit `125da8a`. Mientras corría no se ejecutó nada más.
+- **Ejecuciones:** 160, todas válidas. Las 2 de la PARADA 2 (n = 4 y full con semilla 1) se reutilizan. `metricas_j48.csv` tiene 320 filas (160 × 2 clases).
+- **Tiempo real total:** 1.319,5 s (**22,0 min**), de 15:21:00 a 15:42:59.
+- **Tiempo de Weka por ejecución:** media 8,3 s, mínimo 5,4 s y máximo 20,0 s; 1.314,4 s en total en las 158 nuevas.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
