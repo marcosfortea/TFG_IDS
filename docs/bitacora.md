@@ -1031,6 +1031,44 @@ n = 4 se reutiliza: su hash coincide con el anotado y repasa la comprobación. R
 \* n = 4: tiempos de la validación del 05/10 (misma regla de asignación, commit `75a60fc`); el log no se ha regenerado.
 
 Los tiempos son de un único portátil (Windows + WSL) y son orientativos. Durante los primeros N de `ddos_ventana` se ejecutó a la vez una prueba corta de Weka (unos 15 s), por lo que esos tiempos pueden estar ligeramente inflados. En `ddos_ventana`, el tiempo de Zeek sube de unos 20-28 s (N ≤ 5) a 54-70 s (N ≥ 6).
+## Barrido del DDoS: ARFF y claves de N = 1..15 y registro antes del barrido (2026-10-26)
+
+`python -m src.ml.prepare_weka <n>` para n = 1..15 (n = 4 se reconstruye y sale idéntico byte a byte al de la PARADA 1).
+
+**Comprobaciones en todos los n:**
+- Invariantes del apartado 3g frente a la clave de `full` (mismo número de filas, mismo `uid_ref` y misma `label` en cada fila): cumplidos.
+- L = 154.349 filas (94.614 DDoS y 59.735 BENIGN); 154.349 emparejadas en el paso exacto; 0 filas NONE.
+- Filas truncadas descartadas, iguales en todos los n: emparejadas con EXCLUIDO (contiguo 1.069, red_atacante 1.896, bot_icmp 25, no_truncable 2, fragmentacion_ip 1) y 25 sobrantes por `fragmentacion_ip`.
+
+**`service = other` en N ≥ 9.** Entre 43 y 56 filas, todas BENIGN (0,03 %), caen en `other`. Zeek asigna a algunas sesiones SMB un servicio parcial que no aparece con el flujo completo, y por tanto no está en `DOMINIO_SERVICE`:
+- N = 9-10: `gssapi` (43 en `benigno_1130_1330`, 13 en `ddos_ventana`);
+- N = 11: `gssapi,smb` (35 / 11);
+- N ≥ 12: `gssapi,smb` (33 / 10).
+
+Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,krb`, etc. La especificación prevé `other` para estos casos; pendiente de decidir si se amplía `DOMINIO_SERVICE`.
+
+**Hashes (sección 9).** Los genera el código del commit `ff7c3e1` (constructor; `prepare_weka.py`, `weka_schema.py`, `exclusiones.py` y `config_barrido.py` no han cambiado desde entonces), ejecutado en el commit `16cd683`. `exclusiones_adicionales.csv`: SHA-256 `3a5a3364…eca434c0`, ya anotado en la sección 2.
+
+| n | ARFF (SHA-256) | CSV de clave (SHA-256) | service `other` |
+|---|---|---|---|
+| full | `620b9b4753404436293ad570649aece5ee311cf3632a9776e9bba38243896fa0` | `8b0fcdec94e83a0e0ee6bb9c0182a85a9217044dd86c3a98e95a95ed8283e97d` | 0 |
+| 1 | `90a7805d5c3de280b5f8b31edd3dcbc50e90a54eb660447ca8503f7c78d4f5b5` | `8a7d2c8b9ef964dcfbe382f1dfbafcc7638275536926a9ad18a3bd7d7065873d` | 0 |
+| 2 | `2431b17a682bc0d3d31773cc7f236b549fd9394822da5cc0a3307ab19ef9b258` | `e29d3d7956b93730b48cdb283a3e3551f7b4eb43c400bf9774087de011e01321` | 0 |
+| 3 | `652d00fef9cd5cde39093ae3f3366d6326399aef8ec90d1faed192f5fb910b77` | `d2f9a110cabe1dc060ee759b15da2f45b9e8d91e410a14bbb9d966a0ad87eb0b` | 0 |
+| 4 | `f6ce5d9fc1f57ceb6a7de1c5ce5ec7e5c45767956175ad59e7429ba3d29504a1` | `4f9d8e6b94166843f6fe2f3d9782b3ccca7e33c8b68b40b2792417091756fe8a` | 0 |
+| 5 | `11d6181e7819301e370721c6b3500bad2fa2c87e2270a9872c4c0df3343fdbd4` | `f9ed0f8e64357bd4f4e414514db3193fb76f749949518e1d02d621eaa6925a96` | 0 |
+| 6 | `88ef0df3ad55e18c3ac914cfad4941113019714e3302bf4a662aff60dfb66c68` | `4a1e6751b21c3388c6349e6d31619c0f04548db8335a8b728eefc90b3f17a69c` | 0 |
+| 7 | `f11a2ee4c27e83789d7959843fdd975da73868a8e99f58d724c0066aaa063c4d` | `a7b518514285c1653c76916c8e3fbadc9b4328b2f108bdb822d2ca1c4bd54b79` | 0 |
+| 8 | `6ebe66c64dbc240566fe3be09ae96429fccf880e7403c0c2cea2e34360041f8c` | `2856b3850326f68eb151febac6c111e99e7a92055f486c8a1aa552eb0d3a9fa8` | 0 |
+| 9 | `57236f16a0966cfd0868c6fc4b991376254794194db355f3e6ce60530dc7e066` | `59115113c1d9e862078961bb5550011725465ca05bd614c8b48779e216666e2e` | 56 |
+| 10 | `02555f183006abffe63c210a835ba28d00cbb68ea01a1fc505c1a64ce397d781` | `765aaf0a7caed8714efa892833aa69fdeee066e122a13a855abaa910ff632022` | 56 |
+| 11 | `e03958abb97642e77e2e772f0294315592326d69093949d6937a692f11bff337` | `4830e075f29b4ad1f5ac363bc1c4d4957969f499de3dcbd0213a7e0e2e13a9d5` | 46 |
+| 12 | `f4fc23b54036f9ea922bac877f89fd186e6429e3a3fcf22bb527311aa1e45755` | `51cd69faa0a48d30376bcc0da9839dedc421a7298f057958bce117ce85e4144e` | 43 |
+| 13 | `8167fea46daa779b73489a6693039c5c86202d3274c82befac36839668982cf3` | `7f17509c0355a227b74a0b4af5090ce8032ae2336e7e100c5df336174a2c64fa` | 43 |
+| 14 | `855b2592e277358e1947210095b5c3711039ad2c7884e981fd1109c6ad858b94` | `7b8b2621c1bf0cb78cf924a281c0cf31334d5e0523ccf93f7c708f9e5edb33ef` | 43 |
+| 15 | `890d02f678d9205903ceaa820931e45b6f1781333ed05009dbef45e71787561f` | `958ccd481d05e9bd657945d408509c4aa039b6bdb78aec0bc0242a7056ba437f` | 43 |
+| 100000 | `620b9b4753404436293ad570649aece5ee311cf3632a9776e9bba38243896fa0` | `8b0fcdec94e83a0e0ee6bb9c0182a85a9217044dd86c3a98e95a95ed8283e97d` | 0 |
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
