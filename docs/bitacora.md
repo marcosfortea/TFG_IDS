@@ -1109,6 +1109,11 @@ Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,
   - Random Forest: unas 160 × 125 s ≈ **5,6 h**. Usa `-num-slots 1` por defecto, sin paralelismo.
 - No se ha lanzado nada más. El barrido completo empieza solo con J48, tras confirmación.
 
+**PARADA 2 revisada: conforme.** Decisiones:
+- **`service = other` se mantiene.** Con N ≥ 9, entre 43 y 56 conexiones BENIGN toman valores intermedios de `service` (`gssapi`, `gssapi,smb`) que no existen con el flujo completo, y se agrupan en `other`. `DOMINIO_SERVICE` no se amplía.
+- **Opciones efectivas: aprobado.** La línea de comandos de Weka no imprime "Scheme" (ni "Options:" cuando no se pasan opciones al clasificador). Las opciones efectivas se obtienen una vez por clasificador con `weka.core.Utils.toCommandLine(new <clase>())` vía `jshell` y se registran en la columna `opciones` de `metricas_{clf}.csv`. Random Forest mantiene `-num-slots 1`, su valor por defecto; no se cambia.
+- **Nombres `ddos_full_{clf}_s{seed}.txt`: conforme.**
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
