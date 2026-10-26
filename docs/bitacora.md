@@ -1121,6 +1121,41 @@ Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,
 - **Tiempo real total:** 1.319,5 s (**22,0 min**), de 15:21:00 a 15:42:59.
 - **Tiempo de Weka por ejecución:** media 8,3 s, mínimo 5,4 s y máximo 20,0 s; 1.314,4 s en total en las 158 nuevas.
 
+## Barrido del DDoS: análisis de J48, N* y árboles (2026-10-26)
+
+`python -m src.ml.analisis_barrido j48` (secciones 6 y 7, commit `23ff3a7`) y `python -m src.ml.arboles_j48` (árbol con todos los datos, semilla 1). Salidas en `results/barrido/`.
+
+**F1 de DDoS por n** (media ± desviación sobre 10 semillas, `resumen_f1_j48.csv`):
+
+| n | F1 | Precisión | Recall |
+|---|---|---|---|
+| 1 | 0,954020 ± 0 | 0,912083 ± 0 | 1,000000 ± 0 |
+| 2 | 0,999984 ± 0 | 0,999968 ± 0 | 1,000000 ± 0 |
+| 3 | 0,976683 ± 0,000105 | 0,962291 ± 0,000227 | 0,991512 ± 0,000254 |
+| 4 | 0,999979 ± 0 | 0,999989 ± 0 | 0,999968 ± 0 |
+| 5-15 | entre 0,999967 y 1,000000 | | |
+| full | 0,999995 ± 0 | 0,999989 ± 0 | 1,000000 ± 0 |
+
+**N\*** (`n_minimo_j48.txt`). F1 medio con flujo completo: 0,999995, por encima del mínimo de 0,90.
+
+| p | N* (media) | N* por semilla |
+|---|---|---|
+| 0,90 | 1 | 1 en las 10 semillas |
+| **0,95 (principal)** | **1** | 1 en las 10 semillas |
+| 0,99 | 4 | 4 en las 10 semillas |
+
+**Árboles** (`arboles_j48.csv`):
+- n = 4, 5, 6 y full: 3 hojas, separan por `orig_bytes`.
+- n = 1: 21 hojas, raíz `orig_ip_bytes ≤ 52`.
+- n = 2: 4 hojas (`orig_ip_bytes` y `duration`).
+- n = 3: 155 hojas, sobre todo `duration`, con la caída de F1 a 0,977.
+
+**Observación sobre n = 1 (pendiente de interpretación).** Con un solo paquete, el 98,8 % de las conexiones DDoS empiezan con un SYN de 52 bytes de IP. Entre las BENIGN TCP, el 49,7 % empiezan con 52 bytes y el 43,1 % con 60. El árbol separa por el tamaño del primer paquete, propio de la pila TCP de cada sistema operativo (SYN sin timestamps frente a SYN con timestamps), y no por un rasgo del ataque. Las 9.221 conexiones BENIGN con SYN de 52 bytes explican la precisión de 0,912. Con F1(full) ≈ 1, el umbral p = 0,95 se alcanza ya con esa separación.
+
+**Duración hasta el paquete n** (`duracion.csv`, mediana / p90 en segundos):
+- DDoS: n = 2, 0,000054 / 0,000141; n = 4, 0,0021 / 0,025; full, 6,57 / 11,52.
+- BENIGN: n = 4, 0,031 / 0,20; full, 0,049 / 60,4.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:

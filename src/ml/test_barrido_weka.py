@@ -38,6 +38,32 @@ assert not salida_valida("Weka exception: Illegal options: -i\n\nGeneral options
 assert not salida_valida("=== Stratified cross-validation ===\n(sin matriz)")
 print("OK: salida_valida rechaza excepciones y salidas incompletas")
 
+# Arbol J48: extraccion del modelo y nodos por atributo
+from src.ml.arboles_j48 import extraer_arbol, nodos_por_atributo
+
+with open(os.path.join(DIR, "ddos_n4_j48_s1.txt"), encoding="utf-8") as f:
+    arbol, hojas, tamano = extraer_arbol(f.read())
+assert (hojas, tamano) == (3, 5) and dict(nodos_por_atributo(arbol)) == {"orig_bytes": 2}
+sintetico = "\n".join([
+    "conn_state = S0: BENIGN (10.0)",
+    "conn_state = SF",
+    "|   orig_bytes <= 20",
+    "|   |   duration <= 1: DDoS (5.0)",
+    "|   |   duration > 1: BENIGN (2.0)",
+    "|   orig_bytes > 20: BENIGN (7.0)",
+    "conn_state = RSTO",
+    "|   duration <= 3: DDoS (4.0)",
+    "|   duration > 3: BENIGN (1.0)",
+])
+assert dict(nodos_por_atributo(sintetico)) == {"conn_state": 1, "orig_bytes": 1, "duration": 2}
+try:
+    extraer_arbol("=== Stratified cross-validation ===")
+except ValueError:
+    pass
+else:
+    raise AssertionError("debia fallar sin modelo")
+print("OK: arbol J48 - hojas, tamano y nodos por atributo")
+
 # Rutas: full usa ddos_full.arff, como el constructor
 assert ruta_arff("full") == "data/weka/ddos_full.arff" and ruta_arff(4) == "data/weka/ddos_n4.arff"
 assert ruta_salida("j48", "full", 3) == "results/barrido/ddos_full_j48_s3.txt"
