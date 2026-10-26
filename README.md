@@ -25,9 +25,11 @@ pcap CICIDS2017 ──editcap──> recorte ──Zeek -C──> conn.log de re
    ```
    python -m src.labeling.label_conn
    ```
-4. **ARFF** para Weka. Los dominios de los atributos se toman de `src/ml/weka_schema.py`, nunca de los datos:
+4. **ARFF** para Weka. Primero se calculan las exclusiones adicionales del barrido (fragmentación IP y tráfico que no es TCP/UDP); después se construye el ARFF de `full` o de un N, con su CSV de clave. Los dominios de los atributos se toman de `src/ml/weka_schema.py`, nunca de los datos, y los parámetros de `src/ml/config_barrido.py`:
    ```
-   python src/ml/prepare_weka.py
+   python -m src.ml.exclusiones
+   python -m src.ml.prepare_weka full
+   python -m src.ml.prepare_weka <N>
    ```
 5. **Truncado a N paquetes.** Cada paquete TCP/UDP se asigna a la conexión más reciente de su 5-tupla en el conn.log de referencia (en orden de llegada). La k-ésima conexión de cada 5-tupla se escribe en un pcap propio (`occ{k}`). Los paquetes se copian byte a byte:
    ```
@@ -56,6 +58,8 @@ Los comandos de Python se lanzan desde la raíz del repositorio. La propagación
 ```
 python -m src.capture.test_pcap_truncator
 python -m src.labeling.test_label_conn
+python -m src.ml.test_exclusiones
+python -m src.ml.test_construir_arff
 ```
 
 ## Estructura
