@@ -60,6 +60,13 @@ python -m src.capture.test_pcap_truncator
 python -m src.labeling.test_label_conn
 python -m src.ml.test_exclusiones
 python -m src.ml.test_construir_arff
+python -m src.ml.test_barrido_weka
+```
+
+Barrido de Weka sobre los ARFF por N (reanudable; `j48`, `rf` o `part`):
+
+```
+python -m src.ml.barrido_weka j48 [--n 4 full] [--seeds 1]
 ```
 
 ## Estructura

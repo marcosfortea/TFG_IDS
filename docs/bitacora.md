@@ -1069,6 +1069,46 @@ Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,
 | 15 | `890d02f678d9205903ceaa820931e45b6f1781333ed05009dbef45e71787561f` | `958ccd481d05e9bd657945d408509c4aa039b6bdb78aec0bc0242a7056ba437f` | 43 |
 | 100000 | `620b9b4753404436293ad570649aece5ee311cf3632a9776e9bba38243896fa0` | `8b0fcdec94e83a0e0ee6bb9c0182a85a9217044dd86c3a98e95a95ed8283e97d` | 0 |
 
+## Barrido del DDoS: script de Weka y PARADA 2 (2026-10-26)
+
+**`src/ml/barrido_weka.py`.**
+- Recibe el clasificador como parámetro (`j48`, `rf` o `part`) y lanza cada uno con las opciones por defecto de Weka 3.8.6, sin opciones del clasificador:
+  ```
+  java "-Duser.language=en" "-Duser.country=US" -Xmx4g -cp "C:\Program Files\Weka-3-8-6\weka.jar" <clase> -t <arff> -x 10 -s <seed> -v
+  ```
+- La salida va a `results/barrido/ddos_{full|n<N>}_{clf}_s{seed}.txt`, con un `.json` al lado con el comando exacto y el tiempo. Uso `ddos_full_…` en lugar de `ddos_nfull_…` para que coincida con el nombre del ARFF.
+- Cada salida se valida por su contenido. El barrido es reanudable.
+- Precision, recall y F1 por clase se calculan desde los recuentos de la matriz de confusión, no desde los valores impresos.
+- Aborta si el total de instancias no coincide con el CSV de clave.
+- Las métricas van a `results/barrido/metricas_{clf}.csv`.
+- Para un clasificador distinto de J48, el barrido completo exige `--confirmado`.
+
+**Desviación de la especificación: no hay línea "Scheme".** Weka por línea de comandos no imprime "Scheme" (eso es del Explorer) y, si no se le pasan opciones al clasificador, tampoco imprime "Options:". El `-S 1` de Random Forest no se puede verificar en su salida.
+- Solución aplicada: las opciones efectivas se obtienen una vez por clasificador con `weka.core.Utils.toCommandLine(new <clase>())` vía `jshell` (JDK 17), se registran en la columna `opciones` y se comprueba que Random Forest incluye `-S 1`. No se pasa ninguna opción.
+- Opciones obtenidas:
+  - J48: `weka.classifiers.trees.J48 -C 0.25 -M 2`;
+  - Random Forest: `weka.classifiers.trees.RandomForest -P 100 -I 100 -num-slots 1 -K 0 -M 1.0 -V 0.001 -S 1`;
+  - PART: `weka.classifiers.rules.PART -C 0.25 -M 2`.
+
+**Test** `src/ml/test_barrido_weka.py`, con una salida real de cada clasificador (n = 4, semilla 1, en `src/ml/fixtures_weka/`): la matriz de confusión se lee bien y el F1 calculado coincide con el impreso al redondear a 3 decimales. También comprueba métricas indefinidas (NaN), la validación por contenido y las rutas.
+
+**PARADA 2:**
+
+| Clasificador | n | Semilla | Matriz (BENIGN / DDoS reales) | F1 DDoS | Tiempo |
+|---|---|---|---|---|---|
+| J48 | full | 1 | 59.734 1 / 0 94.614 | 0,999995 | 6,6 s |
+| J48 | 4 | 1 | 59.734 1 / 3 94.611 | 0,999979 | 6,9 s |
+| Random Forest | 4 | 1 | 59.734 1 / 0 94.614 | 0,999995 | 125,4 s |
+| PART | 4 | 1 | 59.734 1 / 3 94.611 | 0,999979 | 6,2 s |
+
+- **J48 con full frente a la referencia del 05/10.** Mismo árbol (raíz `orig_bytes`; DDoS si 2 < `orig_bytes` ≤ 20; 3 hojas, tamaño 5) y mismos errores: 1 falso positivo y 0 falsos negativos. La hoja `orig_bytes > 20` pasa de 57.708 a 57.680 instancias por las 28 conexiones BENIGN excluidas (154.349 frente a 154.377).
+- **J48 con n = 4.** Mismo árbol. 3 conexiones DDoS tienen `orig_bytes` ≤ 2 en sus 4 primeros paquetes (la petición de 20 bytes llega después) y caen en la hoja BENIGN: 3 falsos negativos y 1 falso positivo.
+- **Estimación del barrido completo** (16 valores de n × 10 semillas = 160 ejecuciones, con el tiempo medido en n = 4; el tiempo real varía con n):
+  - J48: unas 160 × 6,8 s ≈ **18 min**;
+  - PART: unas 160 × 6,2 s ≈ **17 min**;
+  - Random Forest: unas 160 × 125 s ≈ **5,6 h**. Usa `-num-slots 1` por defecto, sin paralelismo.
+- No se ha lanzado nada más. El barrido completo empieza solo con J48, tras confirmación.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
