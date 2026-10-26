@@ -968,6 +968,69 @@ De las 26 conexiones con fragmentación, 25 aparecen en el log truncado con el `
 - Se conservan los conn.log intermedios de `data/zeek/occ/`.
 - Se borra `src/capture/capturer.py`, un fichero vacío sin versionar que había quedado tras mover el código a `src/legacy/`.
 
+## Barrido del DDoS: logs truncados de toda la rejilla (2026-10-26)
+
+`src/validation/generar_logs_rejilla.py --borrar-occ 1 … 15`. Para cada pcap y cada N:
+- truncador, Zeek `-C` por ocurrencia y unión;
+- comprobación de la validación (cada conexión con min(N, paquetes de referencia), sin ausentes ni sobrantes salvo causas identificadas). Se habría parado ante cualquier discrepancia que no fuera `fragmentacion_ip`;
+- log en solo lectura y pcaps `occ` borrados en cuanto el log pasa la comprobación (salvo n = 4, que se conservan).
+
+n = 4 se reutiliza: su hash coincide con el anotado y repasa la comprobación. Resultado: **ninguna parada**; en todos los N, las únicas discrepancias son las de `fragmentacion_ip` ya conocidas. La tabla completa por pcap está en `results/logs_rejilla.csv`.
+
+**Tabla para la memoria:**
+
+| N | Conexiones (ddos_ventana / benigno) | Discrepancias por causa (ddos_ventana / benigno) | Truncado (s) | Zeek (s) |
+|---|---|---|---|---|
+| 1 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 14,6 / 6,6 | 19,8 / 40,8 |
+| 2 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 15,9 / 6,6 | 20,8 / 37,6 |
+| 3 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 16,3 / 5,7 | 22,0 / 37,3 |
+| 4 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 11,7 / 5,1 * | 23,5 / 39,3 * |
+| 5 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 14,9 / 5,8 | 27,6 / 38,8 |
+| 6 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 18,1 / 6,2 | 53,9 / 39,9 |
+| 7 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 20,4 / 6,2 | 63,8 / 41,3 |
+| 8 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 21,3 / 6,0 | 64,6 / 43,7 |
+| 9 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 25,5 / 6,9 | 70,2 / 45,1 |
+| 10 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 24,6 / 6,4 | 68,4 / 46,2 |
+| 11 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 23,0 / 6,4 | 67,8 / 46,8 |
+| 12 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 21,5 / 7,0 | 59,0 / 48,0 |
+| 13 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 22,5 / 7,7 | 57,1 / 49,1 |
+| 14 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 24,7 / 7,3 | 56,5 / 49,5 |
+| 15 | 118.337 / 39.030 | fragmentacion_ip 10 / 40 | 23,8 / 7,0 | 55,9 / 49,3 |
+
+| conn.log | SHA-256 |
+|---|---|
+| `data/zeek/benigno_1130_1330_n1_conn.log` | `aa3f06c352664a6317c02e89dd04ab31914262f1b2b839a176f962184bc29e98` |
+| `data/zeek/benigno_1130_1330_n2_conn.log` | `7946197daf5a41112884fedde90f110064df4c0ef1d351ad67292fd84707bb4a` |
+| `data/zeek/benigno_1130_1330_n3_conn.log` | `e01e2843e3b0b84cdb235ca67f2d3ff489e466bdcf4648e35eeccfb4b8667c32` |
+| `data/zeek/benigno_1130_1330_n5_conn.log` | `6a7b709a1f27f9440a486b21450813038153727b5659c6c6fec0be182c24b66e` |
+| `data/zeek/benigno_1130_1330_n6_conn.log` | `29dd7e389b660fd082a2065adf0a6f488f6713e6b040f01c0cbb2c1894f3845c` |
+| `data/zeek/benigno_1130_1330_n7_conn.log` | `9aec1ae203abd45d4c39ab7339c4d401a42c99dccaab03a67fedbe3c3a91ddcd` |
+| `data/zeek/benigno_1130_1330_n8_conn.log` | `4f3a8684bc35ae2671c9ccb1be9efba531a9981e68fa8f8d84d82cd94d198b90` |
+| `data/zeek/benigno_1130_1330_n9_conn.log` | `5abd9ef424e95a63e997cdab057c85a753359c6a45ec105355c9f9b5db7c967c` |
+| `data/zeek/benigno_1130_1330_n10_conn.log` | `df823f55f4bce19ee9fce35b7c070f59f5852b9351c44d1d390b021a3cb762ed` |
+| `data/zeek/benigno_1130_1330_n11_conn.log` | `34fe26c700b2fabb0e8441eb650a57b510ebc83c0adb4ed36120cfd97987fc81` |
+| `data/zeek/benigno_1130_1330_n12_conn.log` | `7bc8130a1a1326530087ecac6120efbe1063d0295f14140e79d58d9f11475dcf` |
+| `data/zeek/benigno_1130_1330_n13_conn.log` | `4885b0374d2bf36d5be2f3aeea0b626f8564d15fd641d6f831da2cfa03571c56` |
+| `data/zeek/benigno_1130_1330_n14_conn.log` | `bc7a57e875682d714a07dafbc3006ba8523735ca7f832932c4f2e9f5f566995b` |
+| `data/zeek/benigno_1130_1330_n15_conn.log` | `3e1da0904cab76fd9c1f27de73b3d0e78b75bcccc1ade918fa71bcd4c969962d` |
+| `data/zeek/ddos_ventana_n1_conn.log` | `d45f62186676c6b9dc9ecb4352f43eda99bc22e91826336077a611fbe355c4b5` |
+| `data/zeek/ddos_ventana_n2_conn.log` | `99f2b153a30bedc459703fe8bfe4131cddf649aa7625c2131d1d0d449c52773d` |
+| `data/zeek/ddos_ventana_n3_conn.log` | `4a7ffde35ab665f4b7e5105256306a15916596c52080d94baa725fc67744247b` |
+| `data/zeek/ddos_ventana_n5_conn.log` | `3559a99d2de1664519c9c3e77b7c13a79a42f39b210313d6b88a8738bbb5006d` |
+| `data/zeek/ddos_ventana_n6_conn.log` | `3a690ba6b167ebf7501e823e6c9cf32932b9dd753d123af8312ce83143afa6af` |
+| `data/zeek/ddos_ventana_n7_conn.log` | `77e596ad91f75751bf4df162aa94930683e178840169b5cd3e732fcf675eb83a` |
+| `data/zeek/ddos_ventana_n8_conn.log` | `a3952b7a420df2403a855d4adadd05ff2b6b4cde7bc34300f1699e69e34911eb` |
+| `data/zeek/ddos_ventana_n9_conn.log` | `efe8520d51cc1f7d7ab8059f83299d25f889afc3ff11e956d2b67c76eba6fb42` |
+| `data/zeek/ddos_ventana_n10_conn.log` | `e086a72a6807015de939ed358558a6b3a5d041b83a031a757daa108eccc4f567` |
+| `data/zeek/ddos_ventana_n11_conn.log` | `6d52847b894021c908bbc9a5963dd011e5fca82313de4c8e67c19514ff1729a7` |
+| `data/zeek/ddos_ventana_n12_conn.log` | `0c61ad4454d8cdc6c5a10a56380a25fe87a680b0c43f391fac1700c0e1d18cdd` |
+| `data/zeek/ddos_ventana_n13_conn.log` | `9c5812eb9fcea593d05d2e1a1ecd8c284d0d2e02bf4feeedbfb7b58ea005bf31` |
+| `data/zeek/ddos_ventana_n14_conn.log` | `ac077610b8e873b13320aa1624bd57f1fcea67a26c2a37fb61cf661ecd035e43` |
+| `data/zeek/ddos_ventana_n15_conn.log` | `c5654f47ad0dfa09caba62ea343d9277dd26e24003e24f1fa23153feaf51fc9e` |
+
+\* n = 4: tiempos de la validación del 05/10 (misma regla de asignación, commit `75a60fc`); el log no se ha regenerado.
+
+Los tiempos son de un único portátil (Windows + WSL) y son orientativos. Durante los primeros N de `ddos_ventana` se ejecutó a la vez una prueba corta de Weka (unos 15 s), por lo que esos tiempos pueden estar ligeramente inflados. En `ddos_ventana`, el tiempo de Zeek sube de unos 20-28 s (N ≤ 5) a 54-70 s (N ≥ 6).
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
