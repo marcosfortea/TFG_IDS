@@ -880,6 +880,23 @@ El árbol entrenado con todos los datos clasifica bien todas las instancias de e
 | Zeek | 9.0.0 | `/opt/zeek/bin/zeek`, Ubuntu 22.04.1 LTS en WSL |
 | tshark | 3.6.2 (paquete 3.6.2-2) | Ubuntu 22.04.1 LTS en WSL |
 
+## Barrido del DDoS: decisiones D1-D6 (2026-10-26 14:14, antes de ejecutar nada)
+
+Valores fijados en `src/ml/config_barrido.py` (commit `374eccf`). Cada decisión cambia el comportamiento solo a través de su constante; las opciones no elegidas existen en el código y tienen test.
+
+| | Constante | Valor | Motivo |
+|---|---|---|---|
+| D1 | `POLITICA_AUSENTES` | `"abortar"` | La validación del 05/10 dio cero conexiones ausentes; una ausencia es un fallo del pipeline, no un dato. |
+| D2 | `KERBEROS_FRAGMENTADAS` | `"excluir"` | 25 conexiones benignas (0,016 %) con fragmentación IP que el truncador no trata. Excluirlas permite comprobar que el ARFF de "full" y el de n = 100.000 son idénticos. Precedente: Ivars poda las conexiones mal procesadas por Zeek. |
+| D3 | `NO_TCP_UDP` | `"excluir"` | 2 conexiones benignas que el truncador no recorta; mantenerlas metería características de flujo completo en cada N. |
+| D4 | `SEMILLAS` | 1..10 | Como Guarino et al. (media y desviación sobre 10 particiones); equivale a 10 repeticiones de validación cruzada de 10. |
+| D5 | `HERRAMIENTA_BARRIDO` | `"script"` | Los comandos exactos de Weka quedan registrados para el anexo, el F1 se calcula desde los recuentos y el barrido es reanudable. |
+| D6 | `CRITERIO_PRINCIPAL` | `"media"` | La propuesta promete un valor por ataque; la distribución por semilla se reporta como medida de estabilidad. |
+
+Resto de parámetros: rejilla N = 1..15 más "full"; umbrales p = 0,90 / 0,95 / 0,99, principal 0,95; F1 mínimo de la referencia 0,90; clasificador del barrido J48 (RandomForest y PART, solo tras confirmación). Los tres se lanzan con las opciones por defecto de Weka 3.8.6, sin opciones del clasificador.
+
+**Regla "sin_datos" del DDoS**, tal como está en `src/labeling/label_conn.py` (líneas 92, 110-112 y 118-119): dentro de la franja documentada (`ts` entre 1499453760 y 1499454960, extremos incluidos), una conexión con el patrón del ataque (`172.16.0.1` → `192.168.10.50`, TCP, puerto 80) se etiqueta DDoS si `orig_bytes > 0`; si `orig_bytes` es 0 o está vacío (`-`, leído como NaN), se excluye con motivo `sin_datos`. `resp_bytes` no interviene. En `ddos_ventana` excluye 0 conexiones.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
