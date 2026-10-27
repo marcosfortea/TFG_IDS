@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 from src.ml.config_barrido import (
-    CRITERIO_PRINCIPAL, F1_MINIMO_REFERENCIA, REJILLA_N, UMBRAL_PRINCIPAL, UMBRALES_P,
+    CRITERIO_PRINCIPAL, F1_MINIMO_REFERENCIA, REJILLA_N, UMBRAL_PRINCIPAL, UMBRALES_P, VARIANTE_PRINCIPAL, VARIANTES,
 )
 from src.ml.weka_schema import DOMINIO_CLASE
 
@@ -183,9 +183,13 @@ def duracion_y_estado(rejilla=REJILLA_N, dir_weka="data/weka", dir_salida=DIR):
 
 
 if __name__ == "__main__":
+    # python -m src.ml.analisis_barrido <clf> [--variante sin_ipbytes|exploratoria_10car]
     clf = sys.argv[1]
-    os.makedirs(DIR, exist_ok=True)
-    resumen, tabla = analizar(clf)
-    print(open(f"{DIR}/n_minimo_{clf}.txt", encoding="utf-8").read())
-    duracion_y_estado()
-    print(f"Escritos: resumen_f1_{clf}.csv, n_minimo_{clf}.csv/.txt, duracion.csv, conn_state.csv")
+    variante = sys.argv[sys.argv.index("--variante") + 1] if "--variante" in sys.argv else VARIANTE_PRINCIPAL
+    dir_salida = VARIANTES[variante]["dir_resultados"]
+    os.makedirs(dir_salida, exist_ok=True)
+    resumen, tabla = analizar(clf, dir_salida)
+    print(f"Variante {variante} ({dir_salida})")
+    print(open(f"{dir_salida}/n_minimo_{clf}.txt", encoding="utf-8").read())
+    duracion_y_estado(dir_salida=dir_salida)
+    print(f"Escritos en {dir_salida}: resumen_f1_{clf}.csv, n_minimo_{clf}.csv/.txt, duracion.csv, conn_state.csv")

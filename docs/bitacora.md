@@ -1156,6 +1156,53 @@ Con el flujo completo, esas sesiones acaban como `gssapi,ntlm,smb`, `gssapi,smb,
 - DDoS: n = 2, 0,000054 / 0,000141; n = 4, 0,0021 / 0,025; full, 6,57 / 11,52.
 - BENIGN: n = 4, 0,031 / 0,20; full, 0,049 / 60,4.
 
+## Cambio de diseño: conjunto principal sin `orig_ip_bytes` ni `resp_ip_bytes` (decidido por Marcos el 27/10)
+
+**Decisión.** El conjunto principal de características pasa a ser el de las 10 anteriores **menos `orig_ip_bytes` y `resp_ip_bytes`**: 8 características más la clase (`proto`, `service`, `conn_state`, `duration`, `orig_bytes`, `resp_bytes`, `orig_pkts`, `resp_pkts`). Se aplica a DDoS, SSH-Patator y Slowloris.
+
+El barrido de J48 con 10 características (`results/barrido/`) se conserva tal cual como **análisis exploratorio**: no se modifica ni se borra. Motivo: con n = 1, la separación dependía del tamaño del SYN (`orig_ip_bytes`), propio de la pila TCP y no del ataque (apartado anterior).
+
+**Configuración** (`src/ml/config_barrido.py`):
+- `CARACTERISTICAS_EXCLUIDAS = ["orig_ip_bytes", "resp_ip_bytes"]`.
+- `VARIANTES`:
+  - `sin_ipbytes`, la principal (`VARIANTE_PRINCIPAL`): ARFF en `data/weka_sin_ipbytes/` y resultados en `results/barrido_sin_ipbytes/`;
+  - `exploratoria_10car`: apunta a lo ya existente (`data/weka/` y `results/barrido/`).
+- `barrido_weka.py`, `analisis_barrido.py` y `arboles_j48.py` aceptan `--variante`, con `sin_ipbytes` por defecto. Los CSV de clave son comunes a las dos variantes (`data/weka/ddos_*_clave.csv`), porque las filas no cambian.
+
+**ARFF derivados con Weka, no con código propio** (`src/ml/variantes.py`), a partir de los ARFF ya validados. `RemoveByName` existe en Weka 3.8.6:
+```
+java -Duser.language=en -Duser.country=US -cp "C:\Program Files\Weka-3-8-6\weka.jar" weka.filters.unsupervised.attribute.RemoveByName -E ^(orig_ip_bytes|resp_ip_bytes)$ -i data\weka\ddos_n{n}.arff -o data\weka_sin_ipbytes\ddos_n{n}.arff
+```
+La línea `@relation` del resultado registra el filtro aplicado (`ddos-weka.filters.unsupervised.attribute.Remove-R8,10-…RemoveByName-E^(orig_ip_bytes|resp_ip_bytes)$`): quita las posiciones 8 y 10 de las 10 características.
+
+**Comprobaciones** en los 17 ARFF (n = 1..15, full y 100.000); todas superadas:
+- a) 8 atributos más la clase; no aparecen `orig_ip_bytes` ni `resp_ip_bytes`; sí aparecen `orig_bytes` y `resp_bytes`.
+- b) 154.349 instancias (94.614 DDoS y 59.735 BENIGN).
+- c) Mismo orden y misma clase fila a fila que el CSV de clave, y mismos valores que el ARFF original en los 8 atributos conservados.
+- d) Los derivados de full y n = 100.000 son idénticos byte a byte.
+
+El filtro tarda unos 41 s en los 17 ficheros. Test: `src/ml/test_variantes.py` (Weka real sobre un ARFF sintético). Con Java 17, Weka sigue imprimiendo en stderr la `InaccessibleObjectException` inocua del gestor de paquetes; `variantes.py` la ignora y trata cualquier otra excepción como fallo.
+
+| ARFF derivado | SHA-256 |
+|---|---|
+| `data/weka_sin_ipbytes/ddos_full.arff` | `649de91d962ac3be33cba02879869d222e3e4084017330a5104eccfb27c35532` |
+| `data/weka_sin_ipbytes/ddos_n1.arff` | `8a43d2faefbec36c5502ede6338a8bb77c36760ba8c36103001705848f132da8` |
+| `data/weka_sin_ipbytes/ddos_n2.arff` | `aba6a93ec95f63e6f57ac774ff122a80a108dd6546c57b3e242880452158e3ee` |
+| `data/weka_sin_ipbytes/ddos_n3.arff` | `6213f71f6f861a7bab2f63bcf4f18c33c850739d6d5592abfa5cc1e965c8f9e8` |
+| `data/weka_sin_ipbytes/ddos_n4.arff` | `5d6fb839431c79cbc6163c7f6022f9ba0271ac81b43ad6b419b6278addd20723` |
+| `data/weka_sin_ipbytes/ddos_n5.arff` | `f1dd82a81b4785905699a5eef05c6fd3b452a587dacfc430ab045b52a8cd4ad1` |
+| `data/weka_sin_ipbytes/ddos_n6.arff` | `4202b6c5396074e6984f4822984ba6d8a8658242bc1c7fafca1922c40e61a9a0` |
+| `data/weka_sin_ipbytes/ddos_n7.arff` | `9dcf195d05b7f15e587576525fa6b37ecddd6350611a1eaffb9b5fed9a7e9eeb` |
+| `data/weka_sin_ipbytes/ddos_n8.arff` | `588b96814407ac184184264c7f74064aac90e3d053240f00e9bb990690d13663` |
+| `data/weka_sin_ipbytes/ddos_n9.arff` | `3ef94fd850a57b2c84b6ff5123d16eb4f91a11b1d5107d804e6b75ff111a2313` |
+| `data/weka_sin_ipbytes/ddos_n10.arff` | `c8ff270e600c79403f975dbe981ef1322a9b93ee7b3ac0b74388772adc3d32bb` |
+| `data/weka_sin_ipbytes/ddos_n11.arff` | `2c0a3f4f6c35b67b2f0f7f811898b3369c18ddb7a9e46fd7f210ef32b68d5f5a` |
+| `data/weka_sin_ipbytes/ddos_n12.arff` | `4e8141d1d20af210e19e6efbe711a5a22636c0d01e4dc2e54f1acc33e76ed8e7` |
+| `data/weka_sin_ipbytes/ddos_n13.arff` | `c3af632ceef700247fb2c6f8e74672b256b8527aadff0a1537b37e8008c0f379` |
+| `data/weka_sin_ipbytes/ddos_n14.arff` | `4a32347abcc4e4d07d2dc72efeaba71a930253344757824000293c336b71f493` |
+| `data/weka_sin_ipbytes/ddos_n15.arff` | `79417d7fae2365e2f1ff00dcdfda2d73b74d2ac493a3d02583a2f103f337a465` |
+| `data/weka_sin_ipbytes/ddos_n100000.arff` | `649de91d962ac3be33cba02879869d222e3e4084017330a5104eccfb27c35532` |
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:

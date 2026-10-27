@@ -17,7 +17,11 @@ las opciones por defecto de Weka 3.8.6 y validacion cruzada de 10:
   recuentos enteros de la matriz de confusion, no de los valores impresos.
 
 Uso desde la raiz del repo:
-    python -m src.ml.barrido_weka <clf> [--n 4 full ...] [--seeds 1 ...] [--confirmado]
+    python -m src.ml.barrido_weka <clf> [--variante sin_ipbytes|exploratoria_10car]
+                                  [--n 4 full ...] [--seeds 1 ...] [--confirmado]
+La variante por defecto es VARIANTE_PRINCIPAL (sin_ipbytes): ARFF en
+data/weka_sin_ipbytes/ y salidas en results/barrido_sin_ipbytes/. La de 10
+caracteristicas (exploratoria_10car) usa data/weka/ y results/barrido/.
 Sin --n/--seeds se lanza el barrido completo, que para un clasificador
 distinto de CLASIFICADOR_BARRIDO exige --confirmado."""
 import csv
@@ -31,10 +35,11 @@ import sys
 import tempfile
 import time
 
-from src.ml.config_barrido import CLASIFICADOR_BARRIDO, CLASIFICADORES, REJILLA_N, SEMILLAS
+from src.ml.config_barrido import (
+    CLASIFICADOR_BARRIDO, CLASIFICADORES, REJILLA_N, SEMILLAS, VARIANTE_PRINCIPAL, VARIANTES,
+)
 
 WEKA_JAR = r"C:\Program Files\Weka-3-8-6\weka.jar"
-DIR_SALIDAS = "results/barrido"
 MARCAS_VALIDAS = ("Stratified cross-validation", "Detailed Accuracy By Class", "Confusion Matrix")
 
 
@@ -42,21 +47,25 @@ def nombre_n(n):
     return "full" if n == "full" else f"n{n}"
 
 
-def ruta_arff(n):
-    return f"data/weka/ddos_{nombre_n(n)}.arff"
+def dir_salidas(variante=VARIANTE_PRINCIPAL):
+    return VARIANTES[variante]["dir_resultados"]
+
+
+def ruta_arff(n, variante=VARIANTE_PRINCIPAL):
+    return f"{VARIANTES[variante]['dir_arff']}/ddos_{nombre_n(n)}.arff"
 
 
 def ruta_clave(n):
     return f"data/weka/ddos_{nombre_n(n)}_clave.csv"
 
 
-def ruta_salida(clf, n, seed):
-    return f"{DIR_SALIDAS}/ddos_{nombre_n(n)}_{clf}_s{seed}.txt"
+def ruta_salida(clf, n, seed, variante=VARIANTE_PRINCIPAL):
+    return f"{dir_salidas(variante)}/ddos_{nombre_n(n)}_{clf}_s{seed}.txt"
 
 
-def comando(clf, n, seed):
+def comando(clf, n, seed, variante=VARIANTE_PRINCIPAL):
     return ["java", "-Duser.language=en", "-Duser.country=US", "-Xmx4g", "-cp", WEKA_JAR, CLASIFICADORES[clf],
-            "-t", ruta_arff(n), "-x", "10", "-s", str(seed), "-v"]
+            "-t", ruta_arff(n, variante), "-x", "10", "-s", str(seed), "-v"]
 
 
 def opciones_por_defecto(clf):
@@ -130,9 +139,10 @@ def _filas_clave(n):
         return sum(1 for _ in f) - 1
 
 
-def ejecutar(clf, n, seed):
+def ejecutar(clf, n, seed, variante=VARIANTE_PRINCIPAL):
     """Ejecuta (o reutiliza) una corrida y devuelve (texto, tiempo_s, reutilizada)."""
-    salida, meta = ruta_salida(clf, n, seed), ruta_salida(clf, n, seed)[:-4] + ".json"
+    salida = ruta_salida(clf, n, seed, variante)
+    meta = salida[:-4] + ".json"
     if os.path.exists(salida) and os.path.exists(meta):
         with open(salida, encoding="utf-8") as f:
             texto = f.read()
@@ -140,7 +150,7 @@ def ejecutar(clf, n, seed):
             with open(meta, encoding="utf-8") as f:
                 return texto, json.load(f)["tiempo_s"], True
 
-    cmd = comando(clf, n, seed)
+    cmd = comando(clf, n, seed, variante)
     inicio = time.perf_counter()
     r = subprocess.run(cmd, capture_output=True, text=True)
     tiempo = round(time.perf_counter() - inicio, 1)
@@ -149,7 +159,7 @@ def ejecutar(clf, n, seed):
     if not salida_valida(r.stdout):
         raise SystemExit(f"PARADA: salida no valida de {clf} n={n} seed={seed}:\n{r.stdout[:2000]}\n{r.stderr[:2000]}")
 
-    os.makedirs(DIR_SALIDAS, exist_ok=True)
+    os.makedirs(dir_salidas(variante), exist_ok=True)
     with open(salida, "w", encoding="utf-8", newline="\n") as f:
         f.write(r.stdout)
     with open(meta, "w", encoding="utf-8") as f:
@@ -157,10 +167,10 @@ def ejecutar(clf, n, seed):
     return r.stdout, tiempo, False
 
 
-def escribir_metricas(clf, opciones):
+def escribir_metricas(clf, opciones, variante=VARIANTE_PRINCIPAL):
     """Reconstruye results/barrido/metricas_{clf}.csv desde todas las salidas validas."""
     filas = []
-    for salida in sorted(glob.glob(f"{DIR_SALIDAS}/ddos_*_{clf}_s*.txt")):
+    for salida in sorted(glob.glob(f"{dir_salidas(variante)}/ddos_*_{clf}_s*.txt")):
         m = re.match(rf"ddos_(full|n\d+)_{clf}_s(\d+)\.txt$", os.path.basename(salida))
         if not m:
             continue
@@ -175,7 +185,7 @@ def escribir_metricas(clf, opciones):
         for fila in metricas_por_clase(p["clases"], p["matriz"]):
             filas.append({"clf": clf, "opciones": opciones, "n": n, "seed": int(m.group(2)), **fila, "tiempo_s": tiempo})
     columnas = ["clf", "opciones", "n", "seed", "clase", "tp", "fp", "fn", "tn", "precision", "recall", "f1", "tiempo_s"]
-    with open(f"{DIR_SALIDAS}/metricas_{clf}.csv", "w", encoding="utf-8", newline="") as f:
+    with open(f"{dir_salidas(variante)}/metricas_{clf}.csv", "w", encoding="utf-8", newline="") as f:
         escritor = csv.DictWriter(f, fieldnames=columnas, lineterminator="\n")
         escritor.writeheader()
         escritor.writerows(filas)
@@ -198,6 +208,9 @@ if __name__ == "__main__":
     clf = argumentos[0]
     if clf not in CLASIFICADORES:
         raise SystemExit(f"clasificador desconocido: {clf}; opciones: {list(CLASIFICADORES)}")
+    variante = argumentos[argumentos.index("--variante") + 1] if "--variante" in argumentos else VARIANTE_PRINCIPAL
+    if variante not in VARIANTES:
+        raise SystemExit(f"variante desconocida: {variante}; opciones: {list(VARIANTES)}")
     ns, semillas = _lista(argumentos, "--n"), _lista(argumentos, "--seeds")
     completo = ns is None and semillas is None
     if completo and clf != CLASIFICADOR_BARRIDO and "--confirmado" not in argumentos:
@@ -206,13 +219,13 @@ if __name__ == "__main__":
     semillas = semillas or SEMILLAS
 
     opciones = opciones_por_defecto(clf)
-    print(f"{clf}: {opciones}")
+    print(f"{clf} (variante {variante}): {opciones}")
     for n in ns:
         filas_clave = _filas_clave(n)
         for seed in semillas:
-            texto, tiempo, reutilizada = ejecutar(clf, n, seed)
+            texto, tiempo, reutilizada = ejecutar(clf, n, seed, variante)
             total = parsear_salida(texto)["total"]
             if total != filas_clave:
                 raise SystemExit(f"PARADA: {clf} n={n} seed={seed}: {total} instancias y la clave tiene {filas_clave}")
             print(f"  n={n} seed={seed}: {tiempo} s{' (reutilizada)' if reutilizada else ''}", flush=True)
-    print(f"metricas_{clf}.csv: {escribir_metricas(clf, opciones)} filas")
+    print(f"{dir_salidas(variante)}/metricas_{clf}.csv: {escribir_metricas(clf, opciones, variante)} filas")

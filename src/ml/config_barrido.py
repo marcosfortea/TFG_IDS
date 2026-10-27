@@ -19,3 +19,21 @@ CLASIFICADORES = {
     "part": "weka.classifiers.rules.PART",
 }
 CLASIFICADOR_BARRIDO = "j48"                     # los otros dos solo tras confirmacion
+
+# Conjunto de caracteristicas (cambio de diseno del 27/10): la variante
+# principal quita orig_ip_bytes y resp_ip_bytes (8 caracteristicas + clase).
+# La de 10 caracteristicas se conserva como analisis exploratorio.
+CARACTERISTICAS_EXCLUIDAS = ["orig_ip_bytes", "resp_ip_bytes"]
+VARIANTES = {
+    "sin_ipbytes": {
+        "dir_arff": "data/weka_sin_ipbytes",
+        "dir_resultados": "results/barrido_sin_ipbytes",
+        "excluidas": CARACTERISTICAS_EXCLUIDAS,
+    },
+    "exploratoria_10car": {
+        "dir_arff": "data/weka",
+        "dir_resultados": "results/barrido",
+        "excluidas": [],
+    },
+}
+VARIANTE_PRINCIPAL = "sin_ipbytes"
