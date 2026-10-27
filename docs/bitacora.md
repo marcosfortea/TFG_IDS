@@ -1203,6 +1203,83 @@ El filtro tarda unos 41 s en los 17 ficheros. Test: `src/ml/test_variantes.py` (
 | `data/weka_sin_ipbytes/ddos_n15.arff` | `79417d7fae2365e2f1ff00dcdfda2d73b74d2ac493a3d02583a2f103f337a465` |
 | `data/weka_sin_ipbytes/ddos_n100000.arff` | `649de91d962ac3be33cba02879869d222e3e4084017330a5104eccfb27c35532` |
 
+## Barrido J48 con la variante principal sin_ipbytes (2026-10-27)
+
+`python -m src.ml.barrido_weka j48 --variante sin_ipbytes` (commit `5c40911`); n = 1..15 y full, semillas 1..10. Mientras corría no se ejecutó nada más.
+- **Ejecuciones:** 160, todas válidas.
+- **Tiempo real total:** 985,7 s (**16,4 min**), de 11:39:16 a 11:55:42.
+- **Tiempo de Weka por ejecución:** media 6,1 s, entre 4,2 y 12,7 s.
+- El barrido exploratorio de 10 características (`results/barrido/`) no se ha modificado.
+
+**F1, precisión y recall de DDoS** (media ± desviación sobre 10 semillas, `results/barrido_sin_ipbytes/resumen_f1_j48.csv`):
+
+| n | F1 | Precisión | Recall |
+|---|---|---|---|
+| 1 | 0,912804 ± 0,000000 | 0,839595 ± 0,000000 | 1,000000 ± 0,000000 |
+| 2 | 0,999883 ± 0,000006 | 0,999766 ± 0,000012 | 1,000000 ± 0,000000 |
+| 3 | 0,959328 ± 0,000150 | 0,959950 ± 0,000930 | 0,958708 ± 0,000979 |
+| 4 | 0,999979 ± 0,000000 | 0,999989 ± 0,000000 | 0,999968 ± 0,000000 |
+| 5 | 0,999995 ± 0,000000 | 0,999989 ± 0,000000 | 1,000000 ± 0,000000 |
+| 6 | 0,999995 ± 0,000000 | 0,999989 ± 0,000000 | 1,000000 ± 0,000000 |
+| 7 | 0,999995 ± 0,000000 | 1,000000 ± 0,000000 | 0,999989 ± 0,000000 |
+| 8 | 1,000000 ± 0,000000 | 1,000000 ± 0,000000 | 1,000000 ± 0,000000 |
+| 9 | 0,999962 ± 0,000007 | 0,999957 ± 0,000014 | 0,999968 ± 0,000000 |
+| 10 | 0,999961 ± 0,000003 | 0,999953 ± 0,000005 | 0,999968 ± 0,000000 |
+| 11 | 0,999971 ± 0,000003 | 0,999964 ± 0,000005 | 0,999979 ± 0,000000 |
+| 12 | 0,999995 ± 0,000000 | 1,000000 ± 0,000000 | 0,999989 ± 0,000000 |
+| 13 | 0,999997 ± 0,000003 | 1,000000 ± 0,000000 | 0,999995 ± 0,000006 |
+| 14 | 1,000000 ± 0,000000 | 1,000000 ± 0,000000 | 1,000000 ± 0,000000 |
+| 15 | 0,999995 ± 0,000000 | 0,999989 ± 0,000000 | 1,000000 ± 0,000000 |
+| full | 0,999995 ± 0,000000 | 0,999989 ± 0,000000 | 1,000000 ± 0,000000 |
+
+**N\*** (F1(full) = 0,999995, por encima de 0,90). Coincide en las 10 semillas para los tres umbrales.
+
+| p | N* (media) | N* por semilla |
+|---|---|---|
+| 0,9 | 1 | 1:10 |
+| 0,95 (principal) | 2 | 2:10 |
+| 0,99 | 4 | 4:10 |
+
+**Árboles J48** (todos los datos, semilla 1; `results/barrido_sin_ipbytes/arboles_j48.csv`):
+
+| n | Raíz | Atributos usados (nodos) | Hojas |
+|---|---|---|---|
+| 1 | `proto` | conn_state:1, orig_pkts:1, proto:1 | 18 |
+| 2 | `duration` | conn_state:1, duration:1, resp_bytes:1, resp_pkts:1 | 17 |
+| 3 | `orig_bytes` | duration:36, orig_bytes:5, conn_state:3, service:1 | 101 |
+| 4 | `orig_bytes` | orig_bytes:2 | 3 |
+| 5 | `orig_bytes` | orig_bytes:2 | 3 |
+| 6 | `orig_bytes` | orig_bytes:2 | 3 |
+| 7 | `resp_bytes` | orig_bytes:2, resp_bytes:2 | 5 |
+| 8 | `resp_bytes` | orig_bytes:2, resp_bytes:2 | 5 |
+| 9 | `resp_bytes` | resp_bytes:2, orig_pkts:1 | 4 |
+| 10 | `resp_bytes` | resp_bytes:3, orig_pkts:2, orig_bytes:1 | 7 |
+| 11 | `resp_bytes` | conn_state:1, orig_bytes:1, resp_bytes:1 | 16 |
+| 12 | `resp_bytes` | conn_state:1, resp_bytes:1 | 15 |
+| 13 | `resp_bytes` | resp_bytes:2 | 3 |
+| 14 | `resp_bytes` | resp_bytes:2 | 3 |
+| 15 | `resp_bytes` | resp_bytes:2 | 3 |
+| full | `orig_bytes` | orig_bytes:2 | 3 |
+
+**Comparación con el barrido exploratorio de 10 características (J48):**
+
+| | 10 características (exploratorio) | 8 características (sin_ipbytes) |
+|---|---|---|
+| N*0,9 | 1 | 1 |
+| N*0,95 | 1 | 2 |
+| N*0,99 | 4 | 4 |
+| F1 DDoS, n = 1 | 0,954020 | 0,912804 |
+| F1 DDoS, n = 2 | 0,999984 | 0,999883 |
+| F1 DDoS, n = 3 | 0,976683 | 0,959328 |
+| F1 DDoS, n = 4 | 0,999979 | 0,999979 |
+| F1 DDoS, n = full | 0,999995 | 0,999995 |
+
+**Observaciones (pendientes de interpretación):**
+- n = 1: sin el tamaño del SYN, el árbol clasifica como DDoS toda conexión TCP en estado `S0` (un SYN sin respuesta todavía). F1 = 0,913 con precisión 0,840. Basta para N*₀,₉₀ = 1, porque todo el DDoS es TCP y el 61 % de las instancias son DDoS.
+- n = 2: la raíz es `duration ≤ 0,0075 s` (SYN → SYN-ACK en menos de 7,5 ms, con `conn_state = S1`). Es decir, el tiempo de respuesta del servidor víctima.
+- n = 3: el F1 baja a 0,959 (curva no monótona), con un árbol de 101 hojas sobre `duration`.
+- A partir de n = 4, mismo árbol que con flujo completo (`orig_bytes`, la petición de 20 bytes de LOIC).
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
