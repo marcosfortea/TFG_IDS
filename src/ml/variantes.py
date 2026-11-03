@@ -92,7 +92,7 @@ def comprobar(ruta_derivado, ruta_original, ruta_clave, excluidas, totales=None)
     esperados = [a for a in atributos_orig if a not in excluidas]
     if atributos != esperados:
         raise ErrorVariante(f"{ruta_derivado}: atributos {atributos}, se esperaban {esperados}")
-    if any(a in atributos for a in excluidas) or not {"orig_bytes", "resp_bytes"} <= set(atributos):
+    if any(a in atributos for a in excluidas) or not ({"orig_bytes", "resp_bytes"} - set(excluidas)) <= set(atributos):
         raise ErrorVariante(f"{ruta_derivado}: atributos excluidos presentes o faltan orig_bytes/resp_bytes")
 
     # b) instancias y recuento por clase

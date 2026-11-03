@@ -1338,6 +1338,35 @@ El web legítimo hacia el mismo servidor tiene el mismo orden de retardo que el 
 
 **Todo el DDoS es Windows 7 or 8 con SYN de 52 bytes**, y 52 bytes solo aparece con Windows. El tamaño del SYN (`orig_ip_bytes` con N = 1) es una huella del sistema operativo: separa el DDoS de las máquinas Linux y Mac, pero no de las 9.095 conexiones benignas desde Windows.
 
+### e) Partición temporal (`src/apartado1/particion_temporal.py`)
+
+J48 por defecto con `-t` (primera mitad) y `-T` (segunda), para los 5 conjuntos y N = 1..15 y `full`. Una sola partición, sin IC. Tabla completa en `results/apartado1/resumen_e.txt`. Tiempo: 77,5 s.
+
+Cortes: `ddos_ventana` en 1499454360 (punto medio de la ventana del ataque) y `benigno_1130_1330` en 1499441397,303844 (punto medio del bloque).
+
+| pcap | Mitad | BENIGN | DDoS |
+|---|---|---|---|
+| `benigno_1130_1330` | entrenamiento | 25.892 | 0 |
+| `benigno_1130_1330` | prueba | 11.610 | 0 |
+| `ddos_ventana` | entrenamiento | 9.704 | 45.400 |
+| `ddos_ventana` | prueba | 12.529 | 49.214 |
+
+Total: 80.996 de entrenamiento y 73.353 de prueba.
+
+| N | comportamiento | contexto_8 | contexto_10 | todo_8 | todo_10 |
+|---|---|---|---|---|---|
+| 1 | 0,0000 | 0,7831 | 0,8734 | 0,7835 | 0,8744 |
+| 2 | 0,8039 | 0,9985 | 1,0000 | 0,9998 | 1,0000 |
+| 3 | 0,7887 | 0,8916 | 0,9327 | 0,8916 | 0,9328 |
+| 4 | 0,9999 | 0,9702 | 0,9998 | 0,9999 | 0,9999 |
+| 5 | 1,0000 | 0,9796 | 0,9999 | 1,0000 | 1,0000 |
+| 6 | 1,0000 | 0,9199 | 0,9999 | 1,0000 | 1,0000 |
+| 10 | 0,9998 | 0,9973 | 0,9998 | 0,9998 | 0,9998 |
+| 15 | 1,0000 | 0,9997 | 1,0000 | 1,0000 | 1,0000 |
+| `full` | 1,0000 | 0,9992 | 0,9999 | 1,0000 | 1,0000 |
+
+(MCC de DDoS.) El modelo de solo contexto no se queda cerca de cero en ningún N: desde N = 2 su MCC es de al menos 0,89. Con N = 1, comportamiento clasifica todo como DDoS (MCC 0).
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
