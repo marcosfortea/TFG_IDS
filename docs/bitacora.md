@@ -1312,6 +1312,32 @@ El filtro tarda unos 41 s en los 17 ficheros. Test: `src/ml/test_variantes.py` (
 
 **b)** 11 conexiones BENIGN de `172.16.0.1` a `192.168.10.50:80`, todas en `benigno_1130_1330`; **ninguna con `orig_bytes` = 20**. Distribución de `orig_bytes`: 0 (4), 703 (4), 1159, 1387 y 1396. Listado en `results/apartado1/b_benigno_equiparable.csv`.
 
+### d) Hipótesis del retardo y huella (`src/apartado1/retardo_huella.py`)
+
+**N = 2, `duration` en segundos:**
+
+| Grupo | Conexiones | p10 | p50 | p90 |
+|---|---|---|---|---|
+| DDoS | 94.614 | 0,000016 | 0,000054 | 0,000141 |
+| BENIGN (todas) | 59.735 | 0,000001 | 0,000050 | 0,095511 |
+| BENIGN destino 192.168.10.0/24 | 41.060 | 0,000001 | 0,000004 | 0,060508 |
+| BENIGN destino externo | 18.675 | 0,019764 | 0,036751 | 0,187624 |
+| BENIGN destino 192.168.10.50:80 | 11 | 0,000095 | 0,000130 | 0,000139 |
+
+El web legítimo hacia el mismo servidor tiene el mismo orden de retardo que el DDoS. `duration` con N = 2 distingue destinos cercanos de lejanos, no el ataque.
+
+**p0f 3.09b** (instalado en WSL con `apt-get install p0f`) sobre los SYN de los dos pcaps: 114.179 registros; 959 no corresponden a conexiones de L; 112.463 de las 154.349 conexiones de L tienen registro (94.614 DDoS y 17.849 BENIGN). El resto de BENIGN es sobre todo UDP, sin SYN. El tamaño del SYN sale del `raw_sig` de cada registro.
+
+| Sistema operativo (p0f) | SYN 52 bytes | SYN otros | BENIGN | DDoS |
+|---|---|---|---|---|
+| Windows 7 or 8 | 103.684 | 0 | 9.070 | 94.614 |
+| Windows NT kernel 5.x | 25 | 0 | 25 | 0 |
+| Linux 3.11 and newer | 0 | 7.928 | 7.928 | 0 |
+| Mac OS X 10.x | 0 | 825 | 825 | 0 |
+| ??? | 0 | 1 | 1 | 0 |
+
+**Todo el DDoS es Windows 7 or 8 con SYN de 52 bytes**, y 52 bytes solo aparece con Windows. El tamaño del SYN (`orig_ip_bytes` con N = 1) es una huella del sistema operativo: separa el DDoS de las máquinas Linux y Mac, pero no de las 9.095 conexiones benignas desde Windows.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
