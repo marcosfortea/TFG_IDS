@@ -42,3 +42,37 @@ VARIANTES = {
     },
 }
 VARIANTE_PRINCIPAL = "sin_ipbytes"
+
+# ---------------------------------------------------------------------------
+# PRERREGISTRO (tutor, 03/11), fijado antes de ejecutar ningun modelo del
+# apartado 1. Motivos en docs/bitacora.md.
+# ---------------------------------------------------------------------------
+METRICA_PRINCIPAL = "mcc_ddos"     # si no esta definido (p. ej., ZeroR), vale 0
+TAU = 0.90                         # limite inferior del IC95 del MCC de comportamiento >= TAU
+MCC_CONTEXTO_MAX = 0.10            # limite superior del IC95 del MCC de contexto < este valor
+CONFIANZA_IC = 0.95
+PLIEGUES = 10
+RUNS = list(range(1, 11))          # validacion cruzada 10x10: 100 pliegues
+# t de remuestreo corregida (Nadeau y Bengio 2003): var_corr = s2 * (1/J + n2/n1)
+FACTOR_NADEAU_BENGIO = 1 / 100 + 1 / 9
+GRADOS_LIBERTAD_IC = 99
+INDICE_CLASE_DDOS = 2              # DOMINIO_CLASE = ["BENIGN", "DDoS"], 1-based
+
+# Conjuntos de atributos (filtro RemoveByName sobre los ARFF ya validados)
+COMPORTAMIENTO = ["orig_bytes", "resp_bytes", "orig_pkts", "resp_pkts"]
+CONTEXTO_8 = ["proto", "service", "conn_state", "duration"]
+CONTEXTO_10 = [*CONTEXTO_8, "orig_ip_bytes", "resp_ip_bytes"]
+CONJUNTOS = {
+    "comportamiento": {"dir_arff": "data/weka_comportamiento", "atributos": COMPORTAMIENTO},
+    "contexto_8": {"dir_arff": "data/weka_contexto_8", "atributos": CONTEXTO_8},
+    "contexto_10": {"dir_arff": "data/weka_contexto_10", "atributos": CONTEXTO_10},
+    "todo_8": {"dir_arff": "data/weka_sin_ipbytes", "atributos": [*CONTEXTO_8, *COMPORTAMIENTO]},
+    "todo_10": {"dir_arff": "data/weka", "atributos": [*CONTEXTO_10, *COMPORTAMIENTO]},
+}
+# Criterio de N*: menor N de REJILLA_N tal que, para ese N y todos los mayores
+# de REJILLA_N ("full" se informa, pero no entra en el criterio):
+#   (1) lim. inf. IC95 del MCC de CONJUNTO_COMPORTAMIENTO >= TAU, y
+#   (2) lim. sup. IC95 del MCC de CONJUNTO_CONTEXTO_N < MCC_CONTEXTO_MAX.
+CONJUNTO_COMPORTAMIENTO = "comportamiento"
+CONJUNTO_CONTEXTO_N = "contexto_8"            # contexto_10 se informa como secundario
+CONJUNTO_CONTEXTO_SECUNDARIO = "contexto_10"

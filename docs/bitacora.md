@@ -1280,6 +1280,27 @@ El filtro tarda unos 41 s en los 17 ficheros. Test: `src/ml/test_variantes.py` (
 - n = 3: el F1 baja a 0,959 (curva no monótona), con un árbol de 101 hojas sobre `duration`.
 - A partir de n = 4, mismo árbol que con flujo completo (`orig_bytes`, la petición de 20 bytes de LOIC).
 
+## Apartado 1: qué detecta el modelo. Prerregistro (2026-11-03, antes de ejecutar ningún modelo)
+
+**Cambio de plan (tutor, 03/11).** No se lanzan PART ni RF. El objetivo pasa a ser comprobar **qué detecta el modelo**. Se usan herramientas existentes (Weka, tshark, Zeek, p0f); el código propio solo orquesta y analiza. Lo anterior queda como está. El paso 3b queda sin terminar: sus 340 salidas de ZeroR y OneR están en `results/` y `interpretacion_3b.py` no se ha ejecutado.
+
+**Prerregistro** (constantes en `src/ml/config_barrido.py`; este commit es anterior a cualquier ejecución):
+
+- **Métrica principal:** MCC de la clase DDoS. Además se informa del F1 de DDoS y de BENIGN, la precisión, la exhaustividad y la matriz de confusión. Si el MCC no está definido (por ejemplo, con ZeroR), vale 0.
+- **N\*:** menor N de la rejilla tal que, para ese N y todos los mayores:
+  1. límite inferior del IC95 del MCC del modelo de solo comportamiento ≥ τ = 0,90, y
+  2. límite superior del IC95 del MCC del modelo de solo contexto < 0,10.
+- **IC95:** t de remuestreo corregida (Nadeau y Bengio 2003) sobre los 100 pliegues de la validación cruzada 10×10: var_corr = s² · (1/100 + 1/9), t de Student con 99 grados de libertad.
+- **Conjuntos de atributos** (filtro `RemoveByName` de Weka sobre los ARFF ya validados):
+  - `comportamiento`: `orig_bytes`, `resp_bytes`, `orig_pkts`, `resp_pkts`;
+  - `contexto_8`: `proto`, `service`, `conn_state`, `duration`;
+  - `contexto_10`: `contexto_8` + `orig_ip_bytes`, `resp_ip_bytes`;
+  - `todo_8` (= `sin_ipbytes`) y `todo_10` (= `exploratoria_10car`), ya existentes.
+
+**Dos precisiones que la decisión del tutor no fijaba, registradas aquí antes de ver ningún resultado (a confirmar por Marcos):**
+- "Modelo de solo contexto" en el criterio de N\*: se usa `contexto_8`, porque el conjunto principal es el de 8 características. `contexto_10` se informa como secundario.
+- La rejilla del criterio es N = 1..15. `full` se informa, pero no entra en "ese N y todos los mayores".
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
