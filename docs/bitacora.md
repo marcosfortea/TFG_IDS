@@ -1367,6 +1367,24 @@ Total: 80.996 de entrenamiento y 73.353 de prueba.
 
 (MCC de DDoS.) El modelo de solo contexto no se queda cerca de cero en ningún N: desde N = 2 su MCC es de al menos 0,89. Con N = 1, comportamiento clasifica todo como DDoS (MCC 0).
 
+### f) Origen del ataque (`src/apartado1/origen_ataque.py`)
+
+Conexiones con `id.orig_h` = 172.16.0.1 en la ventana del DDoS y en los 1.800 s anteriores y posteriores, según el `ts` de inicio de Zeek. `ddos_ventana` solo cubre 360 s antes y 536 s después, así que los márgenes completos salen de un log aparte: Zeek sobre `Friday-WorkingHours.pcap` con `-f 'host 172.16.0.1'` (`data/apartado1/friday_172_16_0_1_conn.log`), etiquetado con las mismas reglas. Los `conn.log` de referencia no se tocan. En el intervalo que cubre `ddos_ventana`, los recuentos de los dos logs coinciden. Tiempo: Zeek 633,4 s, compartiendo la máquina con el Experimenter; total 637,4 s.
+
+| Tramo | Proto | Destino | Puerto | Etiqueta | Conexiones | Primera (hora local) | Última (hora local) |
+|---|---|---|---|---|---|---|---|
+| Antes | | | | | 0 | | |
+| Ventana | tcp | 192.168.10.50 | 80 | DDoS | 94.614 | 15:56:31,8 | 16:15:59,8 |
+| Después | tcp | 192.168.10.50 | 80 | EXCLUIDO/`contiguo` | 1.069 | 16:16:00,3 | 16:16:10,6 |
+| Después | icmp | 192.168.10.5, .8, .9, .14, .15 | 1 | EXCLUIDO/`bot_icmp` | 75 (15 a cada una) | 16:16:27,4 | 16:44:50,5 |
+
+- No hay tráfico de 172.16.0.1 hacia 192.168.10.50 que no sea TCP/80. Fuera de ese patrón solo están las 75 ICMP a las víctimas del Bot.
+- Ninguna conexión de 172.16.0.1 hacia 192.168.10.50 tiene etiqueta BENIGN en la ventana ni en los márgenes. 172.16.0.1 no aparece nunca como respondedor en estos tramos.
+- Las 94.614 conexiones DDoS están en L; ninguna de las de los márgenes lo está.
+- La última conexión de 172.16.0.1 antes de la ventana empieza 1.926,7 s antes de su inicio, 126,7 s antes del margen. Esas últimas van a 192.168.10.50 en puertos 445, 2000 y 5060, con etiqueta BENIGN, y son compatibles con el PortScan que documenta el CIC. Ningún pcap del barrido cubre esa hora, así que no entran en L.
+
+**Corrección de la entrada del 28/09.** Allí se dice que el patrón del ataque sigue hasta las 16:24:40, 8 minutos después del fin documentado. Es incorrecto: en `data/zeek/ddos_ventana_conn.log` y en el log del viernes completo, la última conexión del patrón empieza a las 16:16:10,646 y termina 12,2 s después de las 16:16:00. Las 1.069 conexiones `contiguo` caben en esos 10,6 s. Las 16:24:40 están cerca del final del pcap `ddos_ventana` (16:24:56), que no es el final del ataque. Las etiquetas y los recuentos no cambian, porque el margen de 1.800 s ya las cubre. La misma afirmación sigue en las líneas 311-320 y 483 de esta bitácora, en `src/labeling/test_label_conn.py:53` y, como "unos minutos", en el docstring de `label_ddos`; no se han editado.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
