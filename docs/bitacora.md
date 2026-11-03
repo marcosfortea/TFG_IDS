@@ -1301,6 +1301,17 @@ El filtro tarda unos 41 s en los 17 ficheros. Test: `src/ml/test_variantes.py` (
 - "Modelo de solo contexto" en el criterio de N\*: se usa `contexto_8`, porque el conjunto principal es el de 8 características. `contexto_10` se informa como secundario.
 - La rejilla del criterio es N = 1..15. `full` se informa, pero no entra en "ese N y todos los mayores".
 
+### a) Petición de LOIC y b) benigno equiparable (`src/apartado1/peticion_loic.py`)
+
+**a)** tshark sobre el pcap completo `ddos_ventana` (47,5 s). Comando y tablas en `results/apartado1/resumen_a.txt`.
+- Las 94.614 conexiones DDoS envían en su primer paquete con datos **la misma carga, de exactamente 20 bytes (100 %)**: `GET / HTTP/1.0\r\n\r\n\r\n` (hex `474554202f20485454502f312e300d0a0d0a0d0a`).
+- `http.log` de Zeek (la misma ejecución que el conn.log de referencia, copiado a `data/zeek/ddos_ventana_http.log`):
+  - 94.072 transacciones (99,43 %) con método `GET`, URI `/`, sin `host` ni `user_agent`;
+  - 542 (0,57 %) sin método ni URI, aunque su carga es la misma. Coinciden con las 542 conexiones DDoS que tenían `service` vacío.
+  - `version` figura como `1.1` en todas, aunque la petición es 1.0. Probablemente Zeek la sobrescribe con la de la respuesta del servidor (sin confirmar).
+
+**b)** 11 conexiones BENIGN de `172.16.0.1` a `192.168.10.50:80`, todas en `benigno_1130_1330`; **ninguna con `orig_bytes` = 20**. Distribución de `orig_bytes`: 0 (4), 703 (4), 1159, 1387 y 1396. Listado en `results/apartado1/b_benigno_equiparable.csv`.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
