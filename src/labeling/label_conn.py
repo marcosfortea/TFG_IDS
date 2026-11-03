@@ -85,7 +85,7 @@ def label_ddos(df):
        de un extremo -> EXCLUIDO "contiguo"; mas lejos -> BENIGN.
     4. Resto -> BENIGN.
 
-    El margen "contiguo" es temporal a proposito: el ataque sigue unos minutos
+    El margen "contiguo" es temporal a proposito: el ataque sigue unos segundos
     tras el fin documentado y su trafico no se distingue por contenido del
     etiquetado como DDoS, asi que solo la hora lo separa del web legitimo."""
     ts = pd.to_numeric(df["ts"], errors="coerce")

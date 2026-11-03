@@ -49,8 +49,8 @@ FILAS = [
     # 7) Atacante y victima dentro de ventana pero a otro puerto -> BENIGN
     f"{DENTRO}.700000\tCotropuerto00007\t172.16.0.1\t50007\t192.168.10.50\t443\ttcp\tssl\t0.3\t250\t400\tSF",
     # 8) Patron de ataque 5 min DESPUES del fin documentado -> EXCLUIDO contiguo.
-    #    Es el caso real: en el log de CICIDS2017 el ataque sigue hasta las
-    #    16:24:40, 8 minutos despues del fin que documenta el CIC (16:16).
+    #    Caso sintetico: en el log de CICIDS2017 el ataque sigue hasta las
+    #    16:16:10,6, 10,6 s despues del fin que documenta el CIC (16:16).
     f"{DESPUES}.800000\tCdespues00000008\t172.16.0.1\t50008\t192.168.10.50\t80\ttcp\thttp\t0.5\t250\t400\tRSTO",
     # 9) Victima del Bot reintentando contra su servidor de control -> red_atacante
     f"{LEJOS}.000000\tCbotcc0000000009\t192.168.10.5\t49152\t205.174.165.73\t8080\ttcp\t-\t-\t-\t-\tREJ",
