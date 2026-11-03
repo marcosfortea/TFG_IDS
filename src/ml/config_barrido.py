@@ -19,6 +19,11 @@ CLASIFICADORES = {
     "part": "weka.classifiers.rules.PART",
 }
 CLASIFICADOR_BARRIDO = "j48"                     # los otros dos solo tras confirmacion
+# Clasificadores de referencia (paso 3b): mismo protocolo, sin N*. ZeroR solo en full.
+REFERENCIAS = {
+    "zeror": "weka.classifiers.rules.ZeroR",
+    "oner": "weka.classifiers.rules.OneR",
+}
 
 # Conjunto de caracteristicas (cambio de diseno del 27/10): la variante
 # principal quita orig_ip_bytes y resp_ip_bytes (8 caracteristicas + clase).

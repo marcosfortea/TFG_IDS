@@ -36,8 +36,11 @@ import tempfile
 import time
 
 from src.ml.config_barrido import (
-    CLASIFICADOR_BARRIDO, CLASIFICADORES, REJILLA_N, SEMILLAS, VARIANTE_PRINCIPAL, VARIANTES,
+    CLASIFICADOR_BARRIDO, CLASIFICADORES, REFERENCIAS, REJILLA_N, SEMILLAS, VARIANTE_PRINCIPAL, VARIANTES,
 )
+
+# Clasificadores del barrido y de referencia (ZeroR, OneR): mismo protocolo
+TODOS_LOS_CLASIFICADORES = {**CLASIFICADORES, **REFERENCIAS}
 
 WEKA_JAR = r"C:\Program Files\Weka-3-8-6\weka.jar"
 MARCAS_VALIDAS = ("Stratified cross-validation", "Detailed Accuracy By Class", "Confusion Matrix")
@@ -64,7 +67,7 @@ def ruta_salida(clf, n, seed, variante=VARIANTE_PRINCIPAL):
 
 
 def comando(clf, n, seed, variante=VARIANTE_PRINCIPAL):
-    return ["java", "-Duser.language=en", "-Duser.country=US", "-Xmx4g", "-cp", WEKA_JAR, CLASIFICADORES[clf],
+    return ["java", "-Duser.language=en", "-Duser.country=US", "-Xmx4g", "-cp", WEKA_JAR, TODOS_LOS_CLASIFICADORES[clf],
             "-t", ruta_arff(n, variante), "-x", "10", "-s", str(seed), "-v"]
 
 
@@ -73,7 +76,7 @@ def opciones_por_defecto(clf):
     (equivalente a la linea "Scheme" del Explorer)."""
     fd, script = tempfile.mkstemp(suffix=".jsh")
     with os.fdopen(fd, "w") as f:
-        f.write(f'System.out.println("OPCIONES|" + weka.core.Utils.toCommandLine(new {CLASIFICADORES[clf]}()));\n/exit\n')
+        f.write(f'System.out.println("OPCIONES|" + weka.core.Utils.toCommandLine(new {TODOS_LOS_CLASIFICADORES[clf]}()));\n/exit\n')
     try:
         r = subprocess.run(["jshell", "--class-path", WEKA_JAR, "-q", script], capture_output=True, text=True, check=True)
     finally:
@@ -206,8 +209,8 @@ def _lista(argumentos, opcion):
 if __name__ == "__main__":
     argumentos = sys.argv[1:]
     clf = argumentos[0]
-    if clf not in CLASIFICADORES:
-        raise SystemExit(f"clasificador desconocido: {clf}; opciones: {list(CLASIFICADORES)}")
+    if clf not in TODOS_LOS_CLASIFICADORES:
+        raise SystemExit(f"clasificador desconocido: {clf}; opciones: {list(TODOS_LOS_CLASIFICADORES)}")
     variante = argumentos[argumentos.index("--variante") + 1] if "--variante" in argumentos else VARIANTE_PRINCIPAL
     if variante not in VARIANTES:
         raise SystemExit(f"variante desconocida: {variante}; opciones: {list(VARIANTES)}")

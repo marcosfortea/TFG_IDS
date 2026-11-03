@@ -25,7 +25,8 @@ import numpy as np
 import pandas as pd
 
 from src.ml.config_barrido import (
-    CRITERIO_PRINCIPAL, F1_MINIMO_REFERENCIA, REJILLA_N, UMBRAL_PRINCIPAL, UMBRALES_P, VARIANTE_PRINCIPAL, VARIANTES,
+    CRITERIO_PRINCIPAL, F1_MINIMO_REFERENCIA, REFERENCIAS, REJILLA_N, UMBRAL_PRINCIPAL, UMBRALES_P,
+    VARIANTE_PRINCIPAL, VARIANTES,
 )
 from src.ml.weka_schema import DOMINIO_CLASE
 
@@ -182,11 +183,30 @@ def duracion_y_estado(rejilla=REJILLA_N, dir_weka="data/weka", dir_salida=DIR):
     return pd.DataFrame(filas_dur), pd.DataFrame(filas_estado)
 
 
+def resumir_referencias(dir_salida=DIR):
+    """Filas de referencia (ZeroR, OneR): media y desviacion por n y clase,
+    sin N*. Escribe resumen_f1_{ref}.csv y devuelve la tabla conjunta."""
+    partes = []
+    for ref in REFERENCIAS:
+        ruta = f"{dir_salida}/metricas_{ref}.csv"
+        if os.path.exists(ruta):
+            resumen = resumir(leer_metricas(ruta))
+            resumen.to_csv(f"{dir_salida}/resumen_f1_{ref}.csv", index=False, lineterminator="\n")
+            partes.append(resumen)
+    return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame()
+
+
 if __name__ == "__main__":
     # python -m src.ml.analisis_barrido <clf> [--variante sin_ipbytes|exploratoria_10car]
-    clf = sys.argv[1]
+    # python -m src.ml.analisis_barrido --referencias [--variante ...]   (solo ZeroR/OneR, sin N*)
     variante = sys.argv[sys.argv.index("--variante") + 1] if "--variante" in sys.argv else VARIANTE_PRINCIPAL
     dir_salida = VARIANTES[variante]["dir_resultados"]
+    if "--referencias" in sys.argv:
+        tabla = resumir_referencias(dir_salida)
+        print(f"Referencias ({variante}, sin N*):")
+        print(tabla[["clf", "n", "clase", "semillas", "f1_media", "f1_desv"]].to_string(index=False))
+        sys.exit(0)
+    clf = sys.argv[1]
     os.makedirs(dir_salida, exist_ok=True)
     resumen, tabla = analizar(clf, dir_salida)
     print(f"Variante {variante} ({dir_salida})")
