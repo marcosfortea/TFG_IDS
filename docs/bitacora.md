@@ -1385,6 +1385,43 @@ Conexiones con `id.orig_h` = 172.16.0.1 en la ventana del DDoS y en los 1.800 s 
 
 **Corrección de la entrada del 28/09.** Allí se dice que el patrón del ataque sigue hasta las 16:24:40, 8 minutos después del fin documentado. Es incorrecto: en `data/zeek/ddos_ventana_conn.log` y en el log del viernes completo, la última conexión del patrón empieza a las 16:16:10,646 y termina 12,2 s después de las 16:16:00. Las 1.069 conexiones `contiguo` caben en esos 10,6 s. Las 16:24:40 están cerca del final del pcap `ddos_ventana` (16:24:56), que no es el final del ataque. Las etiquetas y los recuentos no cambian, porque el margen de 1.800 s ya las cubre. La misma afirmación sigue en las líneas 311-320 y 483 de esta bitácora, en `src/labeling/test_label_conn.py:53` y, como "unos minutos", en el docstring de `label_ddos`; no se han editado.
 
+### c) Modelos por N (`src/apartado1/modelos_por_n.py`)
+
+Experimenter de Weka, validación cruzada 10×10, J48 por defecto sobre los 5 conjuntos, y referencias en cada N. Tabla completa, con IC95, F1, precisión, exhaustividad y matriz del run 1, en `results/apartado1/resumen_c.txt`. Tiempo: ejecución 4.982,6 s (J48 4.226,9 s, DecisionStump 519,3 s, ZeroR 233,6 s), análisis 5,7 s. El Experimenter compartió la máquina con el Zeek del apartado f durante unos 10 minutos.
+
+**Comprobación:** el F1 medio de DDoS con J48 + `todo_8` difiere como máximo 0,000003 (N = 1) del de `results/barrido_sin_ipbytes/`. Ningún N supera 0,001.
+
+MCC medio de DDoS:
+
+| N | comportamiento | contexto_8 | contexto_10 | todo_8 | todo_10 | ZeroR | DecisionStump | proto = tcp |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0,0000 | 0,7607 | 0,8791 | 0,7652 | 0,8791 | 0,0000 | 0,8611 | 0,7592 |
+| 2 | 0,7830 | 0,9984 | 1,0000 | 0,9997 | 1,0000 | 0,0000 | 0,8811 | 0,7592 |
+| 3 | 0,7700 | 0,8948 | 0,9389 | 0,8951 | 0,9390 | 0,0000 | 0,8107 | 0,7592 |
+| 4 | 0,9999 | 0,9727 | 0,9999 | 0,9999 | 0,9999 | 0,0000 | 0,9568 | 0,7592 |
+| 5 | 1,0000 | 0,9817 | 0,9999 | 1,0000 | 1,0000 | 0,0000 | 0,9578 | 0,7592 |
+| 6 | 1,0000 | 0,9424 | 0,9999 | 1,0000 | 1,0000 | 0,0000 | 0,9585 | 0,7592 |
+| 7 | 1,0000 | 0,9449 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9864 | 0,7592 |
+| 8 | 1,0000 | 0,9587 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9961 | 0,7592 |
+| 9 | 0,9999 | 0,9764 | 0,9999 | 0,9999 | 0,9999 | 0,0000 | 0,9999 | 0,7592 |
+| 10 | 0,9999 | 0,9975 | 0,9999 | 0,9999 | 0,9999 | 0,0000 | 0,9999 | 0,7592 |
+| 11 | 0,9999 | 0,9994 | 1,0000 | 0,9999 | 0,9999 | 0,0000 | 0,9999 | 0,7592 |
+| 12 | 0,9999 | 0,9996 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9999 | 0,7592 |
+| 13 | 0,9997 | 0,9996 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9997 | 0,7592 |
+| 14 | 1,0000 | 0,9997 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9990 | 0,7592 |
+| 15 | 1,0000 | 0,9997 | 1,0000 | 1,0000 | 1,0000 | 0,0000 | 0,9981 | 0,7592 |
+| `full` | 1,0000 | 0,9996 | 0,9999 | 1,0000 | 1,0000 | 0,0000 | 0,9956 | 0,7592 |
+
+**N\* = no definido**, con `contexto_8` (principal) y con `contexto_10` (secundario):
+
+- El modelo de solo contexto no baja de 0,10 en ningún N: el límite superior de su IC95 va de 0,7638 a 0,9998 con `contexto_8` y de 0,8814 a 1,0000 con `contexto_10`. Esta condición falla en N = 1..15.
+- La condición de comportamiento se cumple sola desde N = 4 (límite inferior ≥ 0,9995 en N = 4..15) y falla en N = 1, 2 y 3 (0,0000, 0,7802 y 0,7670).
+- Las dos precisiones del prerregistro no cambian el resultado: el N\* no está definido con ninguno de los dos conjuntos de contexto, y en `full` el contexto sigue en 0,9996 y 0,9999.
+
+Con N = 1, comportamiento clasifica todo como DDoS, igual que ZeroR. También con N = 1, `contexto_8` (0,7607) queda casi igual que la regla `proto = tcp` (0,7592).
+
+**Frente a la partición temporal (e):** la diferencia de MCC con la validación cruzada no supera 0,023 en ningún caso. La mayor bajada es de `contexto_8` con N = 6 (0,9424 → 0,9199). La partición temporal no hace caer ningún conjunto.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
