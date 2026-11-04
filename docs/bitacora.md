@@ -1451,6 +1451,23 @@ Dos imágenes para el escenario de GNS3, en `lab/` (commits ccbb4f2 y 9311b9b): 
 
 **Carga en la GNS3 VM:** se copia el tar a la VM, se comprueba su SHA-256 y se ejecuta `docker load -i lab-images-1.tar`. No se reconstruye con `docker build`.
 
+## 2026-11-04 — Fase 2: descartada la automatización de LOIC por IRC
+
+Para fijar con precisión el minuto 2 y el minuto 10 de cada ejecución se
+había propuesto un servidor IRC (ngircd) para controlar LOIC en modo
+hivemind (su único modo sin interfaz gráfica, según su propio README; no
+admite objetivo, puerto ni arranque/parada por línea de comandos fuera de
+IRC). Se descartó: es software de coordinación de un ataque DDoS, y eso no
+se construye aunque el laboratorio esté aislado y el servidor atacado sea
+el propio del TFG. El commit del servidor IRC (4b87715) se revirtió.
+
+Decisión de Dirección (04/11): LOIC se arranca y se para a mano en cada
+una de las 11 ejecuciones (3 piloto + 8 definitivas), con una alarma a los
+2 y los 10 minutos como aviso. El registro de cada ejecución anota la hora
+REAL de inicio y fin del ataque, no la teórica (2:00/10:00): el etiquetado
+se hace contra esa hora real, con los márgenes "contiguo"/"sin_datos" ya
+previstos para las conexiones del atacante fuera de ventana o sin datos.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
