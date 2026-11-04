@@ -1422,6 +1422,35 @@ Con N = 1, comportamiento clasifica todo como DDoS, igual que ZeroR. También co
 
 **Frente a la partición temporal (e):** la diferencia de MCC con la validación cruzada no supera 0,023 en ningún caso. La mayor bajada es de `contexto_8` con N = 6 (0,9424 → 0,9199). La partición temporal no hace caer ningún conjunto.
 
+## 2026-11-04 — Fase 2: imágenes Docker del laboratorio
+
+Dos imágenes para el escenario de GNS3, en `lab/` (commits ccbb4f2 y 9311b9b): `lab-router:1` (Alpine con `iproute2`, `tcpdump`, `python3` y `samba-client`) y `lab-nginx:1` (nginx que sirve el sitio fijo de `lab/nginx/site/`, el mismo en la fase 2 y en la 3). Se construyeron una sola vez, el 04/11, con Docker 29.8.0.
+
+**Versiones reales dentro de `lab-router:1`** (salida de `ip -V && tcpdump --version && python3 --version`):
+
+| Programa | Versión |
+|---|---|
+| iproute2 | 6.9.0 |
+| tcpdump | 4.99.4 |
+| libpcap | 1.10.4 (con TPACKET_V3) |
+| OpenSSL | 3.3.7 (7 abr 2026) |
+| Python | 3.12.13 |
+
+**Bases fijadas con digest en los `FROM`:**
+
+- `alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc`
+- `nginx:alpine@sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606`
+
+**Identificadores de imagen:** `lab-router:1` = `f3f0061c1f1c` (120 MB); `lab-nginx:1` = `a650021c91f8` (93,6 MB). El sitio de `lab-nginx:1` es idéntico byte a byte (sha256) al de `lab/nginx/site/`.
+
+**Fichero de referencia:** `prueba_fase1/lab-images-1.tar`, creado con `docker save lab-router:1 lab-nginx:1`. 57.995.776 bytes. SHA-256: `83341b4e7bbad1678098556130fe7e68c33788bd55106ba0a995339127ed7201`. Contiene las dos imágenes (los digests del índice del tar son los de arriba). No está en git (`*.tar` en `.gitignore`).
+
+**Motivo.** Fijar el digest de la base no basta: `apk add` sin versiones y la etiqueta móvil `nginx:alpine` pueden dar otras versiones al reconstruir. La reproducibilidad la da el tar, no el Dockerfile. Las imágenes no se reconstruyen entre la fase 2 y la 3.
+
+**Finales de línea.** Con `core.autocrlf=true` un clon nuevo en Windows dejaría los ficheros de `lab/` en CRLF, lo que cambiaría el tamaño de las páginas y `resp_bytes`. `.gitattributes` fuerza LF en `lab/**` (los 9 ficheros están en LF).
+
+**Carga en la GNS3 VM:** se copia el tar a la VM, se comprueba su SHA-256 y se ejecuta `docker load -i lab-images-1.tar`. No se reconstruye con `docker build`.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
