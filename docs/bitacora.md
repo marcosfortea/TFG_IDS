@@ -1525,6 +1525,16 @@ Configuración de las ejecuciones nuevas: piloto_v7, piloto_v8, piloto_v9; netem
 
 Evaluación: leave-one-execution-out solo entre v7, v8 y v9 (entrenamiento 1:1, test 1:1, semilla 42). v4–v6 quedan como evidencia del cambio a 15 s, fuera de la evaluación. Se informa por pliegue el MCC con TPR/TNR para N = 1, 2 y 3.
 
+## 2026-11-07 — Fase 2: justificación del netem a 15 s y luz verde a v7–v9
+
+Simulación sin fuga (CART como aproximación a J48, 1.500 repeticiones): con netem cada 60 s, el MCC de contexto por azar tiene desviación típica 0,19 y P(MCC >= 0,446) ≈ 0,9 % por ejecución; con netem cada 15 s, desviación 0,06 y P95 0,09. Conclusión: el 0,446 de v4 es raro pero posible por azar, y con 15 s el piloto v7–v9 distingue de forma fiable una fuga sistemática del azar.
+
+La diferencia media de retardo atacante − legítimo (v4 −15,00 ms, v5 +31,25 ms, v6 −14,75 ms) no es el estadístico adecuado: J48 aprende intervalos de duration alrededor de cada retardo sorteado y el MCC de prueba depende de dónde caen los retardos concretos de cada ejecución.
+
+Diagnóstico de v4 (fuera v4, N=3, 1:1): árbol J48 de 39 hojas, umbrales de duration entre 0,02 y 0,10 s. Medianas de duration en v4: ataque 0,031 s, legítimo 0,048 s (diferencia 16,7 ms, del orden de la diferencia media de retardo). Sin indicio de canal distinto del retardo; si aparece uno, se avisa antes de las definitivas.
+
+Luz verde de Dirección a v7, v8 y v9 con la configuración aprobada.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
