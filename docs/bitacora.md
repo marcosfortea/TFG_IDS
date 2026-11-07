@@ -1515,6 +1515,16 @@ Cambios antes de las ejecuciones definitivas:
 
 La entrada anterior ("PILOTO SUPERADO") usaba MCC calculado sobre el test sin muestrear (~96 % ataque). Con la regla fijada (muestreo 1:1 también en el test), los MCC de N=3 son: v4 0,446; v5 0,041; v6 0,069 (media 0,185, desviación típica 0,226). N=2: 0,013 / 0,002 / no definido (= 0). N=1: no definido en los tres (= 0). El MCC de v4 con N=3 (0,446) supera el límite de 0,10 de los pilotos. Pendiente de decisión de Dirección: si el piloto se da por superado o no.
 
+## 2026-11-07 — Fase 2: regla del piloto y plan de repetición (decisión de Dirección)
+
+Corrección asumida: la decisión de dar el piloto por superado se tomó con MCC sobre test sin muestrear. Con test 1:1 (regla fijada), v4 con N=3 da 0,446; el piloto NO está superado.
+
+Regla del piloto (fijada antes de ejecutar): con N=3 y test 1:1, el piloto se supera si la media del MCC de contexto en las 3 ejecuciones es < 0,10 y ninguna supera 0,30. Si no se cumple, no se repite: se busca la fuga sistemática.
+
+Configuración de las ejecuciones nuevas: piloto_v7, piloto_v8, piloto_v9; netem re-sorteado cada 15 s (48 sorteos por nodo y ejecución); semillas 1003, 1004, 1005; atacante v7 = W1, v8 = W2, v9 = W1; horas del registro con segundos; ventana real = primera y última conexión del atacante en la captura (la hora anotada es solo comprobación, alarma a 30 s).
+
+Evaluación: leave-one-execution-out solo entre v7, v8 y v9 (entrenamiento 1:1, test 1:1, semilla 42). v4–v6 quedan como evidencia del cambio a 15 s, fuera de la evaluación. Se informa por pliegue el MCC con TPR/TNR para N = 1, 2 y 3.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
