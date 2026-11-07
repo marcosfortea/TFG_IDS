@@ -19,9 +19,10 @@ Reutiliza, sin tocar nada de Fase 1 ni de los pilotos ya truncados:
   solo (ver docs/bitacora.md, 07/11), ya no recibe inicio_real/fin_real.
 - _emparejar (src/ml/prepare_weka.py, kerberos="tolerancia"): hereda la
   clase del flujo completo etiquetado en cada fila truncada.
-- muestreo_1a1, arff_fase2: igual que antes, pero solo en el conjunto de
-  ENTRENAMIENTO (dos ejecuciones unidas); el conjunto de TEST (la ejecucion
-  dejada fuera) se usa completo, sin muestrear, para no sesgar la medida.
+- muestreo_1a1, arff_fase2: igual que antes, ahora en los dos conjuntos:
+  ENTRENAMIENTO (dos ejecuciones unidas) y TEST (la ejecucion dejada fuera),
+  cada uno con su propio muestreo 1:1 (semilla 42) para no evaluar sobre un
+  conjunto de test desbalanceado (decision de Direccion, 07/11/2026).
 
 Uso desde la raiz del repo: python -m src.validation.piloto_contexto_n"""
 import os
@@ -125,6 +126,7 @@ if __name__ == "__main__":
 
             test = contextos[(fuera, n)]
             test = test[test["clase"].isin([CLASE_ATAQUE, CLASE_LEGITIMO])]
+            test = muestreo_1a1(test, semilla=SEMILLA)
 
             ruta_train = f"{DIR_TRABAJO}/train_n{n}_sin_{fuera}.arff"
             ruta_test = f"{DIR_TRABAJO}/test_n{n}_{fuera}.arff"
