@@ -1517,3 +1517,17 @@ El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
 7. Tras cada ejecución, contar las conexiones por clase (legítima/ataque) antes de pasar a la evaluación, como comprobación del volumen mínimo del punto 2.
 
 **Próximo paso:** reescribir el generador de tráfico legítimo con los tres patrones de curl.exe, y el script de netem con re-sorteo cada minuto. Repetir el piloto 1 (4º intento) con estos cambios.
+
+## 2026-11-07 — Fase 2: regla de etiquetado por papel de nodo (decisión de Dirección)
+
+El margen de 1.800 s usado en Fase 1 (CICIDS2017) no es aplicable a Fase 2: en una ejecución de 12 minutos se comería toda la ejecución. Dirección (07/11/2026) fija en su lugar una regla por papel de nodo, no por margen temporal:
+
+- **Nodo atacante** (ejecuta LOIC) dentro de [inicio real, fin real] del ataque → clase `ataque` (salvo `sin_datos`, conexiones sin bytes transferidos).
+- **Nodo atacante** fuera de esa ventana, a cualquier distancia → `EXCLUIDO contiguo`. Nunca se etiqueta como benigno: en el escenario GNS3 el nodo atacante solo ejecuta LOIC, así que cualquier conexión suya fuera de ventana es residual del ataque, no tráfico legítimo.
+- **Cliente legítimo** → siempre clase `legítimo`, incluida la cola tras el fin del ataque.
+
+Los 10 s propuestos como margen de exclusión temporal NO se aprueban como frontera; quedan como **umbral de alarma**: si una conexión del nodo atacante aparece a más de 10 s fuera de la ventana real, hay que revisar esa ejecución antes de usarla (posible fallo del montaje, no simple cola de LOIC).
+
+Por cada ejecución hay que informar el número de conexiones `contiguo` (nodo atacante fuera de ventana) y la duración de la cola (tiempo entre el fin real del ataque y la última conexión del atacante).
+
+**piloto_v4 (primera comprobación de la regla):** 491 conexiones `contiguo` (10.0.2.10 fuera de la ventana 11:24:00–11:32:00 UTC), cola de 4,84 s tras el stop (último paquete a las 11:32:04,84 UTC). Por debajo del umbral de alarma de 10 s: no requiere revisión adicional.
