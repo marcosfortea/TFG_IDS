@@ -1468,6 +1468,19 @@ REAL de inicio y fin del ataque, no la teórica (2:00/10:00): el etiquetado
 se hace contra esa hora real, con los márgenes "contiguo"/"sin_datos" ya
 previstos para las conexiones del atacante fuera de ventana o sin datos.
 
+## 2026-11-07 — Fase 2: causa del MCC alto en N=3 y corrección del método de evaluación (decisión de Dirección)
+
+**Causa comprobada.** Con N=3 (handshake completo), duration ≈ retardo de netem de la interfaz del cliente (mediana de la diferencia: 1,1 ms tanto en W1/eth0 como en W2/eth1, sobre piloto_v4_n3_conn.log). Con N=2 no hay netem en el camino (la captura es en el servidor, antes de que el retardo del cliente se refleje en el handshake visto desde ahí) y el MCC es 0. No es congestión del servidor ni un patrón propio de LOIC.
+
+**Es memorización dentro de una sola ejecución.** La validación cruzada aleatoria mezcla conexiones del mismo minuto (mismo retardo de netem fijado esa ejecución), y el árbol aprende "este retardo = este nodo atacante/legítimo" en vez de una señal de ataque genuina. El control de contexto NUNCA debe evaluarse con CV dentro de una sola ejecución: hay que dejar una ejecución entera fuera (leave-one-execution-out).
+
+**Correcciones antes de seguir:**
+1. Cada ejecución usa una semilla de netem distinta, fijada de antemano y anotada en el registro antes de ejecutar (prerregistro, no post-hoc). piloto_v4 se queda con semilla 42. piloto_v5 usará 1001, piloto_v6 usará 1002.
+2. El atacante alterna entre W1 y W2 entre ejecuciones (ya decidido en fase 0, se refuerza aquí): piloto_v4 = W2 atacante; piloto_v5 = W1 atacante; piloto_v6 = W2 atacante.
+3. El control de contexto se evalúa con leave-one-execution-out sobre el conjunto de ejecuciones disponibles (v4, v5, v6), nunca con CV dentro de una ejecución.
+
+**Siguiente paso:** ejecutar piloto_v5 y piloto_v6, y repetir el control de contexto sobre v4+v5+v6 con leave-one-execution-out, para N=1–15 y flujo completo, con contexto = proto, service, conn_state y duration con N = mín(N,3). La propuesta mín(N,3) sigue pendiente de confirmación del tutor, sin rebajar a N=2.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
