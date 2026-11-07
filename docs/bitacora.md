@@ -1531,3 +1531,9 @@ Los 10 s propuestos como margen de exclusión temporal NO se aprueban como front
 Por cada ejecución hay que informar el número de conexiones `contiguo` (nodo atacante fuera de ventana) y la duración de la cola (tiempo entre el fin real del ataque y la última conexión del atacante).
 
 **piloto_v4 (primera comprobación de la regla):** 491 conexiones `contiguo` (10.0.2.10 fuera de la ventana 11:24:00–11:32:00 UTC), cola de 4,84 s tras el stop (último paquete a las 11:32:04,84 UTC). Por debajo del umbral de alarma de 10 s: no requiere revisión adicional.
+
+## 2026-11-07 — Fase 2: confirmación de netem por minuto y comportamiento de LOIC (decisiones de Dirección)
+
+**Netem por minuto confirmado (sustituye a la fase 0).** El router re-sortea el retardo de eth0 y eth1 cada 60 s (uniforme 10-100 ms, sin jitter, semilla anotada por ejecución). eth0 y eth1 son las interfaces hacia los clientes W1 y W2 respectivamente (no hacia el servidor): confirmado por la topología ya documentada (eth0/eth1 llevaban el netem manual original de 58/100 ms en los pilotos anteriores; eth2-eth3 sin uso; eth4 es la interfaz hacia el servidor 10.0.100.0/24, donde se captura siempre). Esta decisión sustituye al retardo fijo por cliente y ejecución de la fase 0.
+
+**Comportamiento de LOIC (NewEraCracker) en este montaje:** con método HTTP, LOIC envía `HEAD /` (no GET) con User-Agent aleatorio, y la respuesta del servidor es de 238 B sin cuerpo, con cierre por RST. Esto es distinto del GET de ~20 bytes documentado para CICIDS2017. Es relevante porque explica por qué `duration` del flujo completo separa casi perfectamente ataque/legítimo en el piloto_v4 (MCC=0,799): no es una fuga de contexto, es que LOIC y curl.exe generan un patrón de duración de flujo distinto por diseño (ver entrada siguiente).
