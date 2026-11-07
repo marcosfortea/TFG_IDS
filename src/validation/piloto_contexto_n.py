@@ -24,10 +24,14 @@ Reutiliza, sin tocar nada de Fase 1 ni de los pilotos ya truncados:
   cada uno con su propio muestreo 1:1 (semilla 42) para no evaluar sobre un
   conjunto de test desbalanceado (decision de Direccion, 07/11/2026).
 
-Uso desde la raiz del repo: python -m src.validation.piloto_contexto_n"""
+La lista de ejecuciones a evaluar se pasa por linea de comandos (nombres de
+EJECUCIONES); sin argumentos, usa piloto_v4, piloto_v5 y piloto_v6.
+
+Uso desde la raiz del repo: python -m src.validation.piloto_contexto_n [ejecucion ...]"""
 import os
 import re
 import subprocess
+import sys
 import time
 
 import pandas as pd
@@ -102,25 +106,28 @@ def ejecutar_j48_train_test(ruta_train, ruta_test):
     return float(m.group(1)) if m.group(1) != "?" else float("nan")
 
 
-if __name__ == "__main__":
-    inicio_total = time.perf_counter()
+def ejecutar_control(ejecuciones):
+    """Control de contexto con leave-one-execution-out sobre la lista de
+    nombres de ejecuciones dada (claves de EJECUCIONES). Devuelve las filas
+    de resultado (n, fuera, filas_train, filas_test, mcc)."""
     os.makedirs(DIR_TRABAJO, exist_ok=True)
 
     referencias = {}
-    for ejecucion, cfg in EJECUCIONES.items():
+    for ejecucion in ejecuciones:
+        cfg = EJECUCIONES[ejecucion]
         df = read_conn_log(cfg["conn_log_ref"])
         referencias[ejecucion] = label_fase2(df, atacante_ip=cfg["atacante_ip"], legitimo_ip=cfg["legitimo_ip"])
 
     contextos = {}  # (ejecucion, n) -> DataFrame con "clase"
-    for ejecucion in EJECUCIONES:
+    for ejecucion in ejecuciones:
         for n in VALORES_N:
             print(f"=== {ejecucion}, N={n} ===")
             contextos[(ejecucion, n)] = contexto_de_ejecucion(ejecucion, n, referencias[ejecucion])
 
     filas = []
     for n in VALORES_N:
-        for fuera in EJECUCIONES:
-            entrenamiento = pd.concat([contextos[(e, n)] for e in EJECUCIONES if e != fuera])
+        for fuera in ejecuciones:
+            entrenamiento = pd.concat([contextos[(e, n)] for e in ejecuciones if e != fuera])
             entrenamiento = entrenamiento[entrenamiento["clase"].isin([CLASE_ATAQUE, CLASE_LEGITIMO])]
             entrenamiento_muestreado = muestreo_1a1(entrenamiento, semilla=SEMILLA)
 
@@ -138,6 +145,17 @@ if __name__ == "__main__":
                           "filas_test": resumen_test["filas"], "mcc": mcc})
             print(f"  N={n}, fuera={fuera}: train={resumen_train['filas']} filas, "
                   f"test={resumen_test['filas']} filas, MCC={mcc:.3f}")
+    return filas
+
+
+if __name__ == "__main__":
+    inicio_total = time.perf_counter()
+    nombres = sys.argv[1:] or ["piloto_v4", "piloto_v5", "piloto_v6"]
+    desconocidas = [e for e in nombres if e not in EJECUCIONES]
+    if desconocidas:
+        raise ValueError(f"ejecucion(es) sin configurar en EJECUCIONES: {desconocidas}")
+
+    filas = ejecutar_control(nombres)
 
     print("\n=== Resumen ===")
     print(f"{'N':3s} | {'fuera':10s} | MCC")
