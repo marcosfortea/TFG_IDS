@@ -1511,6 +1511,10 @@ Cambios antes de las ejecuciones definitivas:
 - netem se re-sortea cada 15 s en lugar de cada 60 s (48 sorteos por nodo y ejecución de 12 min), para reducir la variabilidad por azar del MCC de contexto y estrechar el IC.
 - El muestreo 1:1 (semilla fija) se aplica también al conjunto de prueba del control, no solo al de entrenamiento.
 
+## 2026-11-07 — Fase 2: corrección del control de contexto de los pilotos (test 1:1)
+
+La entrada anterior ("PILOTO SUPERADO") usaba MCC calculado sobre el test sin muestrear (~96 % ataque). Con la regla fijada (muestreo 1:1 también en el test), los MCC de N=3 son: v4 0,446; v5 0,041; v6 0,069 (media 0,185, desviación típica 0,226). N=2: 0,013 / 0,002 / no definido (= 0). N=1: no definido en los tres (= 0). El MCC de v4 con N=3 (0,446) supera el límite de 0,10 de los pilotos. Pendiente de decisión de Dirección: si el piloto se da por superado o no.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
