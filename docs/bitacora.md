@@ -1493,6 +1493,24 @@ Causa de la alarma en piloto_v6: no es cola de LOIC, es desfase del clic manual.
 
 Se reetiquetan piloto_v4, piloto_v5 y piloto_v6 con esta regla antes de seguir con el control de contexto.
 
+## 2026-11-07 — Fase 2: control de contexto de los pilotos (leave-one-execution-out). PILOTO SUPERADO
+
+Método: contexto_8 con mín(N,3), J48 por defecto, entrenamiento con las otras dos ejecuciones (muestreo 1:1, semilla 42), test con todas las filas de la ejecución dejada fuera. MCC no definido (modelo de una sola clase) = 0, según el prerregistro.
+
+MCC por pliegue (ejecución dejada fuera):
+- N=1: v4 no definido, v5 no definido, v6 no definido (= 0).
+- N=2: v4 0,006; v5 -0,003; v6 no definido (= 0).
+- N=3 (vale para N=3..15 y flujo completo): v4 0,152; v5 0,025; v6 0,023.
+En N=3: media 0,067, desviación típica 0,074, límite superior del IC95 (t(2)) 0,25.
+
+Diferencia media de retardo de netem (atacante − legítimo) dentro de la ventana real, 8 sorteos por interfaz: v4 −15,00 ms (atacante W2: 39,62 ms; legítimo W1: 54,62 ms); v5 +31,25 ms (atacante W1: 82,50 ms; legítimo W2: 51,25 ms); v6 −14,75 ms (atacante W2: 62,62 ms; legítimo W1: 77,38 ms). El signo cambia entre ejecuciones: no hay un sesgo sistemático atacante/legítimo.
+
+Decisión de Dirección (07/11): el 0,152 de v4 con N=3 no invalida el control. Con 3 ejecuciones el IC95 es demasiado ancho; dos de tres pliegues dan ~0,02, no hay indicio de fuga sistemática, y la diferencia entre duration y el retardo de netem con N=3 es igual en las dos clases (1,1 ms). Piloto superado.
+
+Cambios antes de las ejecuciones definitivas:
+- netem se re-sortea cada 15 s en lugar de cada 60 s (48 sorteos por nodo y ejecución de 12 min), para reducir la variabilidad por azar del MCC de contexto y estrechar el IC.
+- El muestreo 1:1 (semilla fija) se aplica también al conjunto de prueba del control, no solo al de entrenamiento.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
