@@ -9,4 +9,4 @@ while True:
         delay = rng.randint(10, 100)
         subprocess.run(["tc", "qdisc", "replace", "dev", iface, "root", "netem", "delay", f"{delay}ms"])
         print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
-    time.sleep(60)
+    time.sleep(15)
