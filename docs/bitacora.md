@@ -1491,3 +1491,29 @@ El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
    - recalcular `DOMINIO_SERVICE` y el dominio de clase;
    - calcular en la validación el umbral de fragmentación fijado (más del 0,1 % de conexiones, o cualquier conexión de ataque).
 7. **Ampliación de características por conexión.** `ampli_conn.zeek` (apartado del 29/09) y zeek-flowmeter (apartado del 05/10) se refieren al **mismo pendiente**: decidir si se enriquece el conn.log estándar con características adicionales. Son dos posibles implementaciones (un script de Zeek propio o el paquete zeek-flowmeter). Ninguna está decidida ni implementada. Mientras no se decida, la referencia J48 no es definitiva.
+
+## 2026-11-07 — Fase 2: piloto 1 descartado, rediseño del tráfico legítimo (decisiones de Dirección)
+
+**Piloto 1 (captura_piloto01_v3.pcap) descartado.** Causa: el generador de tráfico legítimo (legit_loop.ps1, Invoke-WebRequest en bucle) reutilizaba la misma conexión TCP por keep-alive HTTP. Zeek identifica flujos por conexión TCP, así que ~100 peticiones legítimas en 12 minutos se registraron como 1 solo flujo, frente a 88.636 flujos del ataque (LOIC abre una conexión nueva por petición). Con 1 solo flujo legítimo no se puede evaluar el gate check de contexto ni ningún entrenamiento posterior.
+
+**Decisiones de Dirección (07/11/2026) para el rediseño:**
+
+1. Tráfico legítimo generado SIEMPRE desde el Windows que hace de legítimo en esa ejecución, nunca desde el router Linux (evita una fuga por huella de sistema operativo). Mezcla de tres patrones, todos con curl.exe:
+   - Peticiones sueltas: `curl.exe <url>` a rutas variadas, una conexión por petición.
+   - "Visitas": `curl.exe url1 url2 url3 ...` en una sola invocación, una conexión con varias peticiones (como un navegador real).
+   - Ráfagas: varias invocaciones de curl.exe lanzadas a la vez durante unos segundos (Start-Process o Start-Job).
+   No se fuerza el cierre de conexión en todo el tráfico; la mezcla de patrones es intencionada.
+
+2. Volumen objetivo: mínimo 1.000 conexiones legítimas por ejecución, apuntando a varios miles.
+
+3. Proporción de análisis (prerregistrada): por ejecución, se usan todas las conexiones legítimas más una muestra aleatoria del mismo tamaño de conexiones de ataque (1:1, con semilla fija anotada).
+
+4. Retardos de red: el router re-sortea el retardo de cada cliente cada minuto (uniforme 10–100 ms, sin jitter), con la semilla anotada. Evita que un retardo fijo por cliente se confunda con una fuga de identidad de clase.
+
+5. Control del piloto (3 ejecuciones de prueba): MCC del modelo de solo contexto < 0,10 en CADA una de las 3 ejecuciones. El criterio con IC95 se reserva para las 8 ejecuciones definitivas.
+
+6. Cambio de topología: de 4 clientes (2 Windows + 2 Linux) a 2 Windows clonados de la misma imagen (W1 y W2), alternando el papel de atacante/legítimo entre ejecuciones. Justificación: ambos papeles comparten la misma huella de máquina, así que el modelo no puede aprender a distinguir ataque de legítimo por características del sistema operativo o del hardware virtual.
+
+7. Tras cada ejecución, contar las conexiones por clase (legítima/ataque) antes de pasar a la evaluación, como comprobación del volumen mínimo del punto 2.
+
+**Próximo paso:** reescribir el generador de tráfico legítimo con los tres patrones de curl.exe, y el script de netem con re-sorteo cada minuto. Repetir el piloto 1 (4º intento) con estos cambios.
