@@ -1481,6 +1481,18 @@ previstos para las conexiones del atacante fuera de ventana o sin datos.
 
 **Siguiente paso:** ejecutar piloto_v5 y piloto_v6, y repetir el control de contexto sobre v4+v5+v6 con leave-one-execution-out, para N=1–15 y flujo completo, con contexto = proto, service, conn_state y duration con N = mín(N,3). La propuesta mín(N,3) sigue pendiente de confirmación del tutor, sin rebajar a N=2.
 
+## 2026-11-07 — Fase 2: regla de ventana real por conexión del atacante (sustituye a la hora anotada manualmente)
+
+Causa de la alarma en piloto_v6: no es cola de LOIC, es desfase del clic manual. El inicio/fin real del ataque no coincide exactamente con la hora anotada a mano (que solo tiene precisión de minuto, más el tiempo de reacción de pulsar el botón): en piloto_v6 el inicio real llega 9 s después de lo anotado, en piloto_v4 4 s.
+
+**Regla nueva:** inicio_real = timestamp de la primera conexión del nodo atacante al servidor en la captura; fin_real = timestamp de la última conexión del nodo atacante al servidor en la captura. Ambos salen de los datos, no de la hora anotada a mano.
+
+**Consecuencia en el etiquetado:** todas las conexiones del nodo atacante dentro de [inicio_real, fin_real] (por esta definición, todas las que hay) son clase "ataque" (salvo "sin_datos"). La categoría "excluido_contiguo" queda vacía en la práctica, porque por construcción no hay conexiones del atacante fuera de esa ventana.
+
+**La hora anotada a mano se conserva** como comprobación de montaje, no como frontera de etiquetado: si la ventana real (de la captura) y la anotada difieren en más de 30 s, hay que revisar esa ejecución antes de usarla.
+
+Se reetiquetan piloto_v4, piloto_v5 y piloto_v6 con esta regla antes de seguir con el control de contexto.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
