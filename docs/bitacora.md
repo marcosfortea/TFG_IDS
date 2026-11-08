@@ -1544,6 +1544,18 @@ Las tres ejecuciones completadas con la configuración aprobada (netem cada 15 s
 
 **Incidente en piloto_v9**: durante la preparación, dos procesos de netem_random.py corrieron brevemente a la vez (semillas 1004 y 1005), por un error de comando (python3 lanzado dos veces sin matar el primero). Se detectó antes de lanzar la captura: se mataron ambos procesos (pkill -9) y se relanzó uno solo con semilla 1005, confirmada en el log antes de capturar. La captura y la ventana de ataque de piloto_v9 no se vieron afectadas por el incidente.
 
+## 2026-11-08 — Fase 2: control de contexto de v7–v9 (netem cada 15 s, leave-one-execution-out)
+
+Método: contexto_8 con mín(N,3), J48 por defecto, leave-one-execution-out solo entre v7, v8 y v9, entrenamiento y test 1:1 (semilla 42), MCC no definido = 0.
+
+MCC (TPR / TNR) por ejecución dejada fuera:
+- N=1: v7, v8, v9 no definido (=0), el modelo predice siempre la clase legítima.
+- N=2: v7 no definido (=0); v8 0,022 (0,991 / 0,013); v9 0,011 (0,991 / 0,011).
+- N=3: v7 0,053 (0,600 / 0,453); v8 0,070 (0,504 / 0,566); v9 0,132 (0,539 / 0,593).
+Medias (desviación típica): N=1 0,000 (0,000); N=2 0,011 (0,011); N=3 0,085 (0,042).
+
+Regla del piloto (fijada el 07/11): media < 0,10 y ninguna > 0,30 con N=3. Resultado: media 0,085, máximo 0,132. Se cumple la regla. Observaciones: la media queda cerca del límite; v9 (0,132) supera el P95 de 0,09 de la simulación sin fuga con netem a 15 s, algo que por azar ocurre en ~14 % de los casos con 3 ejecuciones; los tres MCC de N=3 son positivos. Pendiente de la confirmación de Dirección.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
