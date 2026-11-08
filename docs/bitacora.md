@@ -1556,6 +1556,14 @@ Medias (desviación típica): N=1 0,000 (0,000); N=2 0,011 (0,011); N=3 0,085 (0
 
 Regla del piloto (fijada el 07/11): media < 0,10 y ninguna > 0,30 con N=3. Resultado: media 0,085, máximo 0,132. Se cumple la regla. Observaciones: la media queda cerca del límite; v9 (0,132) supera el P95 de 0,09 de la simulación sin fuga con netem a 15 s, algo que por azar ocurre en ~14 % de los casos con 3 ejecuciones; los tres MCC de N=3 son positivos. Pendiente de la confirmación de Dirección.
 
+## 2026-11-08 — Fase 2: piloto SUPERADO (decisión de Dirección)
+
+Dirección da el piloto por superado según la regla fijada el 07/11: media 0,085 < 0,10 y ninguna ejecución > 0,30.
+Matiz: los tres valores de N=3 son positivos (0,053; 0,070; 0,132), posible señal pequeña.
+Revisión de duration − retardo de netem con N=3 en v7–v9 (mediana): ataque 1,04–1,05 ms; legítimo durante el ataque 0,94–0,99 ms; legítimo fuera del ataque 1,45–1,73 ms. No hay cola ni retraso en el atacante. No se identifica ningún canal sistemático.
+Riesgo anotado: si el contexto real fuera ~0,08, con 8 ejecuciones el límite superior quedaría ~0,12 y N* saldría no definido para N >= 3.
+El criterio NO se cambia.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
