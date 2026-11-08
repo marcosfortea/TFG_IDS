@@ -1535,6 +1535,15 @@ Diagnóstico de v4 (fuera v4, N=3, 1:1): árbol J48 de 39 hojas, umbrales de dur
 
 Luz verde de Dirección a v7, v8 y v9 con la configuración aprobada.
 
+## 2026-11-08 — Fase 2: ejecuciones piloto_v7, piloto_v8 y piloto_v9 (netem cada 15 s)
+
+Las tres ejecuciones completadas con la configuración aprobada (netem cada 15 s, semillas 1003/1004/1005, atacante alternando W1/W2/W1). Ninguna salta la alarma de 30 s entre la hora anotada y la ventana real:
+- piloto_v7: desfase inicio -4,8 s, desfase fin 24,0 s.
+- piloto_v8: desfase inicio 5,1 s, desfase fin 5,7 s.
+- piloto_v9: desfase inicio 3,4 s, desfase fin 0,2 s.
+
+**Incidente en piloto_v9**: durante la preparación, dos procesos de netem_random.py corrieron brevemente a la vez (semillas 1004 y 1005), por un error de comando (python3 lanzado dos veces sin matar el primero). Se detectó antes de lanzar la captura: se mataron ambos procesos (pkill -9) y se relanzó uno solo con semilla 1005, confirmada en el log antes de capturar. La captura y la ventana de ataque de piloto_v9 no se vieron afectadas por el incidente.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
