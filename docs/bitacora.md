@@ -1564,6 +1564,21 @@ Revisión de duration − retardo de netem con N=3 en v7–v9 (mediana): ataque 
 Riesgo anotado: si el contexto real fuera ~0,08, con 8 ejecuciones el límite superior quedaría ~0,12 y N* saldría no definido para N >= 3.
 El criterio NO se cambia.
 
+## 2026-11-08 — Prerregistro de las 8 ejecuciones definitivas (LOIC)
+
+Fijado por Dirección el 08/11, antes de la primera ejecución.
+- Solo LOIC. Configuración final: netem cada 15 s, horas con segundos, ventana sacada de la captura, legit_mix.ps1, LOIC con la configuración por defecto.
+- Identificadores: def_1 a def_8 (captura_def_N.pcap, netem_log_def_N.txt).
+- Orden del atacante y semillas de netem:
+  def_1 W1 2001 | def_2 W2 2002 | def_3 W2 2003 | def_4 W1 2004 | def_5 W1 2005 | def_6 W2 2006 | def_7 W2 2007 | def_8 W1 2008
+  (el nodo que no ataca ejecuta legit_mix.ps1)
+- Los pilotos v4–v9 no entran en el análisis final.
+- Evaluación: dejando una ejecución fuera entre las 8; entrenamiento y prueba 1:1 con semilla fija; J48 por defecto (Random Forest como comprobación en N*); N = 1–15 y flujo completo.
+- Comportamiento = orig_bytes, resp_bytes, orig_pkts, resp_pkts. Contexto = proto, service, conn_state y duration con N = mín(N,3).
+- Criterio de MCC con IC95, t(7): límite inferior del comportamiento >= 0,90 y límite superior del contexto < 0,10. MCC no definido = 0.
+- Tras cada ejecución: recuento de conexiones por clase y comprobación de la ventana.
+- Propuesta del asistente, pendiente de confirmar por Dirección: una ejecución solo se repite por fallo técnico verificable (captura vacía, LOIC no arrancó, dos procesos netem), con la misma semilla y el mismo atacante. Nunca por el resultado del modelo.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
