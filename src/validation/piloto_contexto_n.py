@@ -30,6 +30,7 @@ EJECUCIONES); sin argumentos, usa piloto_v4, piloto_v5 y piloto_v6.
 Uso desde la raiz del repo: python -m src.validation.piloto_contexto_n [ejecucion ...]"""
 import os
 import re
+import statistics
 import subprocess
 import sys
 import time
@@ -55,6 +56,15 @@ EJECUCIONES = {
     "piloto_v6": {"pcap": "prueba_fase1/captura_piloto_v6.pcap",
                   "conn_log_ref": "prueba_fase1/zeek_piloto_v6/conn.log",
                   "atacante_ip": "10.0.2.10", "legitimo_ip": "10.0.1.10"},
+    "piloto_v7": {"pcap": "prueba_fase1/captura_piloto_v7.pcap",
+                  "conn_log_ref": "prueba_fase1/zeek_piloto_v7/conn.log",
+                  "atacante_ip": "10.0.1.10", "legitimo_ip": "10.0.2.10"},
+    "piloto_v8": {"pcap": "prueba_fase1/captura_piloto_v8.pcap",
+                  "conn_log_ref": "prueba_fase1/zeek_piloto_v8/conn.log",
+                  "atacante_ip": "10.0.2.10", "legitimo_ip": "10.0.1.10"},
+    "piloto_v9": {"pcap": "prueba_fase1/captura_piloto_v9.pcap",
+                  "conn_log_ref": "prueba_fase1/zeek_piloto_v9/conn.log",
+                  "atacante_ip": "10.0.1.10", "legitimo_ip": "10.0.2.10"},
 }
 VALORES_N = [1, 2, 3]
 SEMILLA = 42
@@ -103,7 +113,18 @@ def ejecutar_j48_train_test(ruta_train, ruta_test):
                   r"(?:-?[\d.]+|\?)\s+(?:-?[\d.]+|\?)\s+(-?[\d.]+|\?)", ev[1])
     if not m:
         raise RuntimeError(f"No se encontro el MCC en la salida:\n{ev[1][:1000]}")
-    return float(m.group(1)) if m.group(1) != "?" else float("nan")
+    mcc = float(m.group(1)) if m.group(1) != "?" else float("nan")
+
+    # Positivo = DDoS. Filas de la matriz: "  a  b |  a = CLASE"
+    filas = re.findall(r"^\s*(\d+)\s+(\d+)\s*\|\s*\w\s*=\s*(\w+)", ev[1], re.M)
+    orden = [c for _, _, c in filas]
+    valores = {c: (int(a), int(b)) for a, b, c in filas}
+    i_d, i_b = orden.index("DDoS"), orden.index("BENIGN")
+    tp, fn = valores["DDoS"][i_d], valores["DDoS"][i_b]
+    fp, tn = valores["BENIGN"][i_d], valores["BENIGN"][i_b]
+    tpr = tp / (tp + fn) if tp + fn else float("nan")
+    tnr = tn / (tn + fp) if tn + fp else float("nan")
+    return mcc, tpr, tnr
 
 
 def ejecutar_control(ejecuciones):
@@ -140,11 +161,11 @@ def ejecutar_control(ejecuciones):
             resumen_train = arff_fase2(entrenamiento_muestreado, ruta_train, relacion=f"contexto8_n{n}_sin_{fuera}")
             resumen_test = arff_fase2(test, ruta_test, relacion=f"contexto8_n{n}_{fuera}")
 
-            mcc = ejecutar_j48_train_test(ruta_train, ruta_test)
+            mcc, tpr, tnr = ejecutar_j48_train_test(ruta_train, ruta_test)
             filas.append({"n": n, "fuera": fuera, "filas_train": resumen_train["filas"],
-                          "filas_test": resumen_test["filas"], "mcc": mcc})
+                          "filas_test": resumen_test["filas"], "mcc": mcc, "tpr": tpr, "tnr": tnr})
             print(f"  N={n}, fuera={fuera}: train={resumen_train['filas']} filas, "
-                  f"test={resumen_test['filas']} filas, MCC={mcc:.3f}")
+                  f"test={resumen_test['filas']} filas, MCC={mcc:.3f}, TPR={tpr:.3f}, TNR={tnr:.3f}")
     return filas
 
 
@@ -158,7 +179,12 @@ if __name__ == "__main__":
     filas = ejecutar_control(nombres)
 
     print("\n=== Resumen ===")
-    print(f"{'N':3s} | {'fuera':10s} | MCC")
+    print(f"{'N':3s} | {'fuera':10s} | MCC    | TPR   | TNR")
     for f in filas:
-        print(f"{f['n']:3d} | {f['fuera']:10s} | {f['mcc']:.3f}")
+        print(f"{f['n']:3d} | {f['fuera']:10s} | {f['mcc']:.3f} | {f['tpr']:.3f} | {f['tnr']:.3f}")
+
+    print("\nMedia y desviacion tipica (muestral) por N, MCC no definido = 0")
+    for n in VALORES_N:
+        mccs = [0.0 if f["mcc"] != f["mcc"] else f["mcc"] for f in filas if f["n"] == n]
+        print(f"N={n}: media={statistics.mean(mccs):.3f}, sd={statistics.stdev(mccs):.3f}")
     print(f"\nTiempo total: {round(time.perf_counter() - inicio_total, 1)} s")
