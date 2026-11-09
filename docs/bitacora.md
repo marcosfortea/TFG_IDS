@@ -1685,6 +1685,28 @@ Añadidos de Dirección (09/11), también antes de ejecutar nada sobre def_1–8
 
 Commit del prerregistro (diseño y añadidos): fa76b6f.
 
+## 2026-11-09 — Prerregistro: método de muestreo, cálculo del MCC y sensibilidades (decisiones de Dirección)
+
+Fijado antes de ejecutar nada sobre def_1–8. Sustituye a lo anterior sobre muestreo y rutas; el resto del prerregistro (diseño, estabilidad de N*, RF y rejilla) no cambia.
+
+(a) **Método principal = el del piloto.** Entrenamiento: unión de las filas de las 7 ejecuciones de entrenamiento y muestreo 1:1 de esa unión (semilla 42). Prueba: muestreo 1:1 de la ejecución dejada fuera (semilla 42). Motivo: es el método validado por el piloto. Comprobación del código con v7–v9 (contexto, N = 3): 0,053 / 0,070 / 0,132, idéntico al control del piloto (código en fa209de).
+
+(b) **MCC desde la matriz de confusión con precisión completa:** (TP·TN − FP·FN) / √((TP+FP)(TP+FN)(TN+FP)(TN+FN)), valiendo 0 si algún margen es 0 (MCC no definido = 0). TPR y TNR también con precisión completa. Las comparaciones con 0,90 y con 0,10 se hacen con precisión completa. El MCC de Weka (3 decimales) solo se usa como comprobación: si difiere más de 0,001 del de la matriz en cualquier celda, se para. Cuantil t exacto: t(0,975; 7) = 2,364624 en todos los cálculos (el 2,365 del diseño es su redondeo).
+
+(c) **Observación declarada antes de ejecutar.** Con muestreo por ejecución (1:1 en cada ejecución de entrenamiento y luego unión), el control de contexto de v7–v9 con N = 3 daba 0,041 / 0,146 / 0,114 (media 0,100), es decir, justo en el umbral de la regla del piloto (< 0,10), frente a 0,053 / 0,070 / 0,132 (media 0,085) con el método principal.
+
+(d) **Sensibilidad de muestreo (prerregistrada).** El mismo análisis sobre def_1–8 con muestreo por ejecución (1:1 en cada ejecución de entrenamiento, luego unión; prueba igual que en el principal; semilla 42). Solo se informa; no cambia N*.
+
+(e) **Tres N* en el informe final**, todos con la regla de estabilidad (menor N de la rejilla 1..15, full tal que, para ese N y todos los siguientes, incluido full, límite inferior del IC95 del comportamiento >= 0,90 y límite superior del IC95 del contexto < 0,10):
+- (a) principal: muestreo de la unión + IC t(7) simple, media ± 2,364624·sd/√8.
+- (b) muestreo de la unión + IC con la corrección de Nadeau y Bengio / Bouckaert y Frank: media ± 2,364624·sd·√(1/8 + n2/n1), con n2/n1 = instancias de prueba / instancias de entrenamiento de cada pliegue tras el muestreo (se usa la media de los 8 pliegues y se informa de su valor), gl = 7, r = 1.
+- (c) muestreo por ejecución + IC t(7) simple.
+Se indica si los tres coinciden. El principal es (a); (b) y (c) no lo sustituyen.
+
+(f) **Random Forest** (Weka 3.8.6, parámetros por defecto, -S 42) solo en el N* de (a), para los dos conjuntos, método de la unión, mismos 8 pliegues y mismo formato; si el N* de (a) no está definido, no se ejecuta. No se ejecuta en los N* de (b) ni (c).
+
+Salidas en results/def_loo/ (conn.log truncados y resultados por conjunto y N en caché para poder reanudar). Normas: no se interpreta ni se ajusta nada tras ver resultados; si un pliegue falla o Weka y la matriz difieren en más de 0,001, se para.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
