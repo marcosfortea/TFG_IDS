@@ -1709,6 +1709,33 @@ Salidas en results/def_loo/ (conn.log truncados y resultados por conjunto y N en
 
 Commit del prerregistro del muestreo: 2b2017b.
 
+## 2026-11-09 — Resultados del análisis definitivo LOIC (J48 leave-one-execution-out): congelación
+
+Resultados del paso B del prerregistro sobre def_1–8 (método principal: unión; sensibilidad: por ejecución; RF solo en el N* de (a)). Aquí se congelan antes de cualquier lectura posterior.
+
+**N* (los tres coinciden: N* = 4)**, con la regla de estabilidad (hasta "full"):
+- (a) principal, unión + IC t(7): N* = 4. En N = 3 falla el comportamiento (límite inferior del IC95 = 0,1668 < 0,90); de N = 4 en adelante (hasta full) el límite inferior es 1,0000. El contexto cumple (< 0,10) en todos los N: límite superior 0,0228 desde N = 3.
+- (b) unión + IC con corrección de Nadeau y Bengio / Bouckaert y Frank (n2/n1 medio = 0,142883): N* = 4. En N = 3 falla el comportamiento (límite inferior 0,1625); desde N = 4, 1,0000. Contexto: límite superior 0,0572 desde N = 3.
+- (c) por ejecución + IC t(7): N* = 4. En N = 3 falla el comportamiento (límite inferior 0,1668); desde N = 4, 1,0000. Contexto: límite superior 0,0604 desde N = 3.
+
+**SHA-256** de los resultados (results/def_loo/, ficheros del árbol de trabajo con saltos de línea LF):
+
+| fichero | SHA-256 |
+|---|---|
+| def_loo_j48.csv (256 filas) | 17cb50830fd89dbf6f683a9f598b07e1daf4c03836d13a0da92bf3f44cb5658b |
+| def_loo_j48_por_ejecucion.csv (256 filas) | 22c917f123d45cd9e4dc8462cf9a63c8c55deda503a3df3e27579dc518af0a68 |
+| def_loo_tamanos.csv | eb986f44b174af7494136e983ab396c3e625a6a5b8fc2d12947dca1e5bf9ed31 |
+| def_ic95.csv | cff98c93a7552ce996d7eb885d66dbf42299393d8bce31462617c4068c8a379f |
+| def_nstar.csv | 14066e11acad15161d812cbbc1e0c98007b9c45816bf9238961708a512a4e21c |
+| def_loo_rf_nstar.csv | 6e5959385e1540801543397a9f9ca411d950c19c9a2549ae381327bbb033acee |
+
+**Commits:** c9638fc (muestreo_1a1 y arff_fase2), fa209de (código del análisis), 2b2017b (prerregistro del muestreo), 1d225bf (hash del prerregistro), 10c091f (resultados).
+
+**Anomalías declaradas:**
+1. Comportamiento MCC = 1 exacto con sd = 0 de N = 4 a full, con J48 y RF.
+2. Contexto N = 3 (unión): def_2 y def_8 dan −0,19; el resto, entre −0,015 y 0,048.
+3. Fallo de formato np.float64 en def_ic95.csv: pliegues sin cambios, relanzado desde caché, commit 66b2b0c.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
