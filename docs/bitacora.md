@@ -1676,6 +1676,13 @@ Fijado antes de ejecutar ningún análisis sobre def_1 a def_8.
 - Resumen por N y por conjunto de características: MCC de cada pliegue, media y desviación típica, IC95 = media ± 2,365·sd/√8 (t(0,975; 7) = 2,365).
 - Criterio de N*: el menor N con límite inferior del IC95 del comportamiento >= 0,90 y límite superior del IC95 del contexto < 0,10. Se informa además si el criterio se mantiene para todos los N mayores. N* no se elige a mano.
 
+Añadidos de Dirección (09/11), también antes de ejecutar nada sobre def_1–8:
+- Estabilidad: N* es el menor N tal que el criterio (límite inferior del IC95 del comportamiento >= 0,90 y límite superior del IC95 del contexto < 0,10) se cumple para ese N y para todos los mayores de la rejilla (hasta 15 y flujo completo "full").
+- IC95 con t(7) = 2,365: media ± 2,365·sd/√8, sd muestral (n−1), sobre los 8 pliegues.
+- RF como comprobación: Weka 3.8.6, RandomForest con parámetros por defecto y semilla 42 (-S 42), solo en el N* que salga, mismos 8 pliegues y mismo formato de CSV, para los dos conjuntos (16 filas).
+- Sensibilidad con Bouckaert y Frank: definición exacta PENDIENTE de Dirección. No se implementa ni se calcula hasta que se añada la fórmula con un commit posterior.
+- Regla general: no se cambia nada después de ver resultados.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
