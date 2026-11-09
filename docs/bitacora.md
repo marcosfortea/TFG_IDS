@@ -1579,6 +1579,91 @@ Fijado por Dirección el 08/11, antes de la primera ejecución.
 - Tras cada ejecución: recuento de conexiones por clase y comprobación de la ventana.
 - Propuesta del asistente, pendiente de confirmar por Dirección: una ejecución solo se repite por fallo técnico verificable (captura vacía, LOIC no arrancó, dos procesos netem), con la misma semilla y el mismo atacante. Nunca por el resultado del modelo.
 
+## 2026-11-08 — Ejecuciones definitivas def_1 a def_8
+
+Las 8 ejecuciones definitivas de LOIC se hicieron el 08/11 con la configuración prerregistrada (netem cada 15 s, semilla = 2000 + N, atacante según la tabla del prerregistro, legit_mix.ps1 en el otro nodo). Ficheros en prueba_fase1/: captura_def_N.pcap y netem_log_def_N.txt (no van a git). Zeek 9.0.0 (`/opt/zeek/bin/zeek -C -r`) sobre el pcap completo, logs en prueba_fase1/zeek_def_N/. Etiquetado con label_fase2 y resumen_fase2 (ventana real = primera y última conexión del atacante en la captura).
+
+**Datos de campo** (horas apuntadas a mano con el reloj de las Windows = hora de Madrid, UTC+1; N legit_mix = contador del propio script):
+
+| run | atacante | legítimo | semilla | inicio | LOIC start | LOIC stop | N legit_mix |
+|---|---|---|---|---|---|---|---|
+| def_1 | W1 (10.0.1.10) | W2 (10.0.2.10) | 2001 | 18:58 | 19:00 | no apuntada | 2361 |
+| def_2 | W2 (10.0.2.10) | W1 (10.0.1.10) | 2002 | 19:27 | 19:29 | 19:37 | 2333 |
+| def_3 | W2 | W1 | 2003 | 19:43 | 19:45 | 19:53 | 2365 |
+| def_4 | W1 | W2 | 2004 | 19:58 | 20:00 | 20:08 | 2460 |
+| def_5 | W1 | W2 | 2005 | 21:53 | 21:55 | 22:03 | 2445 |
+| def_6 | W2 | W1 | 2006 | 22:39 | 22:41 | 22:49 | 2309 |
+| def_7 | W2 | W1 | 2007 | 22:52 | 22:54 | 23:02 | 2505 |
+| def_8 | W1 | W2 | 2008 | 23:06 | 23:08 | 23:16 | 2421 |
+
+**Datos de la captura sacados en la GNS3 VM** (UTC; SYN puros desde la IP al puerto 80):
+
+| run | primer paquete | SYN atacante (n; primero – último) | SYN legítimo |
+|---|---|---|---|
+| def_1 | 17:58:37.58 | 48575 (18:00:23.47 – 18:08:17.04) | 2235 |
+| def_2 | 18:26:50.26 | 57807 (18:29:01.86 – 18:37:04.97) | 2301 |
+| def_3 | 18:43:33.90 | 48441 (18:45:14.29 – 18:53:04.76) | 2331 |
+| def_4 | 18:58:06.29 | 48126 (19:00:23.93 – 19:08:01.67) | 2440 |
+| def_5 | 20:53:32.80 | 53914 (20:55:06.69 – 21:03:26.49) | 2418 |
+| def_6 | 21:38:57.37 | 50252 (21:41:02.69 – 21:49:03.27) | 2294 |
+| def_7 | 21:52:17.12 | 49759 (21:54:20.14 – 22:02:03.82) | 2481 |
+| def_8 | 22:05:52.61 | 51943 (22:08:01.86 – 22:15:54.58) | 2386 |
+
+**Conexiones por clase (Zeek, medidas sobre el pcap):**
+
+| run | ataque | legitimo | sin_datos | otro |
+|---|---|---|---|---|
+| def_1 | 48575 | 2235 | 0 | 0 |
+| def_2 | 57807 | 2301 | 0 | 1 |
+| def_3 | 48437 | 2331 | 4 | 0 |
+| def_4 | 48126 | 2440 | 0 | 0 |
+| def_5 | 53914 | 2418 | 0 | 1 |
+| def_6 | 50252 | 2294 | 8 | 0 |
+| def_7 | 49759 | 2481 | 0 | 0 |
+| def_8 | 51943 | 2386 | 0 | 0 |
+
+**Ventana real (UTC, de las conexiones del atacante) frente a lo apuntado.** La comparación se hace en desplazamientos respecto al inicio de la captura, no en horas absolutas: el apuntado es (LOIC start − inicio) y (LOIC stop − inicio) en minutos; el real es (primera/última conexión del atacante − primer paquete). Desfase = real − apuntado; alarma si |desfase| > 30 s en inicio o fin. En def_1 solo se comprueba el inicio (no hay hora de parada).
+
+| run | ventana real (UTC) | desplazamiento real (s) | desplazamiento apuntado (s) | desfase inicio / fin (s) | alarma |
+|---|---|---|---|---|---|
+| def_1 | 18:00:23.467 – 18:08:17.043 | 105,9 – 579,5 | 120 – no apuntada | −14,1 / n/a | no |
+| def_2 | 18:29:01.858 – 18:37:04.971 | 131,6 – 614,7 | 120 – 600 | +11,6 / +14,7 | no |
+| def_3 | 18:45:14.293 – 18:53:04.761 | 100,4 – 570,9 | 120 – 600 | −19,6 / −29,1 | no |
+| def_4 | 19:00:23.933 – 19:08:01.670 | 137,6 – 595,4 | 120 – 600 | +17,6 / −4,6 | no |
+| def_5 | 20:55:06.685 – 21:03:26.488 | 93,9 – 593,7 | 120 – 600 | −26,1 / −6,3 | no |
+| def_6 | 21:41:02.692 – 21:49:03.274 | 125,3 – 605,9 | 120 – 600 | +5,3 / +5,9 | no |
+| def_7 | 21:54:20.137 – 22:02:03.817 | 123,0 – 586,7 | 120 – 600 | +3,0 / −13,3 | no |
+| def_8 | 22:08:01.860 – 22:15:54.576 | 129,3 – 602,0 | 120 – 600 | +9,3 / +2,0 | no |
+
+Ninguna salta la alarma de 30 s. El desfase de fin de def_3 (−29,1 s) queda justo por debajo del umbral. En horas absolutas (apuntada − 1 h) el minuto de inicio y el de fin coinciden con la ventana real en las 8 ejecuciones (en def_1 solo el inicio).
+
+**Contraste con la GNS3 VM.** La ventana real de Zeek coincide con el primer y último SYN de la VM al milisegundo en las 8 ejecuciones, y las filas `legitimo` coinciden exactamente con los SYN del legítimo. Las filas `ataque` + `sin_datos` coinciden con los SYN del atacante en 7 de 8; en def_6 las 50252 filas `ataque` coinciden con los SYN y las 8 `sin_datos` son FIN sueltos del servidor (estado SHR, 0 paquetes del cliente, sin SYN) de dos puertos reutilizados, por eso no cuentan como SYN puro. Las filas `otro` de def_2 y def_5 (1 cada una) son el router solicitation ICMPv6 (fe80::… → ff02::2) habitual de los pilotos. Las 4 `sin_datos` de def_3 son conexiones HTTP completas (SF) con orig_bytes vacío.
+
+**Netem.** Cada netem_log tiene una sola semilla, la prerregistrada (2000 + N), y sorteos cada 15 s en eth0 y eth1: 50 sorteos por interfaz (def_1: 62; def_2: 52, porque netem se dejó corriendo tras terminar la captura). No hay procesos netem duplicados. La captura de def_1 duró 686 s (las demás ~712 s); su ventana de ataque está completa.
+
+**SHA-256** (calculados desde los ficheros):
+
+| run | pcap | netem_log |
+|---|---|---|
+| def_1 | 9735397cee6d60e3800f3bff0222cf015659e9f854a410ade4438bda143bc495 | 17c71b79b1a8a7d8fae6c532d825c42f4d6dc3ea2283795896de0b1c5f9660c8 |
+| def_2 | 1577c8d87800948cdd406d092d5823c2cd9cec401eccc5db9e2718e8651c4092 | 3a8b89b8aeaac40c372844676b6108dc9e596cb4fbef828c43299350e585d45d |
+| def_3 | 92459c9408651ac21d9479dbad1389a6aea3eda6ca517fadef6fabc40776e063 | ec6ec1c239f96db2c425754da6d486d3258ee4826a833573b4d0d95120406324 |
+| def_4 | 6dd614020efa10fd83c0e6e28a38e919fa73991277e671475513e22a8935d9e1 | e8a35364610cdd015223e46432c1181d32f682a94611f0b19f4dffab870c5e3a |
+| def_5 | 2a27e63555e436c1138faafbb336057826c5f7f6eb84374952b706815d850ee2 | f024a84ff3bd171bdb18cfdf49ea2b1336a16781c239422803ac276181e3f3d1 |
+| def_6 | aab89ead21a387992dae783eb7089d29840a115944817f5e5b3a33a3ef25bb1a | 80c9ee6380058a816bf61c46d593796df12478259ef712a28fc35212b952a3df |
+| def_7 | 46cc69e390105fb5b07b2e624f9a2c7dd834973e217306a30ecea1d1ab1ff51a | 2d1cd7b67f5b863fa43b6eac580d03d5660e67c5e750f1188188f83a742b8d39 |
+| def_8 | 6282680a838780dc5eb90293594eac6186152bcc9ca16c62fed2fb5256a93484 | 954bb62234fc9beb91a1daf83c2aeb046d7b67f1aeb08cda2cedd776e4177948 |
+
+Las 8 filas def_N de prueba_fase1/ejecuciones_fase2.csv se rellenaron con fecha, hora de inicio y fin de captura (primer y último paquete, UTC), ventana real (HH:MM:SS.mmm), hashes y netem_log; delay_w1_ms y delay_w2_ms = "variable_ver_log", igual que en v7–v9. atacante_so y legitimo_so se dejan vacías (no consta el dato de estas ejecuciones).
+
+**Intentos descartados.** Todos por error de operación o fallo técnico, sin mirar ningún resultado del modelo; en todos se repitió con la misma semilla y el mismo atacante.
+- def_1: tres intentos descartados. (a) Causa exacta desconocida. (b) legit_mix.ps1 de W2 con el contenido de netem_random.py. Comprobación por SHA-256 a posteriori: prueba_fase1/legit_mix.ps1 y lab/clients/legit_mix.ps1 son idénticos (1b9787f27f9399c38812c0f0ce5f239ebe8f68ab9254b1e08a99937d79a16a86); prueba_fase1/netem_random.py y lab/router/netem_random.py son idénticos (d267d6355d93f58fdb6bd2bc21e7c622e6da6d1c054b72cdaa4603b072a2d964); los dos ficheros son distintos entre sí, y legit_mix.ps1 nunca contuvo código de netem en el historial de git (una sola versión, 6542d4d). Además las fechas de modificación de ambas copias en prueba_fase1/ (07/11) son anteriores al intento (08/11). Por tanto la confusión no viene de ninguna de las copias de prueba_fase1/ ni del repo; el origen (p. ej. la copia en la carpeta compartida o en la VM) no se ha podido determinar. (c) Captura no generada porque se coló "date -u +%T" en la línea de tcpdump.
+- def_2: un intento; las Windows se apagaron justo después de lanzar ini.sh 2. Causa no diagnosticada.
+- def_3: un intento anulado al inicio por confusión de roles (se iba a usar W2 como legítimo en lugar de atacante, contra el prerregistro).
+- def_5: un intento; las Windows se apagaron a mitad de ejecución. Causa no diagnosticada (no se recogió uptime/free/dmesg).
+
+Los scripts prep.sh, ini.sh y fin.sh se crearon durante la jornada del 08/11 para reducir errores de escritura (semilla = 2000 + N y atacante según la tabla prerregistrada) y no son código de análisis. Están en lab/router/ (commit 67092b0).
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
