@@ -1,0 +1,64 @@
+EXPLORATORIO POSTERIOR A LOS RESULTADOS (J48, metodo union, 1:1, semilla 42; cache de ARFF)
+
+a) comportamiento, N=4: arbol J48 por pliegue (matriz reentrenada = def_loo_j48.csv en los 8)
+pliegue atributo_raiz umbral  hojas   TP  FN  FP   TN
+  def_1    orig_bytes     90      2 2235   0   0 2235
+  def_2    orig_bytes     90      2 2301   0   0 2301
+  def_3    orig_bytes     90      2 2331   0   0 2331
+  def_4    orig_bytes     90      2 2440   0   0 2440
+  def_5    orig_bytes     90      2 2418   0   0 2418
+  def_6    orig_bytes     90      2 2294   0   0 2294
+  def_7    orig_bytes     90      2 2481   0   0 2481
+  def_8    orig_bytes     90      2 2386   0   0 2386
+
+c) comportamiento, N=3: arbol J48 por pliegue (matriz reentrenada = def_loo_j48.csv en los 8)
+pliegue atributo_raiz umbral  hojas  TP   FN  FP   TN
+  def_1    orig_bytes     90      2 114 2121   0 2235
+  def_2    orig_bytes     90      2 176 2125   0 2301
+  def_3    orig_bytes     90      2 146 2185   0 2331
+  def_4    orig_bytes     90      2 143 2297   0 2440
+  def_5    orig_bytes     90      2 149 2269   0 2418
+  def_6    orig_bytes     90      2 135 2159   0 2294
+  def_7    orig_bytes     90      2 136 2345   0 2481
+  def_8    orig_bytes     90      2 139 2247   0 2386
+
+b) distribucion en N=4 de los atributos raiz de (a), 8 ejecuciones juntas, todas las conexiones ataque/legitimo (sin muestrear)
+   atributo orig_bytes:
+      clase  n_conexiones  min    p1   p50   p99   max
+     ataque        408813  0.0 130.0 131.0 138.0 138.0
+   legitimo         18886 75.0  75.0  85.0  90.0  90.0
+   los rangos se solapan en [75, 90]: ataque 0 de 408813, legitimo 18886 de 18886 conexiones caen en el solape; con el umbral 90: ataque <= 3, > 408810 (de ellas con valor 0: 3); legitimo <= 18886, > 0
+
+c') mismo recuento a cada lado del umbral para el atributo raiz de (c), N=3 (sin muestrear)
+   atributo orig_bytes:
+      clase  n_conexiones  min  p1  p50   p99   max
+     ataque        408813  0.0 0.0  0.0 137.0 138.0
+   legitimo         18886  0.0 0.0  0.0   0.0  90.0
+   los rangos se solapan en [0, 90]: ataque 384205 de 408813, legitimo 18886 de 18886 conexiones caen en el solape; con el umbral 90: ataque <= 384205, > 24608 (de ellas con valor 0: 384205); legitimo <= 18886, > 0
+
+d) def_1 (prueba_fase1/zeek_def_1/http.log), 51413 peticiones HTTP; atacante 10.0.1.10, legitimo 10.0.2.10
+   atacante (10.0.1.10): 48575 peticiones
+     metodo: {'HEAD': 48575}
+     User-Agent: 110 distintos; mas frecuentes: 'Mozilla/5.0 (Windows NT 6.3; rv:38.0) Gecko/20100101 Firefox/38.0' x498; 'Mozilla/5.0 (Windows NT 10.0; rv:37.0) Gecko/20100101 Firefox/37.0' x488; 'Mozilla/5.0 (Windows NT 6.2; WOW64; rv:37.0) Gecko/20100101 Firefox/37' x479
+     response_body_len: min 0, mediana 0, max 0; valores mas frecuentes {0: 48575}
+     request_body_len: min 0, mediana 0, max 0; valores mas frecuentes {0: 48575}
+     uri_len: min 1, mediana 1, max 1; valores mas frecuentes {1: 48575}
+     status_code: {'200': 48575}; uri mas frecuentes: {'/': 48575}
+   legitimo (10.0.2.10): 2838 peticiones
+     metodo: {'GET': 2838}
+     User-Agent: 1 distintos; mas frecuentes: 'curl/7.55.1' x2838
+     response_body_len: min 37, mediana 376, max 491; valores mas frecuentes {37: 441, 491: 420, 43: 408}
+     request_body_len: min 0, mediana 0, max 0; valores mas frecuentes {0: 2838}
+     uri_len: min 1, mediana 11, max 16; valores mas frecuentes {11: 441, 1: 420, 7: 408}
+     status_code: {'200': 2838}; uri mas frecuentes: {'/datos.json': 441, '/': 420, '/app.js': 408}
+
+e) contexto, N=3 (union): MCC por pliegue
+ejecucion_test nodo_atacante  semilla       MCC
+         def_1            W1     2001 -0.012129
+         def_2            W2     2002 -0.195251
+         def_3            W2     2003 -0.015031
+         def_4            W1     2004  0.014346
+         def_5            W1     2005  0.009691
+         def_6            W2     2006 -0.005245
+         def_7            W2     2007 -0.014951
+         def_8            W1     2008 -0.193498

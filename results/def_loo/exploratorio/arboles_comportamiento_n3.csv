@@ -1,0 +1,9 @@
+pliegue,atributo_raiz,umbral,hojas,TP,FN,FP,TN
+def_1,orig_bytes,90,2,114,2121,0,2235
+def_2,orig_bytes,90,2,176,2125,0,2301
+def_3,orig_bytes,90,2,146,2185,0,2331
+def_4,orig_bytes,90,2,143,2297,0,2440
+def_5,orig_bytes,90,2,149,2269,0,2418
+def_6,orig_bytes,90,2,135,2159,0,2294
+def_7,orig_bytes,90,2,136,2345,0,2481
+def_8,orig_bytes,90,2,139,2247,0,2386

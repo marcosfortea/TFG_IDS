@@ -1,0 +1,8 @@
+------------------
+
+orig_bytes <= 90: BENIGN (32109.0/15554.0)
+orig_bytes > 90: DDoS (1001.0)
+
+Number of Leaves  : 	2
+
+Size of the tree : 	3
