@@ -66,6 +66,15 @@ EJECUCIONES = {
                   "conn_log_ref": "prueba_fase1/zeek_piloto_v9/conn.log",
                   "atacante_ip": "10.0.1.10", "legitimo_ip": "10.0.2.10"},
 }
+_IP_NODO = {"W1": "10.0.1.10", "W2": "10.0.2.10"}
+_ATACANTE_DEF = {1: "W1", 2: "W2", 3: "W2", 4: "W1", 5: "W1", 6: "W2", 7: "W2", 8: "W1"}  # prerregistro 08/11
+for _n, _nodo in _ATACANTE_DEF.items():
+    EJECUCIONES[f"def_{_n}"] = {
+        "pcap": f"prueba_fase1/captura_def_{_n}.pcap",
+        "conn_log_ref": f"prueba_fase1/zeek_def_{_n}/conn.log",
+        "atacante_ip": _IP_NODO[_nodo],
+        "legitimo_ip": _IP_NODO["W2" if _nodo == "W1" else "W1"],
+    }
 VALORES_N = [1, 2, 3]
 SEMILLA = 42
 DIR_TRABAJO = "prueba_fase1/loeo"  # ARFF de train/test del leave-one-execution-out, sin git
@@ -82,13 +91,27 @@ def truncar_y_unir(ejecucion, n):
     return destino
 
 
-def contexto_de_ejecucion(ejecucion, n, referencia_etiquetada):
+def contexto_de_ejecucion(ejecucion, n, referencia_etiquetada, reutilizar=False):
     """Filas truncadas de esa ejecucion a n paquetes, con la "clase" heredada
     de referencia_etiquetada (duration es el del flujo truncado, no el del
-    flujo completo)."""
-    destino = truncar_y_unir(ejecucion, n)
+    flujo completo). reutilizar=True usa el conn.log truncado ya existente
+    (data/zeek/{ejecucion}_n{n}_conn.log) si empareja por completo con la
+    referencia; si falta o esta incompleto, vuelve a truncar y pasar Zeek."""
+    cache = f"data/zeek/{ejecucion}_n{n}_conn.log"
+    if reutilizar and os.path.exists(cache):
+        try:
+            return contexto_de_ejecucion_desde(cache, ejecucion, n, referencia_etiquetada)
+        except RuntimeError:
+            print(f"  [{ejecucion}, N={n}] cache incompleta, se regenera")
+    return contexto_de_ejecucion_desde(truncar_y_unir(ejecucion, n), ejecucion, n, referencia_etiquetada)
+
+
+def contexto_de_ejecucion_desde(destino, ejecucion, n, referencia_etiquetada):
     trunc = read_conn_log(destino)
     pares = _emparejar(referencia_etiquetada, trunc, kerberos="tolerancia")
+    if not len(pares) == len(trunc) == len(referencia_etiquetada):
+        raise RuntimeError(f"[{ejecucion}, N={n}] emparejamiento incompleto: {len(pares)} pares, "
+                           f"{len(trunc)} truncadas, {len(referencia_etiquetada)} en la referencia")
     combinado = trunc.loc[pares["trunc"]].copy()
     combinado["clase"] = referencia_etiquetada.loc[pares["ref"], "clase"].to_numpy()
     print(f"  [{ejecucion}, N={n}] Emparejadas {len(pares)} de {len(trunc)} filas truncadas "
@@ -96,19 +119,30 @@ def contexto_de_ejecucion(ejecucion, n, referencia_etiquetada):
     return combinado
 
 
-def ejecutar_j48_train_test(ruta_train, ruta_test):
-    """MCC de la evaluacion sobre el conjunto de test (-T). Por defecto J48
-    tambien imprime antes una validacion cruzada sobre el propio train (sin
-    -no-cv): "=== Error on test data ===" separa esa CV (se descarta) de la
-    evaluacion real sobre el test, que es la que se usa aqui. Si el MCC sale
-    "?" (precision/recall degenerados por un modelo que predice una sola
-    clase), se devuelve float('nan')."""
+def ejecutar_clasificador(ruta_train, ruta_test, clasificador=("weka.classifiers.trees.J48",)):
+    """Entrena con ruta_train y evalua sobre ruta_test (-T) con el clasificador de
+    Weka dado (nombre de clase y opciones). Por defecto J48 con parametros por
+    defecto. Devuelve dict con mcc (nan si Weka imprime "?"), tp, fn, fp, tn,
+    tpr, tnr (positivo = DDoS)."""
     r = subprocess.run(["java", "-Duser.language=en", "-Duser.country=US", "-cp", WEKA_JAR,
-                        "weka.classifiers.trees.J48", "-t", ruta_train, "-T", ruta_test],
+                        *clasificador, "-t", ruta_train, "-T", ruta_test],
                        capture_output=True, text=True)
-    ev = r.stdout.split("=== Error on test data ===", 1)
+    return parsear_salida_weka(r.stdout, r.stderr)
+
+
+def ejecutar_j48_train_test(ruta_train, ruta_test):
+    r = ejecutar_clasificador(ruta_train, ruta_test)
+    return r["mcc"], r["tpr"], r["tnr"]
+
+
+def parsear_salida_weka(stdout, stderr=""):
+    """Por defecto Weka tambien imprime antes una validacion cruzada sobre el
+    propio train (sin -no-cv): "=== Error on test data ===" separa esa CV (se
+    descarta) de la evaluacion real sobre el test, que es la que se usa aqui.
+    Si el MCC sale "?" (modelo que predice una sola clase), mcc = nan."""
+    ev = stdout.split("=== Error on test data ===", 1)
     if len(ev) != 2:
-        raise RuntimeError(f"J48 no imprimio la evaluacion sobre el test:\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
+        raise RuntimeError(f"Weka no imprimio la evaluacion sobre el test:\n{stdout[-1500:]}\n{stderr[-1500:]}")
     m = re.search(r"Weighted Avg\.\s+(?:-?[\d.]+|\?)\s+(?:-?[\d.]+|\?)\s+(?:-?[\d.]+|\?)\s+"
                   r"(?:-?[\d.]+|\?)\s+(?:-?[\d.]+|\?)\s+(-?[\d.]+|\?)", ev[1])
     if not m:
@@ -124,7 +158,7 @@ def ejecutar_j48_train_test(ruta_train, ruta_test):
     fp, tn = valores["BENIGN"][i_d], valores["BENIGN"][i_b]
     tpr = tp / (tp + fn) if tp + fn else float("nan")
     tnr = tn / (tn + fp) if tn + fp else float("nan")
-    return mcc, tpr, tnr
+    return {"mcc": mcc, "tp": tp, "fn": fn, "fp": fp, "tn": tn, "tpr": tpr, "tnr": tnr}
 
 
 def ejecutar_control(ejecuciones):
