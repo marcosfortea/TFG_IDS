@@ -1683,6 +1683,8 @@ Añadidos de Dirección (09/11), también antes de ejecutar nada sobre def_1–8
 - Sensibilidad con Bouckaert y Frank: definición exacta PENDIENTE de Dirección. No se implementa ni se calcula hasta que se añada la fórmula con un commit posterior.
 - Regla general: no se cambia nada después de ver resultados.
 
+Commit del prerregistro (diseño y añadidos): fa76b6f.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
