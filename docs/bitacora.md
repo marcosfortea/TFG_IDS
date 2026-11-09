@@ -1707,6 +1707,8 @@ Se indica si los tres coinciden. El principal es (a); (b) y (c) no lo sustituyen
 
 Salidas en results/def_loo/ (conn.log truncados y resultados por conjunto y N en caché para poder reanudar). Normas: no se interpreta ni se ajusta nada tras ver resultados; si un pliegue falla o Weka y la matriz difieren en más de 0,001, se para.
 
+Commit del prerregistro del muestreo: 2b2017b.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
