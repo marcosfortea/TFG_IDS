@@ -1664,6 +1664,18 @@ Las 8 filas def_N de prueba_fase1/ejecuciones_fase2.csv se rellenaron con fecha,
 
 Los scripts prep.sh, ini.sh y fin.sh se crearon durante la jornada del 08/11 para reducir errores de escritura (semilla = 2000 + N y atacante según la tabla prerregistrada) y no son código de análisis. Están en lab/router/ (commit 67092b0).
 
+## 2026-11-09 — Diseño del análisis definitivo (prerregistro)
+
+Fijado antes de ejecutar ningún análisis sobre def_1 a def_8.
+- Datos: las 8 ejecuciones def_1 a def_8. No entran v4–v9.
+- Validación dejando una ejecución fuera (8 pliegues). Entrenamiento con las 7 restantes, prueba con la ejecución dejada fuera, ambos con muestreo 1:1 (todas las legítimas y una muestra aleatoria igual de ataque), semilla 42, como en v7–v9.
+- J48 por defecto de Weka. Random Forest solo como comprobación en N*.
+- N = 1 a 15 y flujo completo.
+- Comportamiento = orig_bytes, resp_bytes, orig_pkts, resp_pkts. Contexto = proto, service, conn_state, duration con N = mín(N,3). Para N >= 3 y flujo completo el contexto es el de N = 3, y se calcula una sola vez.
+- MCC no definido = 0.
+- Resumen por N y por conjunto de características: MCC de cada pliegue, media y desviación típica, IC95 = media ± 2,365·sd/√8 (t(0,975; 7) = 2,365).
+- Criterio de N*: el menor N con límite inferior del IC95 del comportamiento >= 0,90 y límite superior del IC95 del contexto < 0,10. Se informa además si el criterio se mantiene para todos los N mayores. N* no se elige a mano.
+
 ## Pendiente (actualizado 2026-10-20)
 
 El barrido DDoS (N = 1..15 y flujo completo) necesita, en este orden:
