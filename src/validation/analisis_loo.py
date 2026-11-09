@@ -185,7 +185,8 @@ def filas_ic(loo, tamanos, metodo, ic):
             k = len(mcc)
             if k - 1 not in T_975:
                 raise ValueError(f"sin t(0,975; {k - 1}) para {k} pliegues")
-            media, sd, n2_n1 = mcc.mean(), mcc.std(ddof=1), (tam["n_test"] / tam["n_train"]).mean()
+            media, sd = float(mcc.mean()), float(mcc.std(ddof=1))
+            n2_n1 = float((tam["n_test"] / tam["n_train"]).mean())
             semiancho = T_975[k - 1] * sd * math.sqrt(1 / k + (n2_n1 if ic == "bf" else 0))
             filas.append({"muestreo": metodo, "ic": ic, "conjunto": conjunto, "N": n, "n_pliegues": k,
                           "media": repr(media), "sd": repr(sd), "n2_n1_medio": repr(n2_n1),
