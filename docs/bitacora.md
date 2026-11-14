@@ -1805,3 +1805,45 @@ Por cada ejecución hay que informar el número de conexiones `contiguo` (nodo a
 **Netem por minuto confirmado (sustituye a la fase 0).** El router re-sortea el retardo de eth0 y eth1 cada 60 s (uniforme 10-100 ms, sin jitter, semilla anotada por ejecución). eth0 y eth1 son las interfaces hacia los clientes W1 y W2 respectivamente (no hacia el servidor): confirmado por la topología ya documentada (eth0/eth1 llevaban el netem manual original de 58/100 ms en los pilotos anteriores; eth2-eth3 sin uso; eth4 es la interfaz hacia el servidor 10.0.100.0/24, donde se captura siempre). Esta decisión sustituye al retardo fijo por cliente y ejecución de la fase 0.
 
 **Comportamiento de LOIC (NewEraCracker) en este montaje:** con método HTTP, LOIC envía `HEAD /` (no GET) con User-Agent aleatorio, y la respuesta del servidor es de 238 B sin cuerpo, con cierre por RST. Esto es distinto del GET de ~20 bytes documentado para CICIDS2017. Es relevante porque explica por qué `duration` del flujo completo separa casi perfectamente ataque/legítimo en el piloto_v4 (MCC=0,799): no es una fuga de contexto, es que LOIC y curl.exe generan un patrón de duración de flujo distinto por diseño (ver entrada siguiente).
+
+## 2026-11-13 — Ataque 2: imagen Docker del cliente Linux (wrk + Chromium headless)
+
+Imagen `lab-cliente-ataque2:1` (`lab/cliente_ataque2/Dockerfile`), pensada para red aislada: todo el software va horneado en la imagen y nada se descarga en runtime.
+
+- **Base fijada por digest:** `debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc`.
+- **wrk:** paquete de apt de bookworm, `4.1.0-3+b2` (no hizo falta compilarlo).
+- **Playwright:** `1.65.1` (última publicada en PyPI a 13/11/2026), con Chromium 158.0.8127.18, en un venv `/opt/pw` y navegadores en `/opt/pw-browsers`.
+- **Desviación respecto al Dockerfile propuesto:** se añade `libatomic1` a los paquetes apt. El `node` empaquetado en Playwright lo necesita antes de que `playwright install --with-deps` pueda instalar nada (la primera build falló con exit 127).
+- **tcpdump** 4.99.3 incluido solo para las pruebas de medición; quitable en la imagen definitiva.
+- **Tamaño:** 2,02 GB.
+- **Comprobación sin red:** `docker run --network none` → `playwright install chromium` termina con código 0 sin descargar nada y Chromium arranca y renderiza una página.
+
+## 2026-11-14 — Figuras y tablas de LOIC para la memoria (desde resultados congelados)
+
+Generadas por `src/validation/figuras_loo.py` (`python -m src.validation.figuras_loo`) a partir de `results/def_loo/*.csv`, **sin relanzar ningún análisis ni modelo**. Antes de dibujar se comprobó que los seis SHA-256 de `results/def_loo/` coinciden con los de la congelación del 09/11 (commit 96a967c). El script repite además estas comprobaciones de cifras y se detiene si fallan: N\* = 4 en las tres variantes; límite superior del IC95 del contexto en N\* = 0,023 / 0,057 / 0,060; comportamiento N = 3: 0,176 [0,167; 0,185]; contexto N ≥ 3 (hasta «completo»): −0,052 [−0,126; 0,023]. Todas se cumplen.
+
+**Fuentes:** `def_ic95.csv` (método principal: unión + IC t(7)), `def_nstar.csv`, `def_loo_j48.csv`, `def_loo_rf_nstar.csv`, `def_loo_tamanos.csv`; atacante y semilla de cada ejecución de `exploratorio/contexto_n3_por_pliegue.csv`. `results/def_loo/cache` no se toca.
+
+**Figura b (`fig_orig_bytes_n4_EXPLORATORIA`) es EXPLORATORIA**, igual que `results/def_loo/exploratorio/`: no forma parte del prerregistro. Usa los conn.log truncados a N = 4 que ya estaban en `data/zeek/`, sin muestrear, con las 8 ejecuciones juntas (408.813 conexiones de ataque, 18.886 legítimas: los mismos totales que `exploratorio_resultados.txt`). Sus datos son `fig_orig_bytes_n4_EXPLORATORIO_datos.csv`. Las 3 conexiones de ataque con `orig_bytes` = 0 quedan fuera del eje y se indican en la figura.
+
+**Formato:** tablas con coma decimal y 3 decimales; los CSV usan `;` como separador porque la coma es el decimal. Las figuras no llevan fecha ni versión en los metadatos: dos ejecuciones dan los mismos bytes.
+
+**SHA-256** (en `results/def_loo/`, saltos de línea LF):
+
+| fichero | SHA-256 |
+|---|---|
+| figuras/fig_mcc_por_n.pdf | 6ac341cd6682fef8c082134df63b75bbe646d455b4238f2d49426a7c02968723 |
+| figuras/fig_mcc_por_n.png | 6a064cd287165664a8a8908316db418acfd413259db09da4ff63190da540d7ab |
+| figuras/fig_orig_bytes_n4_EXPLORATORIA.pdf | a55c53a5d22a67fa6520a4ab8c8f53de4b13b464524f5a7d0871ef1e4ca1accc |
+| figuras/fig_orig_bytes_n4_EXPLORATORIA.png | c207f312fdf97cc517d2921441f5792cf3432194df0f173b9fdb6516e0dff214 |
+| figuras/fig_orig_bytes_n4_EXPLORATORIO_datos.csv | 69682e17c69954452fbdeab5fe03e59391cb270f5265bc529cd3136d5b85cf0b |
+| tablas/tabla_mcc_por_n.csv | be531e3adac05fe32af5d6b254e17f3ea73d5f872e0d5c67437d69bd35d8532b |
+| tablas/tabla_mcc_por_n.md | 95f83c7b4f8e172f52153095571730fc6871bab649733f8e3a4355d57d6a075e |
+| tablas/tabla_nstar_variantes.csv | 9cc4abc600562b1536f1980dd128c0a5882899d13d7a0087c3c247d547fe8e44 |
+| tablas/tabla_nstar_variantes.md | 5567a89f254a777790c6627fa241aab3311b46422ae5955c1b26f524594da4a2 |
+| tablas/tabla_pliegues.csv | b3a96769ff3ce593466b84a35cdcf6989c0b1d9bd308b27b7beb31f19ffa89ea |
+| tablas/tabla_pliegues.md | 08283364b3a1a1c70ae75673423c6986a0a59aa2327d21cf23af9f6604552c2e |
+| tablas/tabla_rf.csv | b3d8507a98ce75733ff50c22254df126d804915199cb43f06ffc973986f8a686 |
+| tablas/tabla_rf.md | f13a88d69de728d6a4fc70653f3bcc5e9af0796894f1f11e8db97af7c9fb1d9d |
+| tablas/tabla_tamanos.csv | 30f22f5077ee8ffb8091be195ab312a3f752b5571c465539fa31c0be429a04d3 |
+| tablas/tabla_tamanos.md | 79f90ae3e1726589756d245dfb252804b69d33be37660eae995d908c0f17ad84 |
