@@ -1871,3 +1871,42 @@ Ficheros que cambian (los demás de la entrada del 14/11 no cambian de hash):
 | tablas/tabla_pliegues.md | 41c3e986ea42e508d81dc6cc8977a4dec2f2428b9de7c50829407aa1793d6173 |
 | tablas/tabla_rf.csv | a7a37f38e89ce0ced2a79b9ab0f54198583b63ef43117bc198984868c4b202c1 |
 | tablas/tabla_rf.md | 238e38823e6df76312b7dcc73877ea38be7f2377598c97370a73f7c4e6283931 |
+
+## 2026-11-19 — PRERREGISTRO de los análisis posteriores pedidos por el tutor (puntos 1, 2 y 3)
+
+Decisión de Dirección (19/11/2026). **Todos son análisis POSTERIORES a los resultados de LOIC**: se conocen ya los resultados congelados (09/11, commit 96a967c), la lectura exploratoria del J48 (20bd794) y las figuras del 14/11 (0ee57e2). Se declaran como tales y no sustituyen a los resultados del 09/11, que no se tocan. Las salidas van a directorios nuevos (`results/def_loo_p1/`, etc.); `results/def_loo/` y su caché no se modifican.
+
+### Punto 1 — Tamaño de los paquetes y conjuntos de comportamiento separados (se ejecuta el 19/11)
+
+**(i) Tabla del tamaño de los paquetes 1 a 6 de cada conexión, por clase.**
+- Datos: def_1–def_8, TCP. Los paquetes son los de los pcaps truncados a N = 6 que ya existen (`data/truncados/def_k_n6_occ*.pcap`, producidos por el truncador validado). Cada fichero `occ` tiene una sola conexión por 5-tupla, de modo que `tcp.stream` identifica la conexión.
+- Herramienta: tshark 3.6.2 (WSL), campos `frame.time_epoch`, `ip.src`, `ip.dst`, `ip.len`, `tcp.srcport`, `tcp.dstport`, `tcp.len`, `tcp.stream`. No se lee la carga útil.
+- Paquete k (k = 1..6) = k-ésimo paquete de la conexión en el orden del pcap, contando los dos sentidos. Sentido: origen→respuesta o respuesta→origen según el `id.orig_h` de la conexión de Zeek.
+- Clase: la de `label_fase2` sobre el conn.log completo (ataque / legítimo; `sin_datos` y `otro` no se tabulan). La conexión del pcap truncado se empareja con el conn.log truncado por 5-tupla y ts más cercano (tolerancia 1 ms), el mismo emparejamiento que ya usa el análisis. Si algún flujo no empareja de forma única, se informa y se para.
+- Por clase, sentido y k: número de paquetes, y mínimo, mediana y máximo de la longitud IP y de la carga TCP (`tcp.len`), más el número de valores distintos. Se informa también del número de conexiones UDP/ICMP, que quedan fuera de la tabla.
+
+**(ii) Análisis LOO idéntico al del 09/11** (paso B del prerregistro de esa fecha): unión 1:1 con semilla 42, J48 por defecto, N = 1..15 y «completo», 8 pliegues leave-one-execution-out sobre def_1–def_8, MCC desde la matriz de confusión (control con el MCC de Weka, tolerancia 0,001), mismo criterio de N\* (menor N tal que, para él y todos los siguientes, incluido «completo», el límite inferior del IC95 del comportamiento ≥ 0,90 y el límite superior del IC95 del contexto < 0,10). Se mantienen las tres variantes (a) unión + IC t(7) (principal), (b) unión + IC con la corrección de Nadeau y Bengio, (c) muestreo por ejecución + IC t(7).
+- **Dos conjuntos de comportamiento nuevos:** `comportamiento_orig_bytes` = {orig_bytes} y `comportamiento_resto` = {resp_bytes, orig_pkts, resp_pkts}. Cada uno sustituye al comportamiento de cuatro atributos en la condición del comportamiento.
+- **El contexto no cambia:** se reutilizan las filas de contexto de `results/def_loo/def_ic95.csv` (congeladas, SHA-256 verificado antes de usarlas). No se vuelve a calcular.
+- **Árbol por pliegue:** para cada conjunto, J48 reentrenado con los mismos ARFF en el N\* de la variante (a); si no está definido, en N = 4 (el N\* del 09/11). Se informa de atributo y umbral de la raíz, número de hojas y matriz de cada pliegue, y se comprueba que la matriz reentrenada coincide con la del LOO.
+- No se ejecuta Random Forest.
+
+### Punto 2 — Laboratorio del viernes (20/11)
+
+Dos escenarios nuevos, **sin piloto (declarado)**, 4 ejecuciones cada uno, 12 min con reparto 2/8/2 (legítimo / ataque / legítimo), nodo atacante W1, W2, W2, W1:
+- **2a:** LOIC frente a Edge sin interfaz. Semillas de netem 4001–4004.
+- **2b:** inundación con curl frente a `legit_mix.ps1`. Semillas de netem 5001–5004.
+
+Evaluación (en las dos familias, solo comportamiento, N = 4):
+- **(i) «Modelo ya entrenado».** J48 entrenado con las 8 definitivas (unión 1:1, semilla 42), N = 4, conjunto de comportamiento de cuatro atributos. Se aplica a **todos** los flujos nuevos, sin muestrear. Resultado: porcentaje de flujos predichos como ataque por clase y por ejecución.
+- **(ii) LOO con 4 pliegues** sobre las ejecuciones de cada escenario, mismo método y criterio. IC95 con t(3) = 3,182.
+
+### Punto 3 — Detección por tasa de SYN (sobre def_1–def_8 y las 4 de 2b)
+
+- Serie: SYN cliente→servidor (bandera SYN sin ACK) por ventanas de 100 ms y, como sensibilidad, de 1 s.
+- **Umbral** = máximo del recuento por ventana en las ventanas **sin ataque** de las **otras** ejecuciones (dejar una fuera).
+- Por ejecución: (a) tiempo hasta la detección desde el primer SYN del atacante; (b) número de falsas alarmas en los periodos solo legítimos.
+- Precisiones operativas que fijo aquí, antes de ejecutar: detección = primera ventana con recuento **estrictamente mayor** que el umbral, con la alarma al cierre de la ventana; ventanas alineadas a múltiplos de su duración en tiempo de captura; periodo de ataque = `ventana_real` de `label_fase2` (ts mínimo a ts máximo de las conexiones del atacante); periodos solo legítimos = ventanas enteras fuera de ese intervalo; falsa alarma = ventana de ese periodo con recuento > umbral.
+
+### Qué NO es este prerregistro
+No cambia ninguna decisión del 07/11 ni del 09/11, no reabre N\* = 4 y no ajusta nada tras ver resultados. Si un paso falla o una cifra de control no cuadra, se para y se informa.
