@@ -1,0 +1,7 @@
+origen,mitad,label,conexiones
+benigno_1130_1330,entrenamiento,BENIGN,25892
+benigno_1130_1330,prueba,BENIGN,11610
+ddos_ventana,entrenamiento,BENIGN,9704
+ddos_ventana,entrenamiento,DDoS,45400
+ddos_ventana,prueba,BENIGN,12529
+ddos_ventana,prueba,DDoS,49214

@@ -1,0 +1,17 @@
+b) BENIGNO EQUIPARABLE (BENIGN, 172.16.0.1 -> 192.168.10.50:80, TCP, dos pcaps)
+   Conexiones: 11 {'benigno_1130_1330': 11}
+   Con orig_bytes exactamente 20: 0
+   Distribucion de orig_bytes: 0: 4, 703: 4, 1159: 1, 1387: 1, 1396: 1
+   pcap | ts | orig_bytes | resp_bytes | conn_state
+   benigno_1130_1330 | 1499438867.186107 | 1159 | 2154 | SF
+   benigno_1130_1330 | 1499438867.361485 | 0 | 0 | SF
+   benigno_1130_1330 | 1499438875.862684 | 0 | 0 | SF
+   benigno_1130_1330 | 1499439229.548738 | 1396 | 11670 | SF
+   benigno_1130_1330 | 1499439229.584619 | 0 | 0 | SF
+   benigno_1130_1330 | 1499439235.466520 | 1387 | 8559 | SF
+   benigno_1130_1330 | 1499441877.184978 | 703 | 1412 | SF
+   benigno_1130_1330 | 1499443533.754382 | 703 | 1414 | SF
+   benigno_1130_1330 | 1499443540.377580 | 703 | 1414 | SF
+   benigno_1130_1330 | 1499443554.241984 | 0 | 0 | SF
+   benigno_1130_1330 | 1499443560.743626 | 703 | 1413 | SF
+   Tiempo: 0.5 s

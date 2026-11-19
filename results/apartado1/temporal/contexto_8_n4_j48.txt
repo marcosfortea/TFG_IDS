@@ -1,0 +1,103 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+service = dce_rpc: DDoS (0.0)
+service = dns: BENIGN (23363.0)
+service = ftp: DDoS (0.0)
+service = ftp-data: DDoS (0.0)
+service = gssapi_krb_smb: DDoS (0.0)
+service = gssapi_ntlm_smb: DDoS (0.0)
+service = gssapi_smb_dce_rpc: DDoS (0.0)
+service = gssapi_smb_krb: DDoS (0.0)
+service = http
+|   duration <= 0.036174: DDoS (45005.0/713.0)
+|   duration > 0.036174
+|   |   duration <= 0.049853
+|   |   |   duration <= 0.037925
+|   |   |   |   duration <= 0.037117
+|   |   |   |   |   duration <= 0.036913
+|   |   |   |   |   |   duration <= 0.036499: DDoS (42.0/13.0)
+|   |   |   |   |   |   duration > 0.036499: BENIGN (79.0/22.0)
+|   |   |   |   |   duration > 0.036913: DDoS (121.0/39.0)
+|   |   |   |   duration > 0.037117: BENIGN (150.0/36.0)
+|   |   |   duration > 0.037925: DDoS (754.0/153.0)
+|   |   duration > 0.049853
+|   |   |   duration <= 0.184707: BENIGN (516.0/25.0)
+|   |   |   duration > 0.184707
+|   |   |   |   duration <= 0.200141
+|   |   |   |   |   duration <= 0.199924
+|   |   |   |   |   |   duration <= 0.186016: DDoS (3.0)
+|   |   |   |   |   |   duration > 0.186016: BENIGN (35.0/4.0)
+|   |   |   |   |   duration > 0.199924
+|   |   |   |   |   |   duration <= 0.200086: DDoS (9.0/1.0)
+|   |   |   |   |   |   duration > 0.200086: BENIGN (3.0/1.0)
+|   |   |   |   duration > 0.200141: BENIGN (925.0/26.0)
+service = krb: BENIGN (46.0)
+service = krb_gssapi_dce_rpc: DDoS (0.0)
+service = krb_gssapi_ldap_tcp: DDoS (0.0)
+service = krb_tcp: DDoS (0.0)
+service = ldap_tcp: DDoS (0.0)
+service = ldap_tcp_krb_gssapi: DDoS (0.0)
+service = ldap_udp: BENIGN (62.0)
+service = ntp: BENIGN (626.0)
+service = ssh: DDoS (0.0)
+service = ssl: BENIGN (6855.0)
+service = none
+|   duration <= 0.047077
+|   |   duration <= 0.000428: BENIGN (846.0)
+|   |   duration > 0.000428
+|   |   |   conn_state = S0: BENIGN (4.0)
+|   |   |   conn_state = S1: DDoS (267.0/3.0)
+|   |   |   conn_state = SF: BENIGN (5.0)
+|   |   |   conn_state = REJ: BENIGN (12.0)
+|   |   |   conn_state = S2: BENIGN (2.0)
+|   |   |   conn_state = S3: DDoS (0.0)
+|   |   |   conn_state = RSTO: BENIGN (1.0)
+|   |   |   conn_state = RSTR: DDoS (0.0)
+|   |   |   conn_state = RSTOS0: DDoS (0.0)
+|   |   |   conn_state = RSTRH: DDoS (0.0)
+|   |   |   conn_state = SH: DDoS (0.0)
+|   |   |   conn_state = SHR: DDoS (0.0)
+|   |   |   conn_state = OTH: DDoS (6.0/1.0)
+|   |   |   conn_state = NONE: DDoS (0.0)
+|   duration > 0.047077: BENIGN (1259.0/2.0)
+service = other: DDoS (0.0)
+
+Number of Leaves  : 	47
+
+Size of the tree : 	62
+
+
+Time taken to build model: 0.34 seconds
+
+Time taken to test model on test data: 0.09 seconds
+
+=== Error on test data ===
+
+Correctly Classified Instances       72388               98.6844 %
+Incorrectly Classified Instances       965                1.3156 %
+Kappa statistic                          0.97  
+Mean absolute error                      0.0255
+Root mean squared error                  0.1077
+Relative absolute error                  5.3281 %
+Root relative squared error             22.318  %
+Total Number of Instances            73353     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.969    0.004    0.991      0.969    0.980      0.970    0.988     0.984     BENIGN
+                 0.996    0.031    0.985      0.996    0.990      0.970    0.988     0.988     DDoS
+Weighted Avg.    0.987    0.022    0.987      0.987    0.987      0.970    0.988     0.987     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 23391   748 |     a = BENIGN
+   217 48997 |     b = DDoS
+

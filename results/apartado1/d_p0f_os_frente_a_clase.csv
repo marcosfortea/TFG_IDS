@@ -1,0 +1,7 @@
+os,BENIGN,DDoS,All
+???,1,0,1
+Linux 3.11 and newer,7928,0,7928
+Mac OS X 10.x,825,0,825
+Windows 7 or 8,9070,94614,103684
+Windows NT kernel 5.x,25,0,25
+All,17849,94614,112463

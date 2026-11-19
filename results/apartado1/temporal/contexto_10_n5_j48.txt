@@ -1,0 +1,68 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+resp_ip_bytes <= 92
+|   orig_ip_bytes <= 157
+|   |   orig_ip_bytes <= 148: BENIGN (1809.0)
+|   |   orig_ip_bytes > 148
+|   |   |   duration <= 0.215455: DDoS (44533.0)
+|   |   |   duration > 0.215455
+|   |   |   |   conn_state = S0: DDoS (0.0)
+|   |   |   |   conn_state = S1: DDoS (13.0)
+|   |   |   |   conn_state = SF: DDoS (0.0)
+|   |   |   |   conn_state = REJ: DDoS (0.0)
+|   |   |   |   conn_state = S2: DDoS (0.0)
+|   |   |   |   conn_state = S3: DDoS (0.0)
+|   |   |   |   conn_state = RSTO: DDoS (0.0)
+|   |   |   |   conn_state = RSTR: DDoS (0.0)
+|   |   |   |   conn_state = RSTOS0: DDoS (0.0)
+|   |   |   |   conn_state = RSTRH: DDoS (0.0)
+|   |   |   |   conn_state = SH: BENIGN (12.0)
+|   |   |   |   conn_state = SHR: DDoS (0.0)
+|   |   |   |   conn_state = OTH: DDoS (0.0)
+|   |   |   |   conn_state = NONE: DDoS (0.0)
+|   orig_ip_bytes > 157: BENIGN (4558.0)
+resp_ip_bytes > 92
+|   resp_ip_bytes <= 1560: BENIGN (29118.0)
+|   resp_ip_bytes > 1560
+|   |   orig_ip_bytes <= 194: DDoS (854.0)
+|   |   orig_ip_bytes > 194: BENIGN (99.0)
+
+Number of Leaves  : 	20
+
+Size of the tree : 	27
+
+
+Time taken to build model: 0.55 seconds
+
+Time taken to test model on test data: 0.09 seconds
+
+=== Error on test data ===
+
+Correctly Classified Instances       73350               99.9959 %
+Incorrectly Classified Instances         3                0.0041 %
+Kappa statistic                          0.9999
+Mean absolute error                      0     
+Root mean squared error                  0.0064
+Relative absolute error                  0.0085 %
+Root relative squared error              1.3249 %
+Total Number of Instances            73353     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 24139     0 |     a = BENIGN
+     3 49211 |     b = DDoS
+

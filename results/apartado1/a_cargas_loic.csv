@@ -1,0 +1,2 @@
+carga_hex,longitud,recuento,porcentaje,carga_ascii
+474554202f20485454502f312e300d0a0d0a0d0a,20,94614,100.0,GET / HTTP/1.0\r\n\r\n\r\n

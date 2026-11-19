@@ -1,0 +1,62 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+proto = tcp
+|   conn_state = S0: DDoS (55668.0/10893.0)
+|   conn_state = S1: DDoS (0.0)
+|   conn_state = SF: DDoS (0.0)
+|   conn_state = REJ: DDoS (0.0)
+|   conn_state = S2: DDoS (0.0)
+|   conn_state = S3: DDoS (0.0)
+|   conn_state = RSTO: DDoS (0.0)
+|   conn_state = RSTR: DDoS (0.0)
+|   conn_state = RSTOS0: DDoS (0.0)
+|   conn_state = RSTRH: DDoS (0.0)
+|   conn_state = SH: BENIGN (96.0)
+|   conn_state = SHR: BENIGN (14.0)
+|   conn_state = OTH
+|   |   orig_pkts <= 0: DDoS (644.0/19.0)
+|   |   orig_pkts > 0: BENIGN (341.0)
+|   conn_state = NONE: DDoS (0.0)
+proto = udp: BENIGN (24233.0)
+proto = icmp: DDoS (0.0)
+proto = unknown_transport: DDoS (0.0)
+
+Number of Leaves  : 	18
+
+Size of the tree : 	21
+
+
+Time taken to build model: 0.39 seconds
+
+Time taken to test model on test data: 0.09 seconds
+
+=== Error on test data ===
+
+Correctly Classified Instances       66189               90.2335 %
+Incorrectly Classified Instances      7164                9.7665 %
+Kappa statistic                          0.7607
+Mean absolute error                      0.2087
+Root mean squared error                  0.2979
+Relative absolute error                 43.5347 %
+Root relative squared error             61.7092 %
+Total Number of Instances            73353     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.703    0.000    1.000      0.703    0.826      0.783    0.853     0.802     BENIGN
+                 1.000    0.297    0.873      1.000    0.932      0.783    0.853     0.874     DDoS
+Weighted Avg.    0.902    0.199    0.915      0.902    0.897      0.783    0.853     0.850     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 16975  7164 |     a = BENIGN
+     0 49214 |     b = DDoS
+

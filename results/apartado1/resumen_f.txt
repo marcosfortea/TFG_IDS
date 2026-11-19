@@ -1,0 +1,48 @@
+f) ORIGEN DEL ATAQUE (id.orig_h = 172.16.0.1; tramo segun el ts de inicio de Zeek)
+   Ventana 1499453760..1499454960; pedido 1499451960..1499456760
+   Cobertura de benigno_1130_1330: 1499437800.091737..1499444994.515952
+   Cobertura de ddos_ventana: 1499453400.094652..1499455496.015158
+   Conexiones: 95708; por tramo: {'antes': 0, 'ventana': 94614, 'despues': 1094}
+
+  tramo proto     id.resp_h  id.resp_p    label   motivo exclusion_adicional  en_L  conexiones
+ventana   tcp 192.168.10.50       80.0     DDoS                               True       94614
+despues   tcp 192.168.10.50       80.0 EXCLUIDO contiguo                     False        1069
+despues  icmp 192.168.10.14        1.0 EXCLUIDO bot_icmp                     False           5
+despues  icmp 192.168.10.15        1.0 EXCLUIDO bot_icmp                     False           5
+despues  icmp  192.168.10.5        1.0 EXCLUIDO bot_icmp                     False           5
+despues  icmp  192.168.10.8        1.0 EXCLUIDO bot_icmp                     False           5
+despues  icmp  192.168.10.9        1.0 EXCLUIDO bot_icmp                     False           5
+
+   Hacia 192.168.10.50 que no son TCP/80: 0
+   Hacia otros destinos: 25
+   BENIGN hacia 192.168.10.50: 0; por tramo: {'antes': 0, 'ventana': 0, 'despues': 0}
+   Con 172.16.0.1 como respondedor en los mismos tramos: 0
+   Empiezan antes del tramo pedido y terminan dentro: 0
+
+--- Viernes completo (Zeek con filtro host 172.16.0.1; margenes de 1800 s enteros)
+   Conexiones de 172.16.0.1 en los tramos: 95758; por tramo: {'antes': 0, 'ventana': 94614, 'despues': 1144}
+
+  tramo proto     id.resp_h  id.resp_p    label   motivo  conexiones           primera            ultima
+ventana   tcp 192.168.10.50         80     DDoS                94614 1499453791.796937 1499454959.803278
+despues   tcp 192.168.10.50         80 EXCLUIDO contiguo        1069 1499454960.288486 1499454970.645771
+despues  icmp 192.168.10.14          1 EXCLUIDO bot_icmp          15 1499454998.548373 1499456678.569829
+despues  icmp 192.168.10.15          1 EXCLUIDO bot_icmp          15 1499454987.378294 1499456681.579858
+despues  icmp  192.168.10.5          1 EXCLUIDO bot_icmp          15 1499454998.548370 1499456678.569832
+despues  icmp  192.168.10.8          1 EXCLUIDO bot_icmp          15 1499454987.378300 1499456678.569811
+despues  icmp  192.168.10.9          1 EXCLUIDO bot_icmp          15 1499454995.548369 1499456690.549903
+
+   BENIGN hacia 192.168.10.50: 0
+   Con 172.16.0.1 como respondedor: 0
+   Ultima conexion de 172.16.0.1 antes de la ventana: 1499451833.256235 (1926.7 s antes)
+   Comprobacion en el intervalo de ddos_ventana (recuentos iguales a la referencia):
+                                       referencia  viernes
+proto id.resp_h     label    motivo                       
+icmp  192.168.10.14 EXCLUIDO bot_icmp           5        5
+      192.168.10.15 EXCLUIDO bot_icmp           5        5
+      192.168.10.5  EXCLUIDO bot_icmp           5        5
+      192.168.10.8  EXCLUIDO bot_icmp           5        5
+      192.168.10.9  EXCLUIDO bot_icmp           5        5
+tcp   192.168.10.50 DDoS                    94614    94614
+                    EXCLUIDO contiguo        1069     1069
+
+Tiempo: Zeek 633.4 s; total 637.4 s

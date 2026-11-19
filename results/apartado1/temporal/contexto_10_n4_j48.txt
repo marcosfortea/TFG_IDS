@@ -1,0 +1,81 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+resp_ip_bytes <= 52
+|   orig_ip_bytes <= 154
+|   |   service = dce_rpc: DDoS (0.0)
+|   |   service = dns: DDoS (0.0)
+|   |   service = ftp: DDoS (0.0)
+|   |   service = ftp-data: DDoS (0.0)
+|   |   service = gssapi_krb_smb: DDoS (0.0)
+|   |   service = gssapi_ntlm_smb: DDoS (0.0)
+|   |   service = gssapi_smb_dce_rpc: DDoS (0.0)
+|   |   service = gssapi_smb_krb: DDoS (0.0)
+|   |   service = http: DDoS (44280.0)
+|   |   service = krb: DDoS (0.0)
+|   |   service = krb_gssapi_dce_rpc: DDoS (0.0)
+|   |   service = krb_gssapi_ldap_tcp: DDoS (0.0)
+|   |   service = krb_tcp: DDoS (0.0)
+|   |   service = ldap_tcp: DDoS (0.0)
+|   |   service = ldap_tcp_krb_gssapi: DDoS (0.0)
+|   |   service = ldap_udp: DDoS (0.0)
+|   |   service = ntp: BENIGN (5.0)
+|   |   service = ssh: DDoS (0.0)
+|   |   service = ssl: DDoS (0.0)
+|   |   service = none: BENIGN (654.0)
+|   |   service = other: DDoS (0.0)
+|   orig_ip_bytes > 154: BENIGN (6122.0)
+resp_ip_bytes > 52
+|   proto = tcp
+|   |   orig_ip_bytes <= 116
+|   |   |   resp_ip_bytes <= 96
+|   |   |   |   orig_ip_bytes <= 87: BENIGN (61.0)
+|   |   |   |   orig_ip_bytes > 87
+|   |   |   |   |   duration <= 0.074397: DDoS (1117.0/1.0)
+|   |   |   |   |   duration > 0.074397
+|   |   |   |   |   |   orig_ip_bytes <= 106: BENIGN (25.0/1.0)
+|   |   |   |   |   |   orig_ip_bytes > 106: DDoS (3.0)
+|   |   |   resp_ip_bytes > 96: BENIGN (580.0)
+|   |   orig_ip_bytes > 116: BENIGN (5129.0)
+|   proto = udp: BENIGN (23020.0)
+|   proto = icmp: BENIGN (0.0)
+|   proto = unknown_transport: BENIGN (0.0)
+
+Number of Leaves  : 	31
+
+Size of the tree : 	40
+
+
+Time taken to build model: 0.47 seconds
+
+Time taken to test model on test data: 0.08 seconds
+
+=== Error on test data ===
+
+Correctly Classified Instances       73347               99.9918 %
+Incorrectly Classified Instances         6                0.0082 %
+Kappa statistic                          0.9998
+Mean absolute error                      0.0001
+Root mean squared error                  0.0091
+Relative absolute error                  0.0219 %
+Root relative squared error              1.8771 %
+Total Number of Instances            73353     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 24136     3 |     a = BENIGN
+     3 49211 |     b = DDoS
+

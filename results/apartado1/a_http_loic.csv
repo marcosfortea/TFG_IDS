@@ -1,0 +1,3 @@
+method,host,uri,version,user_agent,transacciones,porcentaje
+GET,-,/,1.1,-,94072,99.42714608831675
+-,-,-,1.1,-,542,0.5728539116832604

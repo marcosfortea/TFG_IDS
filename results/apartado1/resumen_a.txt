@@ -1,0 +1,12 @@
+a) PETICION DE LOIC (conexiones etiquetadas DDoS, pcap completo ddos_ventana)
+   Comando: tshark -r /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/pcaps/ddos_ventana.pcap -o tcp.desegment_tcp_streams:FALSE -Y 'ip.src==172.16.0.1 && ip.dst==192.168.10.50 && tcp.dstport==80 && tcp.len>0' -T fields -E separator=, -e frame.time_epoch -e tcp.srcport -e tcp.len -e tcp.payload > /mnt/c/Users/prueba/Desktop/TrabajoFinalGrado/TFG/data/apartado1/tshark_loic.csv 2>/dev/null
+   Conexiones DDoS: 94614; con paquete de datos de cliente: 94614; sin el: 0
+   Primer paquete con datos de exactamente 20 bytes: 94614 (100.0000 %)
+   Cargas distintas en el primer paquete con datos: 1
+   recuento |       % | bytes | ASCII | hexadecimal
+      94614 | 100.0000 |    20 | GET / HTTP/1.0\r\n\r\n\r\n | 474554202f20485454502f312e300d0a0d0a0d0a
+   http.log de Zeek: 94614 transacciones en 94614 conexiones DDoS
+   transacciones |       % | metodo | host | uri | version | user_agent
+           94072 | 99.4271 | GET | - | / | 1.1 | -
+             542 |  0.5729 | - | - | - | 1.1 | -
+   Tiempo: tshark 47.5 s; total 58.4 s

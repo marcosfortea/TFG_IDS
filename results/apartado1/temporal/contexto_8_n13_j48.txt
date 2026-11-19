@@ -1,0 +1,95 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+service = dce_rpc: BENIGN (10.0)
+service = dns: BENIGN (23363.0)
+service = ftp: BENIGN (71.0)
+service = ftp-data: DDoS (0.0)
+service = gssapi_krb_smb: DDoS (0.0)
+service = gssapi_ntlm_smb: BENIGN (5.0)
+service = gssapi_smb_dce_rpc: DDoS (0.0)
+service = gssapi_smb_krb: BENIGN (1.0)
+service = http
+|   conn_state = S0: DDoS (0.0)
+|   conn_state = S1: BENIGN (1450.0)
+|   conn_state = SF: BENIGN (1049.0)
+|   conn_state = REJ: DDoS (0.0)
+|   conn_state = S2: BENIGN (4.0)
+|   conn_state = S3
+|   |   duration <= 2.405961: DDoS (20637.0/7.0)
+|   |   duration > 2.405961: BENIGN (25.0/1.0)
+|   conn_state = RSTO: DDoS (24499.0/1.0)
+|   conn_state = RSTR: BENIGN (9.0)
+|   conn_state = RSTOS0: DDoS (0.0)
+|   conn_state = RSTRH: DDoS (0.0)
+|   conn_state = SH: DDoS (0.0)
+|   conn_state = SHR: DDoS (0.0)
+|   conn_state = OTH: DDoS (0.0)
+|   conn_state = NONE: DDoS (0.0)
+service = krb: BENIGN (46.0)
+service = krb_gssapi_dce_rpc: BENIGN (7.0)
+service = krb_gssapi_ldap_tcp: BENIGN (8.0)
+service = krb_tcp: BENIGN (22.0)
+service = ldap_tcp: BENIGN (78.0)
+service = ldap_tcp_krb_gssapi: DDoS (0.0)
+service = ldap_udp: BENIGN (62.0)
+service = ntp: BENIGN (626.0)
+service = ssh: DDoS (0.0)
+service = ssl: BENIGN (6903.0)
+service = none
+|   conn_state = S0: BENIGN (239.0)
+|   conn_state = S1: BENIGN (286.0)
+|   conn_state = SF: BENIGN (904.0)
+|   conn_state = REJ: BENIGN (68.0)
+|   conn_state = S2: BENIGN (0.0)
+|   conn_state = S3: DDoS (137.0)
+|   conn_state = RSTO
+|   |   duration <= 0.252346: BENIGN (15.0/2.0)
+|   |   duration > 0.252346: DDoS (132.0)
+|   conn_state = RSTR: BENIGN (31.0)
+|   conn_state = RSTOS0: BENIGN (0.0)
+|   conn_state = RSTRH: BENIGN (7.0)
+|   conn_state = SH: BENIGN (124.0)
+|   conn_state = SHR: BENIGN (5.0)
+|   conn_state = OTH: BENIGN (152.0)
+|   conn_state = NONE: BENIGN (0.0)
+service = other: BENIGN (21.0)
+
+Number of Leaves  : 	49
+
+Size of the tree : 	54
+
+
+Time taken to build model: 0.31 seconds
+
+Time taken to test model on test data: 0.08 seconds
+
+=== Error on test data ===
+
+Correctly Classified Instances       73341               99.9836 %
+Incorrectly Classified Instances        12                0.0164 %
+Kappa statistic                          0.9996
+Mean absolute error                      0.0003
+Root mean squared error                  0.0127
+Relative absolute error                  0.0644 %
+Root relative squared error              2.6391 %
+Total Number of Instances            73353     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 24129    10 |     a = BENIGN
+     2 49212 |     b = DDoS
+

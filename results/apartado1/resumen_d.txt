@@ -1,0 +1,41 @@
+d) HIPOTESIS DEL RETARDO Y HUELLA
+
+--- N = 2: duration (segundos) por grupo
+                          grupo  conexiones    p10_s    p50_s    p90_s
+                           DDoS       94614 0.000016 0.000054 0.000141
+                 BENIGN (todas)       59735 0.000001 0.000050 0.095511
+ BENIGN destino 192.168.10.0/24       41060 0.000001 0.000004 0.060508
+         BENIGN destino externo       18675 0.019764 0.036751 0.187624
+BENIGN destino 192.168.10.50:80          11 0.000095 0.000130 0.000139
+
+--- p0f 3.09b sobre los SYN de los dos pcaps (114179 registros; 959 no corresponden a conexiones de L)
+    Conexiones de L con registro de p0f: 112463 de 154349; por clase: {'DDoS': 94614, 'BENIGN': 17849}
+
+Sistema operativo detectado frente al tamano del SYN (conexiones):
+syn                    52 bytes  otros     All
+os                                            
+???                           0      1       1
+Linux 3.11 and newer          0   7928    7928
+Mac OS X 10.x                 0    825     825
+Windows 7 or 8           103684      0  103684
+Windows NT kernel 5.x        25      0      25
+All                      103709   8754  112463
+
+Sistema operativo detectado frente a la clase (conexiones):
+clase                  BENIGN   DDoS     All
+os                                          
+???                         1      0       1
+Linux 3.11 and newer     7928      0    7928
+Mac OS X 10.x             825      0     825
+Windows 7 or 8           9070  94614  103684
+Windows NT kernel 5.x      25      0      25
+All                     17849  94614  112463
+
+Tamano del SYN frente a la clase (conexiones):
+clase     BENIGN   DDoS     All
+syn                            
+52 bytes    9095  94614  103709
+otros       8754      0    8754
+All        17849  94614  112463
+
+Tiempo: p0f {'ddos_ventana': 37.8, 'benigno_1130_1330': 19.8}; total 59.5 s
