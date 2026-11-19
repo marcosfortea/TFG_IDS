@@ -1,0 +1,55 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+resp_bytes <= 10010
+|   resp_bytes <= 7240: BENIGN (59685.0)
+|   resp_bytes > 7240
+|   |   orig_bytes <= 105: DDoS (3.0)
+|   |   orig_bytes > 105: BENIGN (46.0)
+resp_bytes > 10010
+|   resp_bytes <= 11584
+|   |   orig_pkts <= 3: DDoS (77.0)
+|   |   orig_pkts > 3
+|   |   |   orig_pkts <= 4: DDoS (2.0)
+|   |   |   orig_pkts > 4: BENIGN (3.0)
+|   resp_bytes > 11584: DDoS (94533.0/1.0)
+
+Number of Leaves  : 	7
+
+Size of the tree : 	13
+
+
+Time taken to build model: 1.02 seconds
+
+Time taken to perform cross-validation: 5.73 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      154341               99.9948 %
+Incorrectly Classified Instances         8                0.0052 %
+Kappa statistic                          0.9999
+Mean absolute error                      0.0001
+Root mean squared error                  0.0072
+Relative absolute error                  0.015  %
+Root relative squared error              1.4781 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 59730     5 |     a = BENIGN
+     3 94611 |     b = DDoS
+

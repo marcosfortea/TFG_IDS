@@ -1,0 +1,4 @@
+clf,clase,p,f1_full_media,n_min_media,n_min_semillas,n_min_semilla_minimo,n_min_semilla_maximo,n_min_semilla_moda,principal,referencia_valida
+j48,DDoS,0.9,0.9999947153977458,1,1:10,1,1,1,,True
+j48,DDoS,0.95,0.9999947153977458,1,1:10,1,1,1,media,True
+j48,DDoS,0.99,0.9999947153977458,4,4:10,4,4,4,,True

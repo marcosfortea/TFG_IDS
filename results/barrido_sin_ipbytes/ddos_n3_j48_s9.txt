@@ -1,0 +1,188 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+orig_bytes <= 20
+|   duration <= 0.021732
+|   |   duration <= 0.000261: BENIGN (1364.0)
+|   |   duration > 0.000261: DDoS (82938.0/1168.0)
+|   duration > 0.021732
+|   |   duration <= 0.048047
+|   |   |   duration <= 0.03527
+|   |   |   |   duration <= 0.024857
+|   |   |   |   |   orig_bytes <= 1
+|   |   |   |   |   |   duration <= 0.022707: DDoS (1923.0/667.0)
+|   |   |   |   |   |   duration > 0.022707
+|   |   |   |   |   |   |   conn_state = S0: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S1: BENIGN (4793.0/2223.0)
+|   |   |   |   |   |   |   conn_state = SF: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = REJ: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S2: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S3: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTO: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTR: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTOS0: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTRH: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = SH: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = SHR: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = OTH: DDoS (30.0)
+|   |   |   |   |   |   |   conn_state = NONE: BENIGN (0.0)
+|   |   |   |   |   orig_bytes > 1: DDoS (83.0)
+|   |   |   |   duration > 0.024857
+|   |   |   |   |   duration <= 0.031939: DDoS (6153.0/821.0)
+|   |   |   |   |   duration > 0.031939
+|   |   |   |   |   |   orig_bytes <= 1
+|   |   |   |   |   |   |   duration <= 0.033806
+|   |   |   |   |   |   |   |   conn_state = S0: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = S1: BENIGN (2078.0/1013.0)
+|   |   |   |   |   |   |   |   conn_state = SF: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = REJ: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = S2: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = S3: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = RSTO: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = RSTR: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = RSTOS0: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = RSTRH: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = SH: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = SHR: BENIGN (0.0)
+|   |   |   |   |   |   |   |   conn_state = OTH: DDoS (4.0)
+|   |   |   |   |   |   |   |   conn_state = NONE: BENIGN (0.0)
+|   |   |   |   |   |   |   duration > 0.033806: DDoS (1053.0/354.0)
+|   |   |   |   |   |   orig_bytes > 1: DDoS (47.0)
+|   |   |   duration > 0.03527
+|   |   |   |   duration <= 0.037779
+|   |   |   |   |   orig_bytes <= 1
+|   |   |   |   |   |   duration <= 0.035601
+|   |   |   |   |   |   |   duration <= 0.03536: BENIGN (26.0/7.0)
+|   |   |   |   |   |   |   duration > 0.03536: DDoS (88.0/23.0)
+|   |   |   |   |   |   duration > 0.035601
+|   |   |   |   |   |   |   conn_state = S0: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S1: BENIGN (3456.0/778.0)
+|   |   |   |   |   |   |   conn_state = SF: BENIGN (5.0)
+|   |   |   |   |   |   |   conn_state = REJ: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S2: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = S3: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTO: BENIGN (4.0)
+|   |   |   |   |   |   |   conn_state = RSTR: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTOS0: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = RSTRH: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = SH: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = SHR: BENIGN (0.0)
+|   |   |   |   |   |   |   conn_state = OTH: DDoS (6.0)
+|   |   |   |   |   |   |   conn_state = NONE: BENIGN (0.0)
+|   |   |   |   |   orig_bytes > 1: DDoS (25.0)
+|   |   |   |   duration > 0.037779
+|   |   |   |   |   orig_bytes <= 1
+|   |   |   |   |   |   duration <= 0.041424
+|   |   |   |   |   |   |   duration <= 0.038566
+|   |   |   |   |   |   |   |   duration <= 0.037892: BENIGN (39.0/16.0)
+|   |   |   |   |   |   |   |   duration > 0.037892: DDoS (295.0/73.0)
+|   |   |   |   |   |   |   duration > 0.038566: DDoS (750.0/248.0)
+|   |   |   |   |   |   duration > 0.041424
+|   |   |   |   |   |   |   duration <= 0.046077
+|   |   |   |   |   |   |   |   duration <= 0.04292
+|   |   |   |   |   |   |   |   |   duration <= 0.042072
+|   |   |   |   |   |   |   |   |   |   duration <= 0.041926: BENIGN (83.0/27.0)
+|   |   |   |   |   |   |   |   |   |   duration > 0.041926: DDoS (62.0/11.0)
+|   |   |   |   |   |   |   |   |   duration > 0.042072: BENIGN (153.0/41.0)
+|   |   |   |   |   |   |   |   duration > 0.04292
+|   |   |   |   |   |   |   |   |   duration <= 0.04307: DDoS (48.0/7.0)
+|   |   |   |   |   |   |   |   |   duration > 0.04307
+|   |   |   |   |   |   |   |   |   |   duration <= 0.043912: BENIGN (100.0/42.0)
+|   |   |   |   |   |   |   |   |   |   duration > 0.043912: DDoS (182.0/56.0)
+|   |   |   |   |   |   |   duration > 0.046077
+|   |   |   |   |   |   |   |   duration <= 0.04798: BENIGN (151.0/37.0)
+|   |   |   |   |   |   |   |   duration > 0.04798: DDoS (16.0/5.0)
+|   |   |   |   |   orig_bytes > 1: DDoS (55.0)
+|   |   duration > 0.048047
+|   |   |   service = dce_rpc: BENIGN (0.0)
+|   |   |   service = dns: BENIGN (0.0)
+|   |   |   service = ftp: BENIGN (0.0)
+|   |   |   service = ftp-data: BENIGN (0.0)
+|   |   |   service = gssapi_krb_smb: BENIGN (0.0)
+|   |   |   service = gssapi_ntlm_smb: BENIGN (0.0)
+|   |   |   service = gssapi_smb_dce_rpc: BENIGN (0.0)
+|   |   |   service = gssapi_smb_krb: BENIGN (0.0)
+|   |   |   service = http: DDoS (5.0)
+|   |   |   service = krb: BENIGN (0.0)
+|   |   |   service = krb_gssapi_dce_rpc: BENIGN (0.0)
+|   |   |   service = krb_gssapi_ldap_tcp: BENIGN (0.0)
+|   |   |   service = krb_tcp: BENIGN (0.0)
+|   |   |   service = ldap_tcp: BENIGN (0.0)
+|   |   |   service = ldap_tcp_krb_gssapi: BENIGN (0.0)
+|   |   |   service = ldap_udp: BENIGN (0.0)
+|   |   |   service = ntp: BENIGN (0.0)
+|   |   |   service = ssh: BENIGN (0.0)
+|   |   |   service = ssl: BENIGN (0.0)
+|   |   |   service = none
+|   |   |   |   duration <= 0.078842
+|   |   |   |   |   duration <= 0.053948: BENIGN (1478.0/22.0)
+|   |   |   |   |   duration > 0.053948
+|   |   |   |   |   |   duration <= 0.054075
+|   |   |   |   |   |   |   duration <= 0.054025
+|   |   |   |   |   |   |   |   duration <= 0.053977: DDoS (4.0/1.0)
+|   |   |   |   |   |   |   |   duration > 0.053977: BENIGN (5.0/1.0)
+|   |   |   |   |   |   |   duration > 0.054025: DDoS (9.0/1.0)
+|   |   |   |   |   |   duration > 0.054075
+|   |   |   |   |   |   |   duration <= 0.072291
+|   |   |   |   |   |   |   |   duration <= 0.057559
+|   |   |   |   |   |   |   |   |   duration <= 0.056308: BENIGN (52.0/1.0)
+|   |   |   |   |   |   |   |   |   duration > 0.056308
+|   |   |   |   |   |   |   |   |   |   duration <= 0.057501
+|   |   |   |   |   |   |   |   |   |   |   duration <= 0.056954: DDoS (7.0/1.0)
+|   |   |   |   |   |   |   |   |   |   |   duration > 0.056954: BENIGN (5.0)
+|   |   |   |   |   |   |   |   |   |   duration > 0.057501: DDoS (2.0)
+|   |   |   |   |   |   |   |   duration > 0.057559: BENIGN (223.0/4.0)
+|   |   |   |   |   |   |   duration > 0.072291
+|   |   |   |   |   |   |   |   duration <= 0.072829: DDoS (5.0)
+|   |   |   |   |   |   |   |   duration > 0.072829
+|   |   |   |   |   |   |   |   |   duration <= 0.078396: BENIGN (26.0)
+|   |   |   |   |   |   |   |   |   duration > 0.078396: DDoS (4.0/1.0)
+|   |   |   |   duration > 0.078842
+|   |   |   |   |   duration <= 0.184978: BENIGN (3067.0)
+|   |   |   |   |   duration > 0.184978
+|   |   |   |   |   |   duration <= 0.449797: BENIGN (1822.0/31.0)
+|   |   |   |   |   |   duration > 0.449797
+|   |   |   |   |   |   |   duration <= 0.620077: DDoS (11.0)
+|   |   |   |   |   |   |   duration > 0.620077: BENIGN (381.0/3.0)
+|   |   |   service = other: BENIGN (0.0)
+orig_bytes > 20: BENIGN (41233.0)
+
+Number of Leaves  : 	101
+
+Size of the tree : 	146
+
+
+Time taken to build model: 1.36 seconds
+
+Time taken to perform cross-validation: 9.08 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      146665               95.0217 %
+Incorrectly Classified Instances      7684                4.9783 %
+Kappa statistic                          0.895 
+Mean absolute error                      0.069 
+Root mean squared error                  0.1861
+Relative absolute error                 14.547  %
+Root relative squared error             38.2128 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.934    0.040    0.937      0.934    0.936      0.895    0.984     0.983     BENIGN
+                 0.960    0.066    0.958      0.960    0.959      0.895    0.984     0.983     DDoS
+Weighted Avg.    0.950    0.056    0.950      0.950    0.950      0.895    0.984     0.983     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 55795  3940 |     a = BENIGN
+  3744 90870 |     b = DDoS
+

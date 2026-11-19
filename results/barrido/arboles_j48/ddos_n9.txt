@@ -1,0 +1,5 @@
+resp_ip_bytes <= 7512: BENIGN (59732.0)
+resp_ip_bytes > 7512: DDoS (94617.0/3.0)
+
+Number of Leaves  : 2
+Size of the tree : 3

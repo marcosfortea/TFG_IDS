@@ -1,0 +1,244 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+resp_ip_bytes <= 52
+|   resp_ip_bytes <= 51: BENIGN (5639.0)
+|   resp_ip_bytes > 51
+|   |   duration <= 0.021732
+|   |   |   orig_ip_bytes <= 96: DDoS (81113.0/826.0)
+|   |   |   orig_ip_bytes > 96
+|   |   |   |   service = dce_rpc: DDoS (0.0)
+|   |   |   |   service = dns: DDoS (0.0)
+|   |   |   |   service = ftp: DDoS (0.0)
+|   |   |   |   service = ftp-data: DDoS (0.0)
+|   |   |   |   service = gssapi_krb_smb: DDoS (0.0)
+|   |   |   |   service = gssapi_ntlm_smb: DDoS (0.0)
+|   |   |   |   service = gssapi_smb_dce_rpc: DDoS (0.0)
+|   |   |   |   service = gssapi_smb_krb: DDoS (0.0)
+|   |   |   |   service = http: DDoS (1430.0)
+|   |   |   |   service = krb: DDoS (0.0)
+|   |   |   |   service = krb_gssapi_dce_rpc: DDoS (0.0)
+|   |   |   |   service = krb_gssapi_ldap_tcp: DDoS (0.0)
+|   |   |   |   service = krb_tcp: DDoS (0.0)
+|   |   |   |   service = ldap_tcp: DDoS (0.0)
+|   |   |   |   service = ldap_tcp_krb_gssapi: DDoS (0.0)
+|   |   |   |   service = ldap_udp: DDoS (0.0)
+|   |   |   |   service = ntp: DDoS (0.0)
+|   |   |   |   service = ssh: DDoS (0.0)
+|   |   |   |   service = ssl: DDoS (0.0)
+|   |   |   |   service = none: BENIGN (613.0)
+|   |   |   |   service = other: DDoS (0.0)
+|   |   duration > 0.021732
+|   |   |   duration <= 0.048047
+|   |   |   |   duration <= 0.035124
+|   |   |   |   |   orig_ip_bytes <= 96
+|   |   |   |   |   |   duration <= 0.032181: DDoS (11216.0/2163.0)
+|   |   |   |   |   |   duration > 0.032181
+|   |   |   |   |   |   |   duration <= 0.032919
+|   |   |   |   |   |   |   |   duration <= 0.03277: BENIGN (315.0/145.0)
+|   |   |   |   |   |   |   |   duration > 0.03277: DDoS (52.0/21.0)
+|   |   |   |   |   |   |   duration > 0.032919: DDoS (1345.0/186.0)
+|   |   |   |   |   orig_ip_bytes > 96
+|   |   |   |   |   |   service = dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = dns: DDoS (0.0)
+|   |   |   |   |   |   service = ftp: DDoS (0.0)
+|   |   |   |   |   |   service = ftp-data: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_krb_smb: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_ntlm_smb: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_smb_dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_smb_krb: DDoS (0.0)
+|   |   |   |   |   |   service = http: DDoS (255.0)
+|   |   |   |   |   |   service = krb: DDoS (0.0)
+|   |   |   |   |   |   service = krb_gssapi_dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = krb_gssapi_ldap_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = krb_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_tcp_krb_gssapi: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_udp: DDoS (0.0)
+|   |   |   |   |   |   service = ntp: DDoS (0.0)
+|   |   |   |   |   |   service = ssh: DDoS (0.0)
+|   |   |   |   |   |   service = ssl: DDoS (0.0)
+|   |   |   |   |   |   service = none: BENIGN (100.0)
+|   |   |   |   |   |   service = other: DDoS (0.0)
+|   |   |   |   duration > 0.035124
+|   |   |   |   |   duration <= 0.037487
+|   |   |   |   |   |   service = dce_rpc: BENIGN (0.0)
+|   |   |   |   |   |   service = dns: BENIGN (0.0)
+|   |   |   |   |   |   service = ftp: BENIGN (0.0)
+|   |   |   |   |   |   service = ftp-data: BENIGN (0.0)
+|   |   |   |   |   |   service = gssapi_krb_smb: BENIGN (0.0)
+|   |   |   |   |   |   service = gssapi_ntlm_smb: BENIGN (0.0)
+|   |   |   |   |   |   service = gssapi_smb_dce_rpc: BENIGN (0.0)
+|   |   |   |   |   |   service = gssapi_smb_krb: BENIGN (0.0)
+|   |   |   |   |   |   service = http: DDoS (26.0)
+|   |   |   |   |   |   service = krb: BENIGN (0.0)
+|   |   |   |   |   |   service = krb_gssapi_dce_rpc: BENIGN (0.0)
+|   |   |   |   |   |   service = krb_gssapi_ldap_tcp: BENIGN (0.0)
+|   |   |   |   |   |   service = krb_tcp: BENIGN (0.0)
+|   |   |   |   |   |   service = ldap_tcp: BENIGN (0.0)
+|   |   |   |   |   |   service = ldap_tcp_krb_gssapi: BENIGN (0.0)
+|   |   |   |   |   |   service = ldap_udp: BENIGN (0.0)
+|   |   |   |   |   |   service = ntp: BENIGN (0.0)
+|   |   |   |   |   |   service = ssh: BENIGN (0.0)
+|   |   |   |   |   |   service = ssl: BENIGN (0.0)
+|   |   |   |   |   |   service = none
+|   |   |   |   |   |   |   orig_ip_bytes <= 96
+|   |   |   |   |   |   |   |   duration <= 0.035842
+|   |   |   |   |   |   |   |   |   duration <= 0.03536: BENIGN (70.0/33.0)
+|   |   |   |   |   |   |   |   |   duration > 0.03536: DDoS (153.0/31.0)
+|   |   |   |   |   |   |   |   duration > 0.035842
+|   |   |   |   |   |   |   |   |   conn_state = S0: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = S1: BENIGN (2015.0/672.0)
+|   |   |   |   |   |   |   |   |   conn_state = SF: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = REJ: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = S2: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = S3: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = RSTO: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = RSTR: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = RSTOS0: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = RSTRH: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = SH: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = SHR: BENIGN (0.0)
+|   |   |   |   |   |   |   |   |   conn_state = OTH: DDoS (6.0)
+|   |   |   |   |   |   |   |   |   conn_state = NONE: BENIGN (0.0)
+|   |   |   |   |   |   |   orig_ip_bytes > 96: BENIGN (58.0)
+|   |   |   |   |   |   service = other: BENIGN (0.0)
+|   |   |   |   |   duration > 0.037487
+|   |   |   |   |   |   service = dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = dns: DDoS (0.0)
+|   |   |   |   |   |   service = ftp: DDoS (0.0)
+|   |   |   |   |   |   service = ftp-data: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_krb_smb: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_ntlm_smb: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_smb_dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = gssapi_smb_krb: DDoS (0.0)
+|   |   |   |   |   |   service = http: DDoS (53.0)
+|   |   |   |   |   |   service = krb: DDoS (0.0)
+|   |   |   |   |   |   service = krb_gssapi_dce_rpc: DDoS (0.0)
+|   |   |   |   |   |   service = krb_gssapi_ldap_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = krb_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_tcp: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_tcp_krb_gssapi: DDoS (0.0)
+|   |   |   |   |   |   service = ldap_udp: DDoS (0.0)
+|   |   |   |   |   |   service = ntp: DDoS (0.0)
+|   |   |   |   |   |   service = ssh: DDoS (0.0)
+|   |   |   |   |   |   service = ssl: DDoS (0.0)
+|   |   |   |   |   |   service = none
+|   |   |   |   |   |   |   duration <= 0.041424
+|   |   |   |   |   |   |   |   duration <= 0.038691: DDoS (380.0/75.0)
+|   |   |   |   |   |   |   |   duration > 0.038691
+|   |   |   |   |   |   |   |   |   duration <= 0.038907: BENIGN (38.0/14.0)
+|   |   |   |   |   |   |   |   |   duration > 0.038907: DDoS (561.0/91.0)
+|   |   |   |   |   |   |   duration > 0.041424
+|   |   |   |   |   |   |   |   duration <= 0.046084: DDoS (498.0/170.0)
+|   |   |   |   |   |   |   |   duration > 0.046084
+|   |   |   |   |   |   |   |   |   duration <= 0.047977: BENIGN (99.0/37.0)
+|   |   |   |   |   |   |   |   |   duration > 0.047977: DDoS (13.0/2.0)
+|   |   |   |   |   |   service = other: DDoS (0.0)
+|   |   |   duration > 0.048047
+|   |   |   |   service = dce_rpc: BENIGN (0.0)
+|   |   |   |   service = dns: BENIGN (0.0)
+|   |   |   |   service = ftp: BENIGN (0.0)
+|   |   |   |   service = ftp-data: BENIGN (0.0)
+|   |   |   |   service = gssapi_krb_smb: BENIGN (0.0)
+|   |   |   |   service = gssapi_ntlm_smb: BENIGN (0.0)
+|   |   |   |   service = gssapi_smb_dce_rpc: BENIGN (0.0)
+|   |   |   |   service = gssapi_smb_krb: BENIGN (0.0)
+|   |   |   |   service = http: DDoS (5.0)
+|   |   |   |   service = krb: BENIGN (0.0)
+|   |   |   |   service = krb_gssapi_dce_rpc: BENIGN (0.0)
+|   |   |   |   service = krb_gssapi_ldap_tcp: BENIGN (0.0)
+|   |   |   |   service = krb_tcp: BENIGN (0.0)
+|   |   |   |   service = ldap_tcp: BENIGN (0.0)
+|   |   |   |   service = ldap_tcp_krb_gssapi: BENIGN (0.0)
+|   |   |   |   service = ldap_udp: BENIGN (0.0)
+|   |   |   |   service = ntp: BENIGN (0.0)
+|   |   |   |   service = ssh: BENIGN (0.0)
+|   |   |   |   service = ssl: BENIGN (0.0)
+|   |   |   |   service = none
+|   |   |   |   |   orig_ip_bytes <= 96
+|   |   |   |   |   |   duration <= 0.193929
+|   |   |   |   |   |   |   duration <= 0.078842
+|   |   |   |   |   |   |   |   duration <= 0.053948: BENIGN (779.0/22.0)
+|   |   |   |   |   |   |   |   duration > 0.053948
+|   |   |   |   |   |   |   |   |   duration <= 0.054075: DDoS (15.0/3.0)
+|   |   |   |   |   |   |   |   |   duration > 0.054075
+|   |   |   |   |   |   |   |   |   |   duration <= 0.072257
+|   |   |   |   |   |   |   |   |   |   |   duration <= 0.057559
+|   |   |   |   |   |   |   |   |   |   |   |   duration <= 0.056308: BENIGN (38.0/1.0)
+|   |   |   |   |   |   |   |   |   |   |   |   duration > 0.056308: DDoS (11.0/3.0)
+|   |   |   |   |   |   |   |   |   |   |   duration > 0.057559: BENIGN (121.0/4.0)
+|   |   |   |   |   |   |   |   |   |   duration > 0.072257
+|   |   |   |   |   |   |   |   |   |   |   duration <= 0.073399: DDoS (5.0)
+|   |   |   |   |   |   |   |   |   |   |   duration > 0.073399
+|   |   |   |   |   |   |   |   |   |   |   |   duration <= 0.078396: BENIGN (13.0)
+|   |   |   |   |   |   |   |   |   |   |   |   duration > 0.078396: DDoS (3.0)
+|   |   |   |   |   |   |   duration > 0.078842: BENIGN (978.0/3.0)
+|   |   |   |   |   |   duration > 0.193929
+|   |   |   |   |   |   |   duration <= 0.223649
+|   |   |   |   |   |   |   |   duration <= 0.212822
+|   |   |   |   |   |   |   |   |   duration <= 0.201467
+|   |   |   |   |   |   |   |   |   |   duration <= 0.199194
+|   |   |   |   |   |   |   |   |   |   |   duration <= 0.194017: DDoS (4.0/1.0)
+|   |   |   |   |   |   |   |   |   |   |   duration > 0.194017: BENIGN (16.0/1.0)
+|   |   |   |   |   |   |   |   |   |   duration > 0.199194: DDoS (10.0/1.0)
+|   |   |   |   |   |   |   |   |   duration > 0.201467: BENIGN (10.0)
+|   |   |   |   |   |   |   |   duration > 0.212822
+|   |   |   |   |   |   |   |   |   duration <= 0.215577: DDoS (14.0)
+|   |   |   |   |   |   |   |   |   duration > 0.215577: BENIGN (4.0/1.0)
+|   |   |   |   |   |   |   duration > 0.223649
+|   |   |   |   |   |   |   |   duration <= 0.427655: BENIGN (110.0)
+|   |   |   |   |   |   |   |   duration > 0.427655
+|   |   |   |   |   |   |   |   |   duration <= 0.852946: DDoS (10.0)
+|   |   |   |   |   |   |   |   |   duration > 0.852946: BENIGN (110.0)
+|   |   |   |   |   orig_ip_bytes > 96: BENIGN (602.0)
+|   |   |   |   service = other: BENIGN (0.0)
+resp_ip_bytes > 52
+|   orig_ip_bytes <= 52
+|   |   orig_bytes <= 1
+|   |   |   duration <= 1.028905: BENIGN (139.0)
+|   |   |   duration > 1.028905
+|   |   |   |   duration <= 1.138539: DDoS (3.0)
+|   |   |   |   duration > 1.138539: BENIGN (11.0)
+|   |   orig_bytes > 1: DDoS (73.0)
+|   orig_ip_bytes > 52: BENIGN (45217.0)
+
+Number of Leaves  : 	155
+
+Size of the tree : 	202
+
+
+Time taken to build model: 2.16 seconds
+
+Time taken to perform cross-validation: 14.68 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      149900               97.1176 %
+Incorrectly Classified Instances      4449                2.8824 %
+Kappa statistic                          0.9387
+Mean absolute error                      0.0464
+Root mean squared error                  0.1528
+Relative absolute error                  9.7838 %
+Root relative squared error             31.3659 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.938    0.008    0.987      0.938    0.962      0.939    0.993     0.991     BENIGN
+                 0.992    0.062    0.962      0.992    0.977      0.939    0.993     0.994     DDoS
+Weighted Avg.    0.971    0.041    0.972      0.971    0.971      0.939    0.993     0.993     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 56046  3689 |     a = BENIGN
+   760 93854 |     b = DDoS
+

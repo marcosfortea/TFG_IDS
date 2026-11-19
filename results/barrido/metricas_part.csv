@@ -1,0 +1,3 @@
+clf,opciones,n,seed,clase,tp,fp,fn,tn,precision,recall,f1,tiempo_s
+part,weka.classifiers.rules.PART -C 0.25 -M 2,4,1,BENIGN,59734,3,1,94611,0.9999497798684233,0.9999832593956642,0.9999665193518147,6.2
+part,weka.classifiers.rules.PART -C 0.25 -M 2,4,1,DDoS,94611,1,3,59734,0.9999894305162136,0.9999682922189105,0.9999788612558529,6.2

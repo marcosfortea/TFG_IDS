@@ -1,0 +1,69 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+orig_ip_bytes <= 52
+|   proto = tcp
+|   |   resp_ip_bytes <= 52
+|   |   |   resp_ip_bytes <= 40
+|   |   |   |   orig_ip_bytes <= 50: BENIGN (237.0)
+|   |   |   |   orig_ip_bytes > 50
+|   |   |   |   |   conn_state = S0: DDoS (102560.0/9119.0)
+|   |   |   |   |   conn_state = S1: DDoS (0.0)
+|   |   |   |   |   conn_state = SF: DDoS (0.0)
+|   |   |   |   |   conn_state = REJ: DDoS (0.0)
+|   |   |   |   |   conn_state = S2: DDoS (0.0)
+|   |   |   |   |   conn_state = S3: DDoS (0.0)
+|   |   |   |   |   conn_state = RSTO: DDoS (0.0)
+|   |   |   |   |   conn_state = RSTR: DDoS (0.0)
+|   |   |   |   |   conn_state = RSTOS0: DDoS (0.0)
+|   |   |   |   |   conn_state = RSTRH: DDoS (0.0)
+|   |   |   |   |   conn_state = SH: BENIGN (5.0)
+|   |   |   |   |   conn_state = SHR: DDoS (0.0)
+|   |   |   |   |   conn_state = OTH: BENIGN (97.0)
+|   |   |   |   |   conn_state = NONE: DDoS (0.0)
+|   |   |   resp_ip_bytes > 40: DDoS (1174.0/1.0)
+|   |   resp_ip_bytes > 52: BENIGN (67.0)
+|   proto = udp: BENIGN (990.0)
+|   proto = icmp: DDoS (0.0)
+|   proto = unknown_transport: DDoS (0.0)
+orig_ip_bytes > 52: BENIGN (49219.0)
+
+Number of Leaves  : 	21
+
+Size of the tree : 	27
+
+
+Time taken to build model: 1.56 seconds
+
+Time taken to perform cross-validation: 12.52 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      145229               94.0913 %
+Incorrectly Classified Instances      9120                5.9087 %
+Kappa statistic                          0.8719
+Mean absolute error                      0.1077
+Root mean squared error                  0.232 
+Relative absolute error                 22.6923 %
+Root relative squared error             47.6367 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.847    0.000    1.000      0.847    0.917      0.879    0.924     0.932     BENIGN
+                 1.000    0.153    0.912      1.000    0.954      0.879    0.924     0.914     DDoS
+Weighted Avg.    0.941    0.094    0.946      0.941    0.940      0.879    0.924     0.921     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 50615  9120 |     a = BENIGN
+     0 94614 |     b = DDoS
+

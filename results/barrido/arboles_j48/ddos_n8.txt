@@ -1,0 +1,11 @@
+resp_ip_bytes <= 6048
+|   resp_ip_bytes <= 4591: BENIGN (58921.0)
+|   resp_ip_bytes > 4591
+|   |   orig_bytes <= 64: DDoS (255.0)
+|   |   orig_bytes > 64: BENIGN (781.0)
+resp_ip_bytes > 6048
+|   orig_bytes <= 103: DDoS (94359.0)
+|   orig_bytes > 103: BENIGN (33.0)
+
+Number of Leaves  : 5
+Size of the tree : 9

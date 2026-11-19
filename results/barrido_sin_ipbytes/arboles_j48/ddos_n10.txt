@@ -1,0 +1,15 @@
+resp_bytes <= 10010
+|   resp_bytes <= 7240: BENIGN (59685.0)
+|   resp_bytes > 7240
+|   |   orig_bytes <= 105: DDoS (3.0)
+|   |   orig_bytes > 105: BENIGN (46.0)
+resp_bytes > 10010
+|   resp_bytes <= 11584
+|   |   orig_pkts <= 3: DDoS (77.0)
+|   |   orig_pkts > 3
+|   |   |   orig_pkts <= 4: DDoS (2.0)
+|   |   |   orig_pkts > 4: BENIGN (3.0)
+|   resp_bytes > 11584: DDoS (94533.0/1.0)
+
+Number of Leaves  : 7
+Size of the tree : 13

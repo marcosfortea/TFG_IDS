@@ -1,0 +1,4 @@
+{
+ "comando": "java -Duser.language=en -Duser.country=US -Xmx4g -cp \"C:\\Program Files\\Weka-3-8-6\\weka.jar\" weka.classifiers.rules.OneR -t data/weka/ddos_n10.arff -x 10 -s 1 -v",
+ "tiempo_s": 3.1
+}

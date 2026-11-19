@@ -1,0 +1,61 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+resp_bytes <= 11584: BENIGN (59734.0/2.0)
+resp_bytes > 11584
+|   conn_state = S0: DDoS (0.0)
+|   conn_state = S1
+|   |   orig_bytes <= 154: DDoS (2.0)
+|   |   orig_bytes > 154: BENIGN (3.0)
+|   conn_state = SF: DDoS (0.0)
+|   conn_state = REJ: DDoS (0.0)
+|   conn_state = S2: DDoS (0.0)
+|   conn_state = S3: DDoS (86870.0)
+|   conn_state = RSTO: DDoS (7740.0)
+|   conn_state = RSTR: DDoS (0.0)
+|   conn_state = RSTOS0: DDoS (0.0)
+|   conn_state = RSTRH: DDoS (0.0)
+|   conn_state = SH: DDoS (0.0)
+|   conn_state = SHR: DDoS (0.0)
+|   conn_state = OTH: DDoS (0.0)
+|   conn_state = NONE: DDoS (0.0)
+
+Number of Leaves  : 	16
+
+Size of the tree : 	19
+
+
+Time taken to build model: 0.81 seconds
+
+Time taken to perform cross-validation: 4.84 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      154343               99.9961 %
+Incorrectly Classified Instances         6                0.0039 %
+Kappa statistic                          0.9999
+Mean absolute error                      0.0001
+Root mean squared error                  0.0062
+Relative absolute error                  0.0123 %
+Root relative squared error              1.2801 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 59731     4 |     a = BENIGN
+     2 94612 |     b = DDoS
+

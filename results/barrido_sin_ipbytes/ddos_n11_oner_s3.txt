@@ -1,0 +1,41 @@
+
+=== Classifier model (full training set) ===
+
+resp_bytes:
+	< 11589.5	-> BENIGN
+	< 11637.5	-> DDoS
+	>= 11637.5	-> BENIGN
+(154347/154349 instances correct)
+
+
+Time taken to build model: 0.32 seconds
+
+Time taken to perform cross-validation: 2.09 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      154346               99.9981 %
+Incorrectly Classified Instances         3                0.0019 %
+Kappa statistic                          1     
+Mean absolute error                      0     
+Root mean squared error                  0.0044
+Relative absolute error                  0.0041 %
+Root relative squared error              0.9051 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     BENIGN
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     DDoS
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 59734     1 |     a = BENIGN
+     2 94612 |     b = DDoS
+

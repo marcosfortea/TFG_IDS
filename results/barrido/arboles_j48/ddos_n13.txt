@@ -1,0 +1,21 @@
+resp_ip_bytes <= 11692: BENIGN (59712.0)
+resp_ip_bytes > 11692
+|   orig_ip_bytes <= 396: DDoS (94595.0)
+|   orig_ip_bytes > 396
+|   |   conn_state = S0: BENIGN (0.0)
+|   |   conn_state = S1: BENIGN (23.0)
+|   |   conn_state = SF: BENIGN (0.0)
+|   |   conn_state = REJ: BENIGN (0.0)
+|   |   conn_state = S2: BENIGN (0.0)
+|   |   conn_state = S3: BENIGN (0.0)
+|   |   conn_state = RSTO: DDoS (19.0)
+|   |   conn_state = RSTR: BENIGN (0.0)
+|   |   conn_state = RSTOS0: BENIGN (0.0)
+|   |   conn_state = RSTRH: BENIGN (0.0)
+|   |   conn_state = SH: BENIGN (0.0)
+|   |   conn_state = SHR: BENIGN (0.0)
+|   |   conn_state = OTH: BENIGN (0.0)
+|   |   conn_state = NONE: BENIGN (0.0)
+
+Number of Leaves  : 16
+Size of the tree : 19

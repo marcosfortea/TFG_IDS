@@ -1,0 +1,42 @@
+
+=== Classifier model (full training set) ===
+
+proto:
+	tcp	-> DDoS
+	udp	-> BENIGN
+	icmp	-> BENIGN
+	unknown_transport	-> BENIGN
+(135793/154349 instances correct)
+
+
+Time taken to build model: 0.22 seconds
+
+Time taken to perform cross-validation: 1.39 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances      135793               87.9779 %
+Incorrectly Classified Instances     18556               12.0221 %
+Kappa statistic                          0.7312
+Mean absolute error                      0.1202
+Root mean squared error                  0.3467
+Relative absolute error                 25.3381 %
+Root relative squared error             71.1872 %
+Total Number of Instances           154349     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.689    0.000    1.000      0.689    0.816      0.759    0.845     0.810     BENIGN
+                 1.000    0.311    0.836      1.000    0.911      0.759    0.845     0.836     DDoS
+Weighted Avg.    0.880    0.190    0.899      0.880    0.874      0.759    0.845     0.826     
+
+
+=== Confusion Matrix ===
+
+     a     b   <-- classified as
+ 41179 18556 |     a = BENIGN
+     0 94614 |     b = DDoS
+

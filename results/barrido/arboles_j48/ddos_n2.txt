@@ -1,0 +1,9 @@
+orig_ip_bytes <= 52
+|   duration <= 0.007549
+|   |   orig_ip_bytes <= 48: BENIGN (192.0)
+|   |   orig_ip_bytes > 48: DDoS (94617.0/3.0)
+|   duration > 0.007549: BENIGN (8769.0)
+orig_ip_bytes > 52: BENIGN (50771.0)
+
+Number of Leaves  : 4
+Size of the tree : 7

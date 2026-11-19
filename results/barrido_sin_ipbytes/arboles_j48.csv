@@ -1,0 +1,17 @@
+n,raiz,hojas,tamano,atributos
+1,proto,18,21,conn_state:1;orig_pkts:1;proto:1
+2,duration,17,21,conn_state:1;duration:1;resp_bytes:1;resp_pkts:1
+3,orig_bytes,101,146,duration:36;orig_bytes:5;conn_state:3;service:1
+4,orig_bytes,3,5,orig_bytes:2
+5,orig_bytes,3,5,orig_bytes:2
+6,orig_bytes,3,5,orig_bytes:2
+7,resp_bytes,5,9,orig_bytes:2;resp_bytes:2
+8,resp_bytes,5,9,orig_bytes:2;resp_bytes:2
+9,resp_bytes,4,7,resp_bytes:2;orig_pkts:1
+10,resp_bytes,7,13,resp_bytes:3;orig_pkts:2;orig_bytes:1
+11,resp_bytes,16,19,conn_state:1;orig_bytes:1;resp_bytes:1
+12,resp_bytes,15,17,conn_state:1;resp_bytes:1
+13,resp_bytes,3,5,resp_bytes:2
+14,resp_bytes,3,5,resp_bytes:2
+15,resp_bytes,3,5,resp_bytes:2
+full,orig_bytes,3,5,orig_bytes:2

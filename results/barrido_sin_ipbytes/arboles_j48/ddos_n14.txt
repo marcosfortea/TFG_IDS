@@ -1,0 +1,7 @@
+resp_bytes <= 11584: BENIGN (59667.0)
+resp_bytes > 11584
+|   resp_bytes <= 11595: DDoS (94614.0)
+|   resp_bytes > 11595: BENIGN (68.0)
+
+Number of Leaves  : 3
+Size of the tree : 5

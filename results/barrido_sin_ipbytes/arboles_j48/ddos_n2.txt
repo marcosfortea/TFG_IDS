@@ -1,0 +1,23 @@
+duration <= 0.007549
+|   resp_pkts <= 0: BENIGN (29825.0)
+|   resp_pkts > 0
+|   |   resp_bytes <= 0
+|   |   |   conn_state = S0: DDoS (0.0)
+|   |   |   conn_state = S1: DDoS (93461.0/20.0)
+|   |   |   conn_state = SF: DDoS (0.0)
+|   |   |   conn_state = REJ: DDoS (0.0)
+|   |   |   conn_state = S2: DDoS (0.0)
+|   |   |   conn_state = S3: DDoS (0.0)
+|   |   |   conn_state = RSTO: DDoS (0.0)
+|   |   |   conn_state = RSTR: DDoS (0.0)
+|   |   |   conn_state = RSTOS0: DDoS (0.0)
+|   |   |   conn_state = RSTRH: DDoS (0.0)
+|   |   |   conn_state = SH: DDoS (0.0)
+|   |   |   conn_state = SHR: BENIGN (18.0)
+|   |   |   conn_state = OTH: DDoS (1173.0)
+|   |   |   conn_state = NONE: DDoS (0.0)
+|   |   resp_bytes > 0: BENIGN (1361.0)
+duration > 0.007549: BENIGN (28511.0)
+
+Number of Leaves  : 17
+Size of the tree : 21

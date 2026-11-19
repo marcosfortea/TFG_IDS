@@ -1,0 +1,14 @@
+N minimo (j48, clase DDoS); semillas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+F1 medio con flujo completo: 0.999995 (minimo exigido 0.9)
+Criterio principal: media con p = 0.95; el otro es medida de estabilidad.
+
+p     | N* (media) | N* por semilla: distribucion            | min | max | moda | principal
+------|------------|-----------------------------------------|-----|-----|------|----------
+0.9   | 1          | 1:10                                    | 1   | 1   | 1    | 
+0.95  | 2          | 2:10                                    | 2   | 2   | 2    | media
+0.99  | 4          | 4:10                                    | 4   | 4   | 4    | 
+
+N* de cada semilla:
+  p = 0.9: s1=1, s2=1, s3=1, s4=1, s5=1, s6=1, s7=1, s8=1, s9=1, s10=1
+  p = 0.95: s1=2, s2=2, s3=2, s4=2, s5=2, s6=2, s7=2, s8=2, s9=2, s10=2
+  p = 0.99: s1=4, s2=4, s3=4, s4=4, s5=4, s6=4, s7=4, s8=4, s9=4, s10=4

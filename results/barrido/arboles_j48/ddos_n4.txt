@@ -1,0 +1,7 @@
+orig_bytes <= 20
+|   orig_bytes <= 2: BENIGN (3206.0/3.0)
+|   orig_bytes > 2: DDoS (94611.0)
+orig_bytes > 20: BENIGN (56532.0)
+
+Number of Leaves  : 3
+Size of the tree : 5

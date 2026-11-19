@@ -1,0 +1,11 @@
+resp_bytes <= 5836
+|   resp_bytes <= 4378: BENIGN (58604.0)
+|   resp_bytes > 4378
+|   |   orig_bytes <= 64: DDoS (255.0)
+|   |   orig_bytes > 64: BENIGN (1068.0)
+resp_bytes > 5836
+|   orig_bytes <= 100: DDoS (94359.0)
+|   orig_bytes > 100: BENIGN (63.0)
+
+Number of Leaves  : 5
+Size of the tree : 9
