@@ -15,3 +15,11 @@ def_5,2026-11-08,20:53:32,21:05:25,20:55:06.685,21:03:26.488,W1,10.0.1.10,Window
 def_6,2026-11-08,21:38:57,21:50:50,21:41:02.692,21:49:03.274,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,2006,variable_ver_log,variable_ver_log,legit_mix.ps1,LOIC,aab89ead21a387992dae783eb7089d29840a115944817f5e5b3a33a3ef25bb1a,netem_log_def_6.txt
 def_7,2026-11-08,21:52:17,22:04:10,21:54:20.137,22:02:03.817,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,2007,variable_ver_log,variable_ver_log,legit_mix.ps1,LOIC,46cc69e390105fb5b07b2e624f9a2c7dd834973e217306a30ecea1d1ab1ff51a,netem_log_def_7.txt
 def_8,2026-11-08,22:05:52,22:17:47,22:08:01.860,22:15:54.576,W1,10.0.1.10,Windows10,W2,10.0.2.10,Windows10,2008,variable_ver_log,variable_ver_log,legit_mix.ps1,LOIC,6282680a838780dc5eb90293594eac6186152bcc9ca16c62fed2fb5256a93484,netem_log_def_8.txt
+2a_1,,,,,,W1,10.0.1.10,Windows10,W2,10.0.2.10,Windows10,4001,variable_ver_log,variable_ver_log,ataque2a_edge.ps1,LOIC,,netem_log_2a_1.txt
+2a_2,,,,,,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,4002,variable_ver_log,variable_ver_log,ataque2a_edge.ps1,LOIC,,netem_log_2a_2.txt
+2a_3,,,,,,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,4003,variable_ver_log,variable_ver_log,ataque2a_edge.ps1,LOIC,,netem_log_2a_3.txt
+2a_4,,,,,,W1,10.0.1.10,Windows10,W2,10.0.2.10,Windows10,4004,variable_ver_log,variable_ver_log,ataque2a_edge.ps1,LOIC,,netem_log_2a_4.txt
+2b_1,,,,,,W1,10.0.1.10,Windows10,W2,10.0.2.10,Windows10,5001,variable_ver_log,variable_ver_log,legit_mix.ps1,curl_flood (ataque2b_curl.ps1),,netem_log_2b_1.txt
+2b_2,,,,,,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,5002,variable_ver_log,variable_ver_log,legit_mix.ps1,curl_flood (ataque2b_curl.ps1),,netem_log_2b_2.txt
+2b_3,,,,,,W2,10.0.2.10,Windows10,W1,10.0.1.10,Windows10,5003,variable_ver_log,variable_ver_log,legit_mix.ps1,curl_flood (ataque2b_curl.ps1),,netem_log_2b_3.txt
+2b_4,,,,,,W1,10.0.1.10,Windows10,W2,10.0.2.10,Windows10,5004,variable_ver_log,variable_ver_log,legit_mix.ps1,curl_flood (ataque2b_curl.ps1),,netem_log_2b_4.txt
