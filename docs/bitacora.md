@@ -1910,3 +1910,91 @@ Evaluación (en las dos familias, solo comportamiento, N = 4):
 
 ### Qué NO es este prerregistro
 No cambia ninguna decisión del 07/11 ni del 09/11, no reabre N\* = 4 y no ajusta nada tras ver resultados. Si un paso falla o una cifra de control no cuadra, se para y se informa.
+
+## 2026-11-19 — Resultados del punto 1 del prerregistro (ANÁLISIS POSTERIOR): tamaño de los paquetes y conjuntos de comportamiento separados
+
+Ejecutado según el prerregistro del commit 6c499ed, hecho antes de ejecutar nada. Código: `src/validation/tabla_paquetes_p1.py` (i), `src/validation/analisis_p1.py` (ii) y `src/ml/arff_fase2.py` (conjuntos de comportamiento generalizados). Salidas en `results/def_loo_p1/`. `results/def_loo/`, su caché y los ARFF del 09/11 no se han tocado (los seis SHA-256 de `results/def_loo/*.csv` siguen siendo los del 09/11). Es un análisis POSTERIOR a los resultados de LOIC y no sustituye a los del 09/11.
+
+### Incidencias durante la ejecución (declaradas)
+1. **Primera pasada de (i) abortada por la regla de parar.** En def_3, 7 de 50.772 flujos no emparejaban con el conn.log truncado. Causa (no es un problema de los datos): el pcap tiene timestamps no monotónicos y en esos 7 flujos los paquetes 3 a 6 llevan un ts 72 ms anterior al del SYN. Yo emparejaba por el ts mínimo del flujo; Zeek fija el ts de la conexión con el primer paquete **en orden de fichero**. Corregido: se empareja por el ts del primer paquete en orden de fichero (precisión del «ts más cercano, tolerancia 1 ms» del prerregistro). Los flujos con ese desorden se cuentan en `tabla_tamano_paquetes_1a6_control.csv`: 7, todos en def_3.
+2. **Primer lanzamiento de (ii) abortado por el control previo.** El control compara con `def_loo_j48.csv` leído con pandas, que redondea el último decimal del MCC (…4022 frente a …40219). No era una diferencia de datos; se corrigió leyendo el texto exacto y se relanzó.
+3. **Control del código generalizado:** el comportamiento de cuatro atributos en N = 3 y 4 reproduce byte a byte los ARFF del 09/11 y la matriz y el MCC de `def_loo_j48.csv` (`CONTROL OK` en el log).
+
+### (i) Tamaño de los paquetes 1 a 6 (TCP, def_1–def_8)
+Fichero: `tabla_tamano_paquetes_1a6.csv/.md` (y la versión por ejecución). Control: 408.813 flujos de ataque y 18.886 legítimos, los mismos totales que el etiquetado; 12 conexiones `sin_datos` y 2 `otro` (ICMPv6, una en def_2 y otra en def_5) fuera de la tabla. Resumen (longitud IP / carga TCP, en bytes):
+- Paquetes 1 y 2 (SYN y SYN-ACK): 52 / 0 en las dos clases.
+- **Petición de ataque** (origen→respuesta): carga de 130, 131, 137 o 138 B (mediana 131); en 9.141 de 408.813 flujos (el 2,2 %) el paquete 4 ya es del servidor porque la petición viaja en el paquete 3 (ip.len hasta 178).
+- **Petición legítima:** carga de 75, 81, 84, 85, 88, 89 o 90 B (mediana 85); longitud IP hasta 130. En 27 de 18.886 flujos el paquete 4 ya es del servidor.
+- **Respuesta:** el ataque recibe siempre 238 B de carga (HEAD, sin cuerpo); el legítimo, de 37 a 491 B (11 valores distintos en el paquete 6).
+- Las dos clases quedan separadas en tamaño de petición (130–138 B frente a 75–90 B) y en tamaño de respuesta (238 B exactos frente a 37–491 B).
+
+### (ii) LOO con comportamiento separado (J48, unión 1:1, semilla 42, N = 1–15 y «completo»)
+N\* (menor N con límite inferior del IC95 del comportamiento ≥ 0,90 y límite superior del contexto < 0,10 para él y todos los siguientes). Coinciden las tres variantes (a), (b), (c):
+
+| conjunto | N\* | límite superior del contexto (a / b / c) |
+|---|---|---|
+| {orig_bytes} | **4** | 0,023 / 0,057 / 0,060 |
+| {resp_bytes, orig_pkts, resp_pkts} | **7** | 0,023 / 0,057 / 0,060 |
+
+MCC medio [IC95], variante (a): {orig_bytes} 0,176 [0,167; 0,185] en N = 3 y 1,000 [1,000; 1,000] desde N = 4 (0,999 [0,999; 1,000] en N = 8); {resto} 0,000 hasta N = 3, 0,093 [0,083; 0,103] en N = 4, 0,495 en N = 5, 0,584 en N = 6 y 1,000 desde N = 7 (tabla completa en `p1_tabla_mcc_por_n`). {orig_bytes} reproduce el comportamiento de cuatro atributos del 09/11 (N\* = 4) salvo en N = 8; {resto} necesita tres paquetes más.
+
+**Árbol por pliegue** (J48 reentrenado con los mismos ARFF en el N\* de (a); la matriz coincide con la del LOO en los 16 casos):
+- {orig_bytes}, N = 4: en los 8 pliegues, una sola división `orig_bytes <= 90` → BENIGN, `> 90` → DDoS, 2 hojas.
+- {resto}, N = 7: en los 8 pliegues, una sola división `resp_bytes <= 238` → DDoS, `> 238` → BENIGN, 2 hojas. `orig_pkts` y `resp_pkts` no entran en el árbol.
+
+Lectura, que es descriptiva y no un resultado nuevo: con las cabeceras HTTP actuales, el tamaño de la petición (131–138 B frente a 75–90 B) o el de la respuesta (238 B de un `HEAD` sin cuerpo frente a una respuesta `GET` con cuerpo) bastan por sí solos para separar las clases.
+
+### Recuentos para la memoria (punto 4)
+Fuente: `prueba_fase1/ejecuciones_fase2.csv` (16 filas), la bitácora y los `conn.log` de Zeek; detalle en `recuentos_ejecuciones.csv`.
+
+| concepto | recuento |
+|---|---|
+| Ejecuciones con captura registrada | 16 |
+| Pilotos descartados (piloto 1) | 2 con captura registrada: `piloto01_v3`, descartado de forma explícita en la bitácora (07/11), y `piloto01_v2` (172 conexiones), anterior al rediseño. La bitácora habla de «4º intento» al rediseñar, es decir, un intento anterior sin captura registrada (no verificable) |
+| Pilotos válidos (`piloto_v4` a `piloto_v9`) | 6: v4–v6 con netem por minuto (evidencia del cambio a 15 s, fuera de la evaluación) y v7–v9 con netem cada 15 s (piloto superado el 08/11) |
+| Definitivas (`def_1` a `def_8`) | 8 |
+| Intentos descartados de las definitivas | 6: def_1 ×3, def_2 ×1, def_3 ×1, def_5 ×1, todos por fallo técnico u error de operación y repetidos con la misma semilla y el mismo atacante |
+| Conexiones totales (conn.log de Zeek, todas las clases y protocolos) | 831.701: definitivas 427.713, pilotos válidos 315.176, pilotos descartados 88.812 |
+| Conexiones por clase en las definitivas | ataque 408.813, legítimo 18.886, `sin_datos` 12, `otro` 2 |
+| Capturas con SHA-256 | 16 de 16. Hoy se han recalculado los 16 y coinciden con `ejecuciones_fase2.csv` |
+
+**Commits de prerregistro (criterio: el mensaje del commit lleva «prerregistro»), 6 en total:**
+
+| hash | fecha | mensaje |
+|---|---|---|
+| dc43a6d | 2026-11-03 15:28 | Apartado 1: prerregistro (métrica, N\*, IC95 y conjuntos de atributos) |
+| 6798f92 | 2026-11-08 12:27 | Prerregistro de las 8 ejecuciones definitivas de LOIC |
+| 1daa7a5 | 2026-11-09 16:06 | Diseño del análisis definitivo (prerregistro) |
+| fa76b6f | 2026-11-09 16:06 | Prerregistro: estabilidad de N\*, RF en N\* y sensibilidad pendiente de fórmula |
+| 2b2017b | 2026-11-09 16:35 | Prerregistro: método de muestreo, cálculo del MCC y sensibilidades |
+| 6c499ed | 2026-11-19 13:23 | Prerregistro de los análisis posteriores del 19/11 (puntos 1, 2 y 3) |
+
+Con otro criterio el número cambia, y conviene decir cuál se usa en la memoria: se suman 2 commits «Registrar hash del prerregistro» (dc9cfe9 y 1d225bf, ambos del 09/11) y, si se cuentan las decisiones fijadas antes de ejecutar que no llevan esa palabra en el mensaje, c304883 (26/10, decisiones D1–D6 del barrido «antes de ejecutar nada»), 157f3c9 (07/11, regla del piloto) y 47aefe0 (07/11, luz verde a v7–v9).
+
+**Semilla de `legit_mix.ps1`: no usa.** Todas las aleatorizaciones son `Get-Random` sin `-SetSeed` (tipo de patrón, ruta, número de URLs, ráfaga y pausa). Las dos copias (`prueba_fase1/` y `lab/clients/`) son idénticas. El tráfico legítimo no es reproducible entre ejecuciones; lo único con semilla es netem (2001–2008) y el muestreo 1:1 (42). Es coherente con que el contador de invocaciones del script varíe entre 2.309 y 2.505.
+
+**SHA-256** de las salidas (en `results/def_loo_p1/`, saltos de línea LF; los árboles en texto de `arboles/` quedan cubiertos por `p1_arboles_*.csv`):
+
+| fichero | SHA-256 |
+|---|---|
+| control_comportamiento_n3_n4.csv | c1496aa4330a0a30dc8f70bbce75c558d6a922922199983c9a85bdba2a305419 |
+| p1_arboles_comportamiento_orig_bytes_n4.csv | 7704b9386267aa996e1639cceebb3dade93a62757cc7bdfee302c0d75e8cd1c9 |
+| p1_arboles_comportamiento_resto_n7.csv | e0894614c764eb797d7d15481c2844a01b901fc6bdcb3ae68729fa763d2ca355 |
+| p1_ic95.csv | d2d6b9ad2dd893805b3cc8dbcaf87da9cdf82555c5bd49c8d5dd601b30995713 |
+| p1_loo_por_ejecucion.csv | defb6d591b48eb982cbadf94658c23d57960c86b547c903279266e9e489d31fe |
+| p1_loo_union.csv | ea9492760a2b55fa776f1fa72010e6ed9d0628586de661332bfa31cba0ebe569 |
+| p1_nstar.csv | 6cf027cdb98f4c904fc80b4a290ccae6f6672e4b7a87939326484f322ad0e79c |
+| p1_tabla_arboles.csv | 22f9fb3af178bbd9b15f41cf70dfeeacda2aed32cf9f01fdb0a602f64821ee49 |
+| p1_tabla_mcc_por_n.csv | 0de22133ae2b31bb08e92145148dd212a340b18061e102d7107f9398ef0828b7 |
+| p1_tabla_nstar.csv | 7c9fd343918218ffb55057df82af5194e72c6089c89e9312f440f537f0974a0b |
+| p1_tamanos.csv | 517b27d9ac2f6b70d93aeef4fd418082f0cea322a85756ac5a73af6800b22c72 |
+| recuentos_ejecuciones.csv | 51d6e4c43dcc01881454aaec3dbd87f696ea2a9dc073678f9fcd3b52fe59149c |
+| tabla_tamano_paquetes_1a6.csv | 42f392f94d1360f86b06cee6e6538945d9f8236025bf02e842809794746960bb |
+| tabla_tamano_paquetes_1a6_control.csv | 105227ff2a1f7f5f8a392fe580812f790e395553395ea9c051a723cce7fdc1a7 |
+| tabla_tamano_paquetes_1a6_por_ejecucion.csv | aef5a42e95dc88e2e14498b896ba9524fe48417dbfd61ba866920c16e46a44ed |
+| p1_tabla_arboles.md | c359c6712f9109dc35cb9075e2ec631c0e332cd87bddec1ce2b9d8e25c75b630 |
+| p1_tabla_mcc_por_n.md | d9ed1e850d2826357ab55ac9f622d3a7869342d24a201538e61218a2a601ed63 |
+| p1_tabla_nstar.md | 8e4339de1d68eacf9e860ca71dddfc34b909732f634058800313b6565183fb26 |
+| tabla_tamano_paquetes_1a6.md | ef79709f692b47b0057df386a7e4d116836d4cdb08e728f9b5acbc2aea68cb0a |
+| tabla_tamano_paquetes_1a6_por_ejecucion.md | 27a6bba870f5fd39f5c455d0a133abd71809a97bffac04992910ec13bfbdc4db |
+| log_analisis_p1.txt | 80f0f48601a47ba007776f669e4a509ceae68ee09c8a8aa9be240d75712b2609 |

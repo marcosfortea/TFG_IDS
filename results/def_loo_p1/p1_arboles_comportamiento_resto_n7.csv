@@ -1,0 +1,9 @@
+conjunto,N,pliegue,ejecucion_test,atributo_raiz,umbral_raiz,hojas,divisiones,TP,FN,FP,TN
+comportamiento_resto,7,1,def_1,resp_bytes,238,2,resp_bytes 238,2235,0,0,2235
+comportamiento_resto,7,2,def_2,resp_bytes,238,2,resp_bytes 238,2301,0,0,2301
+comportamiento_resto,7,3,def_3,resp_bytes,238,2,resp_bytes 238,2331,0,0,2331
+comportamiento_resto,7,4,def_4,resp_bytes,238,2,resp_bytes 238,2440,0,0,2440
+comportamiento_resto,7,5,def_5,resp_bytes,238,2,resp_bytes 238,2418,0,0,2418
+comportamiento_resto,7,6,def_6,resp_bytes,238,2,resp_bytes 238,2294,0,0,2294
+comportamiento_resto,7,7,def_7,resp_bytes,238,2,resp_bytes 238,2481,0,0,2481
+comportamiento_resto,7,8,def_8,resp_bytes,238,2,resp_bytes 238,2386,0,0,2386

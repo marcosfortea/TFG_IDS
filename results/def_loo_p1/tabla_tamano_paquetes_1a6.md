@@ -1,0 +1,19 @@
+| clase | k | sentido | paquetes | ip_min | ip_mediana | ip_max | ip_distintos | carga_min | carga_mediana | carga_max | carga_distintos |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ataque | 1 | origen→respuesta | 408813 | 52 | 52,0 | 52 | 1 | 0 | 0,0 | 0 | 1 |
+| ataque | 2 | respuesta→origen | 408813 | 52 | 52,0 | 52 | 1 | 0 | 0,0 | 0 | 1 |
+| ataque | 3 | origen→respuesta | 408813 | 40 | 40,0 | 178 | 5 | 0 | 0,0 | 138 | 5 |
+| ataque | 4 | origen→respuesta | 399672 | 40 | 171,0 | 178 | 5 | 0 | 131,0 | 138 | 5 |
+| ataque | 4 | respuesta→origen | 9141 | 40 | 40,0 | 278 | 2 | 0 | 0,0 | 238 | 2 |
+| ataque | 5 | origen→respuesta | 162205 | 40 | 40,0 | 40 | 1 | 0 | 0,0 | 0 | 1 |
+| ataque | 5 | respuesta→origen | 246608 | 40 | 40,0 | 278 | 2 | 0 | 0,0 | 238 | 2 |
+| ataque | 6 | origen→respuesta | 57061 | 40 | 40,0 | 40 | 1 | 0 | 0,0 | 0 | 1 |
+| ataque | 6 | respuesta→origen | 351752 | 40 | 278,0 | 278 | 3 | 0 | 238,0 | 238 | 2 |
+| legitimo | 1 | origen→respuesta | 18886 | 52 | 52,0 | 52 | 1 | 0 | 0,0 | 0 | 1 |
+| legitimo | 2 | respuesta→origen | 18886 | 52 | 52,0 | 52 | 1 | 0 | 0,0 | 0 | 1 |
+| legitimo | 3 | origen→respuesta | 18886 | 40 | 40,0 | 130 | 8 | 0 | 0,0 | 90 | 8 |
+| legitimo | 4 | origen→respuesta | 18859 | 40 | 125,0 | 130 | 8 | 0 | 85,0 | 90 | 8 |
+| legitimo | 4 | respuesta→origen | 27 | 40 | 40,0 | 40 | 1 | 0 | 0,0 | 0 | 1 |
+| legitimo | 5 | origen→respuesta | 1 | 40 | 40,0 | 40 | 1 | 0 | 0,0 | 0 | 1 |
+| legitimo | 5 | respuesta→origen | 18885 | 40 | 40,0 | 289 | 5 | 0 | 0,0 | 249 | 5 |
+| legitimo | 6 | respuesta→origen | 18886 | 77 | 278,0 | 531 | 11 | 37 | 238,0 | 491 | 11 |

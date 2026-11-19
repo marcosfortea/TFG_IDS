@@ -11,6 +11,13 @@ from src.ml.weka_schema import DOMINIO_CLASE, DOMINIO_CONN_STATE, DOMINIO_PROTO,
 
 ATRIBUTOS_CONTEXTO_8 = ["proto", "service", "conn_state", "duration"]
 ATRIBUTOS_COMPORTAMIENTO = ["orig_bytes", "resp_bytes", "orig_pkts", "resp_pkts"]
+# "comportamiento" es el del prerregistro del 09/11; los otros dos son del analisis posterior del 19/11
+# (punto 1 del prerregistro): orig_bytes solo, y los otros tres atributos.
+CONJUNTOS_COMPORTAMIENTO = {
+    "comportamiento": ATRIBUTOS_COMPORTAMIENTO,
+    "comportamiento_orig_bytes": ["orig_bytes"],
+    "comportamiento_resto": ["resp_bytes", "orig_pkts", "resp_pkts"],
+}
 MAPA_CLASE = {"legitimo": "BENIGN", "ataque": "DDoS"}
 
 
@@ -28,8 +35,8 @@ def arff_fase2(df_muestreado, ruta_arff, relacion="piloto_v4_contexto8", conjunt
     (columnas de Zeek + "clase" con "legitimo"/"ataque"). Devuelve un resumen:
     filas totales, por clase y cuantas tenian "service" vacio/NaN (mapeado a
     "none", no "other"; 0 en comportamiento)."""
-    if conjunto == "comportamiento":
-        return _arff_comportamiento(df_muestreado, ruta_arff, relacion)
+    if conjunto in CONJUNTOS_COMPORTAMIENTO:
+        return _arff_comportamiento(df_muestreado, ruta_arff, relacion, CONJUNTOS_COMPORTAMIENTO[conjunto])
     if conjunto != "contexto":
         raise ValueError(f"conjunto desconocido: {conjunto}")
     df = df_muestreado[[*ATRIBUTOS_CONTEXTO_8, "clase"]].copy()
@@ -68,9 +75,9 @@ def arff_fase2(df_muestreado, ruta_arff, relacion="piloto_v4_contexto8", conjunt
     return {"filas": len(df), "por_clase": df["class"].value_counts().to_dict(), "service_vacio": int(vacio.sum())}
 
 
-def _arff_comportamiento(df_muestreado, ruta_arff, relacion):
-    df = df_muestreado[[*ATRIBUTOS_COMPORTAMIENTO, "clase"]].copy()
-    for c in ATRIBUTOS_COMPORTAMIENTO:
+def _arff_comportamiento(df_muestreado, ruta_arff, relacion, atributos):
+    df = df_muestreado[[*atributos, "clase"]].copy()
+    for c in atributos:
         df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
     df["class"] = df["clase"].map(MAPA_CLASE)
     df = df.drop(columns="clase")
@@ -81,7 +88,7 @@ def _arff_comportamiento(df_muestreado, ruta_arff, relacion):
     os.makedirs(os.path.dirname(ruta_arff) or ".", exist_ok=True)
     with open(ruta_arff, "w", encoding="utf-8", newline="\n") as f:
         f.write(f"@relation {relacion}\n\n")
-        for c in ATRIBUTOS_COMPORTAMIENTO:
+        for c in atributos:
             f.write(f"@attribute {c} numeric\n")
         f.write("@attribute class {" + ",".join(DOMINIO_CLASE) + "}\n")
         f.write("\n@data\n")

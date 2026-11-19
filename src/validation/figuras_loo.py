@@ -35,12 +35,12 @@ def ic(media, inf, sup):
     return f"{c(media)} [{c(inf)}; {c(sup)}]"
 
 
-def escribir_tabla(nombre, df):
+def escribir_tabla(nombre, df, directorio=TAB):
     """CSV (separador ';' porque la coma es el decimal) y Markdown, LF."""
-    df.to_csv(f"{TAB}/{nombre}.csv", sep=";", index=False, encoding="utf-8", lineterminator="\n")
+    df.to_csv(f"{directorio}/{nombre}.csv", sep=";", index=False, encoding="utf-8", lineterminator="\n")
     filas = ["| " + " | ".join(df.columns) + " |", "|" + "|".join("---" for _ in df.columns) + "|"]
     filas += ["| " + " | ".join(str(v) for v in r) + " |" for r in df.itertuples(index=False)]
-    with open(f"{TAB}/{nombre}.md", "w", encoding="utf-8", newline="\n") as f:
+    with open(f"{directorio}/{nombre}.md", "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(filas) + "\n")
 
 

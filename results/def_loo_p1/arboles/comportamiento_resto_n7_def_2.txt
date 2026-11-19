@@ -1,0 +1,8 @@
+------------------
+
+resp_bytes <= 238: DDoS (16585.0)
+resp_bytes > 238: BENIGN (16585.0)
+
+Number of Leaves  : 	2
+
+Size of the tree : 	3
