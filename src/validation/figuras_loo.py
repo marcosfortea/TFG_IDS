@@ -27,7 +27,8 @@ DATOS_B = f"{FIG}/fig_orig_bytes_n4_EXPLORATORIO_datos.csv"
 def c(x, dec=3):
     """Numero con coma decimal; sin '-0,000'."""
     s = f"{round(float(x), dec):.{dec}f}"
-    return (s[1:] if s.startswith("-") and float(s) == 0 else s).replace(".", ",")
+    s = s[1:] if s.startswith("-") and float(s) == 0 else s
+    return s.replace(".", ",").replace("-", "−")  # coma decimal y signo menos tipografico
 
 
 def ic(media, inf, sup):
@@ -75,32 +76,66 @@ def comprobar(d):
     print("controles OK: N*=4 x3; sup contexto", sup, "; comp N=3", r("comportamiento", "3"), "; ctx N>=3", r("contexto", "3"))
 
 
-def fig_a(d):
+def serie_escenario(d):
     p = principal(d)
-    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    return {conj: {n: tuple(p.loc[(conj, n)][["media", "ic95_inf", "ic95_sup"]]) for n in NS}
+            for conj in ("comportamiento", "contexto")}
+
+
+def serie_cicids():
+    """CICIDS2017 (results/apartado1): J48, 10x10, comportamiento y contexto_8, IC95 corregido."""
+    m = pd.read_csv("results/apartado1/c_modelos_por_n.csv", dtype={"n": str})
+    m = m[m.clasificador == "j48"]
+    return {conj: {r.n: (r.mcc_media, r.mcc_ic_inf, r.mcc_ic_sup) for r in m[m.conjunto == nombre].itertuples()}
+            for conj, nombre in (("comportamiento", "comportamiento"), ("contexto", "contexto_8"))}
+
+
+def panel_mcc(ax, serie, nstar=None, titulo=None, ylabel=True):
+    """MCC medio frente a N con barras de IC95; mismo estilo en todos los paneles."""
     x = list(range(1, 16)) + [17]  # hueco antes de «completo»
     for conj, dx, mk, ls, fc, etq in (("comportamiento", -0.12, "o", "-", "black", "Comportamiento"),
                                       ("contexto", 0.12, "s", "--", "white", "Contexto")):
-        f = p.loc[conj].loc[NS]
-        ax.errorbar([i + dx for i in x], f["media"], yerr=[f["media"] - f["ic95_inf"], f["ic95_sup"] - f["media"]],
+        f = [serie[conj][n] for n in NS]
+        media = [v[0] for v in f]
+        ax.errorbar([i + dx for i in x], media, yerr=[[v[0] - v[1] for v in f], [v[2] - v[0] for v in f]],
                     color="black", marker=mk, mfc=fc, mec="black", ls=ls, lw=1.2, ms=5, capsize=3, elinewidth=0.9,
                     label=etq)
     ax.axhline(0.90, color="dimgray", ls=":", lw=1.2)
     ax.axhline(0.10, color="dimgray", ls="-.", lw=1.2)
     ax.text(17.6, 0.90, "0,90", va="bottom", ha="right", fontsize=9, color="dimgray")
     ax.text(17.6, 0.10, "0,10", va="bottom", ha="right", fontsize=9, color="dimgray")
-    ax.axvline(4, color="gray", ls="--", lw=0.8)
-    ax.annotate("N* = 4", xy=(4, 0.5), xytext=(4.25, 0.5), fontsize=10, va="center")
-    ax.set_xticks(x, [ETIQUETA_N[n] for n in NS])
+    if nstar is not None:
+        ax.axvline(nstar, color="gray", ls="--", lw=0.8)
+        ax.annotate(f"N* = {nstar}", xy=(nstar, 0.5), xytext=(nstar + 0.25, 0.5), fontsize=10, va="center")
+    ax.set_xticks(x, [ETIQUETA_N[n] for n in NS], fontsize=8)
     ax.set_xlim(0.4, 17.7)
-    ax.set_ylim(-0.25, 1.08)
+    ax.set_ylim(-0.2, 1.05)
+    ax.set_yticks([-0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: c(v, 1)))
     ax.set_xlabel("Paquetes por flujo (N)")
-    ax.set_ylabel("MCC medio (IC95 %, t de Student con 7 g. l.)")
-    ax.legend(loc="center right", frameon=True)
+    if ylabel:
+        ax.set_ylabel("MCC medio")
+    if titulo:
+        ax.set_title(titulo, fontsize=10)
     ax.grid(axis="y", alpha=0.25)
+
+
+def fig_a(d):
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    panel_mcc(ax, serie_escenario(d), nstar=4)
+    ax.legend(loc="center right", frameon=True)
     fig.tight_layout()
     guardar(fig, "fig_mcc_por_n")
+
+
+def fig_dos_paneles(d):
+    """Figura para 6.1-6.2: CICIDS2017 y escenario, mismo estilo y mismo eje Y."""
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.5, 4.6), sharey=True)
+    panel_mcc(a1, serie_cicids(), titulo="CICIDS2017 (validación cruzada 10×10, IC95 corregido)")
+    panel_mcc(a2, serie_escenario(d), nstar=4, titulo="Escenario (leave-one-execution-out, IC95 con t(7))", ylabel=False)
+    a2.legend(loc="center right", frameon=True)
+    fig.tight_layout()
+    guardar(fig, "fig_mcc_por_n_dos_paneles")
 
 
 def fig_b():
@@ -203,6 +238,7 @@ if __name__ == "__main__":
     d = leer()
     comprobar(d)
     fig_a(d)
+    fig_dos_paneles(d)
     tablas(d)
     fig_b()
     print("hecho")

@@ -1847,3 +1847,27 @@ Generadas por `src/validation/figuras_loo.py` (`python -m src.validation.figuras
 | tablas/tabla_rf.md | f13a88d69de728d6a4fc70653f3bcc5e9af0796894f1f11e8db97af7c9fb1d9d |
 | tablas/tabla_tamanos.csv | 30f22f5077ee8ffb8091be195ab312a3f752b5571c465539fa31c0be429a04d3 |
 | tablas/tabla_tamanos.md | 79f90ae3e1726589756d245dfb252804b69d33be37660eae995d908c0f17ad84 |
+
+## 2026-11-19 — Retoques de las figuras y tablas del 14/11, e imagen de dos paneles (CICIDS2017 y escenario)
+
+Solo presentación; los datos no cambian (los seis SHA-256 de `results/def_loo/*.csv` siguen siendo los de la congelación del 09/11).
+
+- **Signo menos tipográfico (−, U+2212)** en las tablas y en el eje Y de las figuras, en lugar del guion.
+- **Eje Y de `fig_mcc_por_n`:** etiqueta corta («MCC medio»; el tipo de IC pasa al título de cada panel o al pie de figura), rango de −0,2 a 1,05 con marcas cada 0,2.
+- **`requirements.txt`:** añadidos `matplotlib==3.11.2` y sus dependencias (`contourpy`, `cycler`, `fonttools`, `kiwisolver`, `packaging`, `pillow`, `pyparsing`). El fichero sigue en UTF-16 con BOM y CRLF.
+- **Figura nueva `fig_mcc_por_n_dos_paneles`** (para 6.1–6.2): MCC de comportamiento y de contexto frente a N, con los umbrales 0,90 y 0,10 y el mismo estilo y eje Y en los dos paneles. Panel izquierdo: CICIDS2017 (`results/apartado1/c_modelos_por_n.csv`, J48, validación cruzada 10×10, contexto de 8 atributos, IC95 corregido). Panel derecho: escenario (`def_ic95.csv`, método principal, IC t(7)), con N\* = 4. En CICIDS2017 no hay N\* definido, así que no se marca.
+
+Ficheros que cambian (los demás de la entrada del 14/11 no cambian de hash):
+
+| fichero | SHA-256 |
+|---|---|
+| figuras/fig_mcc_por_n.png | c56cb8f7699b74dbb22f4cde9a918e01af4ed6f5053f91048308d2d953ad4527 |
+| figuras/fig_mcc_por_n.pdf | d4699b0e18c31f5bd5890cf4af27117e7290d7b49bc94c83a8097ea086920dc1 |
+| figuras/fig_mcc_por_n_dos_paneles.png | ee38b7ff1733e37f39462137a4aab1ffe9f6d421aca166d5f8edebef7ca97560 |
+| figuras/fig_mcc_por_n_dos_paneles.pdf | c26a6296567ea8bec533fb267499fde0fd6c2a9b009905496e602ec5b75852f2 |
+| tablas/tabla_mcc_por_n.csv | 89c37413d4f1eaf66309366090ca556a621e39f170264bc60b76b0682abea6f5 |
+| tablas/tabla_mcc_por_n.md | 5f466ec9e79043baf1f2b9559bba38b93ccb931acc176c40fa74237a9e5b5a34 |
+| tablas/tabla_pliegues.csv | 2fd06353c15df7da5d854855cce256aea7b32702dc8211ca353e81bdb2ef5914 |
+| tablas/tabla_pliegues.md | 41c3e986ea42e508d81dc6cc8977a4dec2f2428b9de7c50829407aa1793d6173 |
+| tablas/tabla_rf.csv | a7a37f38e89ce0ced2a79b9ab0f54198583b63ef43117bc198984868c4b202c1 |
+| tablas/tabla_rf.md | 238e38823e6df76312b7dcc73877ea38be7f2377598c97370a73f7c4e6283931 |
