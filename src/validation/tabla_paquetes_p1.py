@@ -24,21 +24,24 @@ from src.validation.piloto_contexto_n import EJECUCIONES, contexto_de_ejecucion
 from src.validation.validate_truncator import repo_en_wsl
 
 SALIDA = "results/def_loo_p1"
-DIR_TSHARK = "data/tshark_n6"  # CSV intermedios, sin git
+def dir_tshark(n):
+    return f"data/tshark_n{n}"  # CSV intermedios, sin git
+
+
 CAMPOS = ["frame.number", "frame.time_epoch", "ip.src", "ip.dst", "tcp.srcport", "tcp.dstport", "ip.len", "tcp.len", "tcp.stream"]
 TOLERANCIA_S = 0.001
 
 
-def occ_ficheros(e):
-    return sorted(glob.glob(f"data/truncados/{e}_n6_occ*.pcap"), key=lambda f: int(re.search(r"occ(\d+)", f).group(1)))
+def occ_ficheros(e, n=6):
+    return sorted(glob.glob(f"data/truncados/{e}_n{n}_occ*.pcap"), key=lambda f: int(re.search(r"occ(\d+)", f).group(1)))
 
 
-def correr_tshark(e):
-    os.makedirs(DIR_TSHARK, exist_ok=True)
+def correr_tshark(e, n=6):
+    os.makedirs(dir_tshark(n), exist_ok=True)
     repo = repo_en_wsl()
     campos = " ".join(f"-e {c}" for c in CAMPOS)
     orden = "".join(f"tshark -r {repo}/{f.replace(chr(92), '/')} -Y tcp -T fields -E separator=, {campos} "
-                    f"> {repo}/{DIR_TSHARK}/{e}_occ{j}.csv\n" for j, f in enumerate(occ_ficheros(e), start=1))
+                    f"> {repo}/{dir_tshark(n)}/{e}_occ{j}.csv\n" for j, f in enumerate(occ_ficheros(e, n), start=1))
     subprocess.run(["wsl", "-d", "Ubuntu", "bash", "-s"], input=orden.encode(), check=True)
 
 
@@ -47,19 +50,19 @@ def clave(ip1, p1, ip2, p2):
     return a + "|" + b if a < b else b + "|" + a
 
 
-def paquetes_de(e):
-    """Paquetes TCP (k <= 6) de la ejecucion e con clase, sentido, longitud IP y carga TCP."""
+def paquetes_de(e, n=6):
+    """Paquetes TCP (k <= n) de la ejecucion e con clase, sentido, longitud IP y carga TCP."""
     cfg = EJECUCIONES[e]
     ref = label_fase2(read_conn_log(cfg["conn_log_ref"]), atacante_ip=cfg["atacante_ip"], legitimo_ip=cfg["legitimo_ip"])
-    conn = contexto_de_ejecucion(e, 6, ref, reutilizar=True)
+    conn = contexto_de_ejecucion(e, n, ref, reutilizar=True)
     n_no_tcp = int((conn["proto"] != "tcp").sum())
     conn = conn[conn["proto"] == "tcp"].copy()
     conn["ts"] = pd.to_numeric(conn["ts"])
     conn["clave"] = [clave(a, b, c, d) for a, b, c, d in zip(conn["id.orig_h"], conn["id.orig_p"], conn["id.resp_h"], conn["id.resp_p"])]
 
     trozos = []
-    for j in range(1, len(occ_ficheros(e)) + 1):
-        t = pd.read_csv(f"{DIR_TSHARK}/{e}_occ{j}.csv", header=None, names=CAMPOS)
+    for j in range(1, len(occ_ficheros(e, n)) + 1):
+        t = pd.read_csv(f"{dir_tshark(n)}/{e}_occ{j}.csv", header=None, names=CAMPOS)
         t["occ"] = j
         trozos.append(t)
     p = pd.concat(trozos, ignore_index=True)
@@ -67,8 +70,8 @@ def paquetes_de(e):
         raise RuntimeError(f"{e}: paquetes TCP sin ip.src (IPv6?)")
     p = p.sort_values(["occ", "tcp.stream", "frame.number"]).reset_index(drop=True)
     p["k"] = p.groupby(["occ", "tcp.stream"]).cumcount() + 1
-    if p["k"].max() > 6:
-        raise RuntimeError(f"{e}: hay flujos con mas de 6 paquetes en los pcaps n6")
+    if p["k"].max() > n:
+        raise RuntimeError(f"{e}: hay flujos con mas de {n} paquetes en los pcaps n{n}")
     p["clave"] = [clave(a, b, c, d) for a, b, c, d in zip(p["ip.src"], p["tcp.srcport"], p["ip.dst"], p["tcp.dstport"])]
 
     # ts de la conexion = el del PRIMER paquete en orden de fichero (como Zeek), no el minimo: el pcap tiene
@@ -86,7 +89,8 @@ def paquetes_de(e):
     es_origen = (p["ip.src"] == p["id.orig_h"]) & (p["tcp.srcport"] == p["id.orig_p"])
     p["sentido"] = es_origen.map({True: "origen→respuesta", False: "respuesta→origen"})
     p["ejecucion"] = e
-    return p[["ejecucion", "clase", "k", "sentido", "ip.len", "tcp.len"]], {"flujos": len(emp), "no_tcp": n_no_tcp,
+    p["flujo"] = p["occ"].astype(str) + "-" + p["tcp.stream"].astype(str)
+    return p[["ejecucion", "flujo", "clase", "k", "sentido", "ip.len", "tcp.len"]], {"flujos": len(emp), "no_tcp": n_no_tcp,
                                                                           "clases": emp["clase"].value_counts().to_dict(),
                                                                           "ts_no_monotono": no_monotono}
 

@@ -1998,3 +1998,61 @@ Con otro criterio el número cambia, y conviene decir cuál se usa en la memoria
 | tabla_tamano_paquetes_1a6.md | ef79709f692b47b0057df386a7e4d116836d4cdb08e728f9b5acbc2aea68cb0a |
 | tabla_tamano_paquetes_1a6_por_ejecucion.md | 27a6bba870f5fd39f5c455d0a133abd71809a97bffac04992910ec13bfbdc4db |
 | log_analisis_p1.txt | 80f0f48601a47ba007776f669e4a509ceae68ee09c8a8aa9be240d75712b2609 |
+
+## 2026-11-19 — EXPLORATORIO POSTERIOR: por qué N\* = 7 sin `orig_bytes` (decisión de Dirección, 19/11)
+
+Análisis descriptivo sobre los datos que ya existen (def_1–def_8, pcaps truncados a N = 8 y tshark 3.6.2, sin leer la carga útil). **No forma parte del prerregistro, es posterior a los resultados y no cambia ningún resultado.** Código: `src/validation/secuencias_p1.py` (reutiliza `tabla_paquetes_p1.py`, ahora parametrizado por N). Salidas en `results/def_loo_p1/exploratorio_n7/`. Mismos controles que el punto 1: 408.813 flujos de ataque y 18.886 legítimos emparejados 1:1 con el conn.log.
+
+### a) Secuencias más frecuentes de los paquetes 1 a 8 (C = cliente/origen, S = servidor/respuesta, número = carga TCP en bytes)
+
+| clase | rango | secuencia | flujos | % |
+|---|---|---|---|---|
+| ataque | 1 | C0 S0 C0 C137 S0 S238 C0 S0 | 71.592 | 17,5 |
+| ataque | 2 | C0 S0 C0 C130 S0 S238 C0 S0 | 71.561 | 17,5 |
+| ataque | 3 | C0 S0 C0 C130 C0 S0 S238 S0 | 62.189 | 15,2 |
+| ataque | 4 | C0 S0 C0 C137 C0 S0 S238 S0 | 61.868 | 15,1 |
+| ataque | 5 | C0 S0 C0 C137 S0 C0 S238 S0 | 20.214 | 4,9 |
+| ataque | suma de las 5 | (86 secuencias distintas en total) | 287.424 | 70,3 |
+| legítimo | 1 | C0 S0 C0 C84 S0 S235 S76 C0 | 2.731 | 14,5 |
+| legítimo | 2 | C0 S0 C0 C85 S0 S243 S37 C0 | 2.727 | 14,4 |
+| legítimo | 3 | C0 S0 C0 C89 S0 S238 S402 C0 | 2.717 | 14,4 |
+| legítimo | 4 | C0 S0 C0 C75 S0 S238 S491 C0 | 2.685 | 14,2 |
+| legítimo | 5 | C0 S0 C0 C81 S0 S249 S43 C0 | 2.678 | 14,2 |
+| legítimo | suma de las 5 | (34 secuencias distintas en total) | 13.538 | 71,7 |
+
+Fichero: `sec_paquetes_1a8_top5_por_clase.csv/.md`. Tras el SYN, el SYN-ACK y el ACK, los dos extremos hacen lo mismo: la petición del cliente y su ACK del servidor. La diferencia está en la respuesta: el ataque (`HEAD`) recibe **un** paquete de datos con 238 B; el legítimo (`GET`) recibe **dos**: primero un paquete de cabeceras (235 a 249 B) y después otro con el cuerpo (37 a 491 B).
+
+### b) MCC por N de {resp_bytes, orig_pkts, resp_pkts}, método principal (unión + IC t(7))
+
+| N | MCC medio [IC95] | desviación típica |
+|---|---|---|
+| 4 | 0,093 [0,083; 0,103] | 0,012 |
+| 5 | 0,495 [0,487; 0,504] | 0,010 |
+| 6 | 0,584 [0,579; 0,590] | 0,007 |
+| 7 | 1,000 [1,000; 1,000] | 0,000 |
+| 8 | 1,000 [1,000; 1,000] | 0,000 |
+
+(Fichero `resto_mcc_n4_a_8.csv/.md`, tomado de `p1_ic95.csv`.)
+
+### c) ¿Cabeceras y cuerpo en paquetes distintos? ¿En qué posición llega el cuerpo?
+**Sí.** En los pcaps de las 8 ejecuciones, capturados en la interfaz del servidor, el servidor nginx envía en el legítimo las cabeceras y el cuerpo en **dos paquetes TCP distintos** (fichero `datos_servidor_por_clase.csv/.md` y `datos_servidor_posiciones.csv`):
+- **Cabeceras:** primer paquete con datos del servidor, carga de 235, 238, 243 o 249 B, en la posición 6 de la conexión en 18.860 de los 18.886 flujos legítimos (en los otros 26, en la 5).
+- **Cuerpo:** segundo paquete con datos del servidor, de 37, 43, 76, 376, 380, 402 o 491 B, en la **posición 7** en 18.860 de 18.886 (en los otros 26, en la 6). Esos siete tamaños son exactamente los de los siete ficheros de `lab/nginx/site/` (`datos.json` 37, `app.js` 43, `style.css` 76, `contacto.html` 376, `documentos.html` 380, `productos.html` 402, `index.html` 491).
+- Un tercer paquete con datos aparece solo en 4 flujos legítimos.
+- **Ataque (`HEAD`, sin cuerpo):** un único paquete con datos del servidor, de 238 B siempre, en la posición 6 (47,1 %), 7 (50,9 %), 5 (1,0 %), 4 (0,4 %) u 8 (0,6 %), según se intercale el ACK del servidor.
+
+**Lectura.** Con N ≤ 6 el `resp_bytes` de un flujo legítimo solo contiene las cabeceras (≈238 B), que se parecen a la respuesta del ataque (238 B), y los flujos de ataque con la respuesta aún por llegar tienen 0: por eso el MCC de {resto} es parcial (0,09 a 0,58). Con **N = 7** el cuerpo ya ha llegado en todos los flujos legítimos (en la posición 6 o 7) y `resp_bytes` pasa a ser la suma de cabeceras y cuerpo, siempre por encima de 238 B (p. ej. 238 + 491 = 729 B), mientras que el ataque queda en ≤ 238 B: el árbol `resp_bytes <= 238` separa las clases sin error y el MCC pasa a 1,000. Así que N\* = 7 sin `orig_bytes` es la posición del paquete de cuerpo de la respuesta legítima, y no un patrón de volumen o de paquetes. Con `orig_bytes` en el conjunto, el modelo ya separa en N = 4, porque la petición del cliente (130–138 B frente a 75–90 B) llega en el paquete 4.
+
+**Pendiente de comprobar:** no he leído la configuración de nginx de la imagen (Docker no estaba en marcha). La separación en dos paquetes sale de las capturas, no de la configuración; lo habitual en `nginx:alpine` es `sendfile on` sin `tcp_nopush`, que envía las cabeceras antes que el fichero.
+
+**SHA-256** (en `results/def_loo_p1/exploratorio_n7/`, saltos de línea LF):
+
+| fichero | SHA-256 |
+|---|---|
+| datos_servidor_por_clase.csv | a13608d04f0b363c15e45f78f6b8d2a4abd9d49698d0d0c4e02779fe053579d7 |
+| datos_servidor_posiciones.csv | 52c07665fc7273e0024d4cd3b9e137c32c844d1090baf00c3436d6588149511a |
+| resto_mcc_n4_a_8.csv | 878307857ae1b1e97509e82c9a869ee3f165fe44ee8a40f7e173f697062e7835 |
+| sec_paquetes_1a8_top5_por_clase.csv | 162981c86be968ce0723801f9d306eac375331f951c0f313cc5cbe5a9c71205c |
+| datos_servidor_por_clase.md | 77504e023e36e8a041bacf6a98b7d164b51527cda4f2abaab02754ce20875ec6 |
+| resto_mcc_n4_a_8.md | d55e83a129e92068a8e10c7497d40a91c3ff1e9c74891d63ad7dc428c1048587 |
+| sec_paquetes_1a8_top5_por_clase.md | 2fc6cab51eaa5e3a0f26e81ff8d5a736cf56c3f4db3c8096c76aaf3e66f886e1 |
