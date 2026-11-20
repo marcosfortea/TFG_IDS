@@ -2069,3 +2069,54 @@ Dirección pidió comprobar que `6c499ed` cubre los puntos 2 y 3 tal como estaba
 3. **(\*) [CONFIRMADA por Dirección, 19/11] Reunión de ejecuciones para el umbral de la tasa.** El prerregistro dice «las otras ejecuciones (dejar una fuera)» sin decir cuáles. Se fija: **principal** = las otras 11 ejecuciones del conjunto formado por def_1–def_8 y las 4 de 2b (todas usan `legit_mix.ps1` como tráfico legítimo, así que sus ventanas sin ataque son comparables); **sensibilidad** = solo las otras ejecuciones de la misma familia (7 para LOIC, 3 para 2b). Se informan las dos; la principal es la primera.
 4. **(\*) [CONFIRMADA por Dirección, 19/11] Ventana principal de la tasa.** 100 ms es la principal y 1 s la sensibilidad, como se leía en el mensaje de Dirección.
 5. **Ventanas sin ataque** (para el umbral) = ventanas enteras fuera del intervalo `ventana_real` de su ejecución; sus recuentos incluyen todos los SYN cliente→servidor de esas ventanas.
+
+## 2026-11-20 — Laboratorio: serie 2b realizada, intento descartado, alarma de arranque y descarte de 2a (hechos)
+
+Registro de lo ocurrido en el laboratorio del 20/11. Solo hechos: no se interpreta ni se ha ejecutado ningún análisis sobre los datos de 2b, a la espera de la confirmación de Dirección. Las horas son UTC (el reloj de las Windows fue igual al de la GNS3 VM).
+
+### Ejecuciones de 2b (inundación con curl frente a `legit_mix.ps1`)
+Cuatro ejecuciones válidas, con el atacante W1, W2, W2, W1 y las semillas de netem 5001 a 5004, como en el prerregistro (`6c499ed` y la aclaración `cd6c2e6`). N = 20 procesos curl. Zeek 9.0.0 (`/opt/zeek/bin/zeek -C -r`) sobre el pcap completo, etiquetado por papel de nodo con `label_fase2` como en def_1–def_8 (`src/validation/resumen_2b.py`; salida en `results/ataque2b/`). Cada `netem_log` contiene una sola semilla, la prerregistrada, y 50 a 52 sorteos por interfaz.
+
+| ejecución | atacante | semilla | primer paquete | ventana real (primera y última conexión del atacante) | ataque | legítimo | `sin_datos` | `otro` |
+|---|---|---|---|---|---|---|---|---|
+| 2b_1 | W1 (10.0.1.10) | 5001 | 11:44:18.018 | 11:46:50.943 – 11:54:12.373 | 26.741 | 2.259 | 0 | 0 |
+| 2b_2 | W2 (10.0.2.10) | 5002 | 11:57:40.281 | 12:00:22.158 – 12:07:40.041 | 26.052 | 2.356 | 0 | 1 |
+| 2b_3 | W2 (10.0.2.10) | 5003 | 12:15:52.172 | 12:18:25.815 – 12:25:47.229 | 25.688 | 2.389 | 0 | 0 |
+| 2b_4 | W1 (10.0.1.10) | 5004 | 12:30:14.084 | 12:32:55.283 – 12:40:14.960 | 26.106 | 2.437 | 0 | 1 |
+
+Las filas `otro` de 2b_2 y 2b_4 son un router solicitation ICMPv6 (fe80::… → ff02::2), como en def_2 y def_5. Las conexiones con SYN de cada nodo coinciden con los SYN contados en la GNS3 VM (atacante 26.741 / 26.052 / 25.688 / 26.106; legítimo 2.259 / 2.356 / 2.389 / 2.437) y la ventana real coincide con el primer y último SYN del atacante.
+
+### Alarma de arranque
+El ataque arranca entre 43 y 49 s después del «Inicio» que imprime `atk.ps1`, por el arranque de los 20 procesos PowerShell (causa anotada por el operador). Frente a lo esperado por `ini2.sh` (inicio a los 2:00 y fin a los 10:00 del primer paquete), la ventana real empieza 32,9 / 41,9 / 33,6 / 41,2 s más tarde y termina −5,6 / −0,2 / −4,9 / +0,9 s respecto a los 10:00 (inicio real a 152,9 / 161,9 / 153,6 / 161,2 s y fin real a 594,4 / 599,8 / 595,1 / 600,9 s del primer paquete). Supera la alarma de 30 s del protocolo del 07/11 en las cuatro ejecuciones (esa regla dice: «hay que revisar esa ejecución antes de usarla»). El etiquetado usa la ventana de la captura, no la hora anotada.
+
+### Intento descartado de 2b_1
+Las dos Windows se apagaron a las 11:31 UTC (apagado limpio; causa sin confirmar). La captura y el registro netem de ese intento se conservan como `captura_2b_1_descartada_a.pcap` y `netem_log_2b_1_descartada_a.txt` y **no se analizan**. 2b_1 se repitió con la misma semilla (5001) y el mismo atacante (W1). La fila de `ejecuciones_fase2.csv` lleva la nota «repetición tras intento descartado a».
+
+### Tasa de la inundación
+Con N = 20 procesos, la tasa durante el ataque fue de unas 60 conexiones por segundo (conexiones de ataque entre la primera y la última del atacante: 60,6 / 59,5 / 58,2 / 59,4 por segundo en 2b_1 a 2b_4), frente al objetivo de unas 100 peticiones por segundo.
+
+### 2a descartada
+Viabilidad de Edge headless como legítimo (`viab_2a_edge_20-11.pcap`): 46 SYN de cliente en 150 s, unas 220 conexiones estimadas en 12 min frente a las unas 1.000 exigidas (mínimo de 1.000 conexiones legítimas por ejecución, decisión del 07/11). Según esa regla, 2a se descarta. Las filas 2a_1 a 2a_4 de `ejecuciones_fase2.csv` se conservan y quedan marcadas «no realizada (Edge: ~220 conexiones por 12 min)». Se añade a ese CSV una columna `nota` (vacía en las filas anteriores).
+
+### SHA-256
+| fichero (en `prueba_fase1/`) | SHA-256 |
+|---|---|
+| captura_2b_1.pcap | ece184065fec49090c5920b9006054d09d9a6bc218fd36a0075b48ecf58f13a3 |
+| captura_2b_2.pcap | cdd8c1f37a1b592c759bc167a046e9e21eedb0e569b3b5fdf5e560c617391f83 |
+| captura_2b_3.pcap | 50e7e960485f7821d2fc943f6cd73bad09d061d9babdb9ea8ef61e48d669cfff |
+| captura_2b_4.pcap | 2ab4c9e3455abcf51e45ac446f8e6c59bb8aac8d718c709f7426b5cabf09793c |
+| netem_log_2b_1.txt | 96b65624f7e7ead4b7a9529492a7619f6e1e6967f21ea6f3fd85bce80fe27d8b |
+| netem_log_2b_2.txt | 6a1f02eac7049b299818c28bb0c07ff61359473ebb142b722b4ea56d11cf8c21 |
+| netem_log_2b_3.txt | 0bd0e53819cb2f3eab6ee213d30851497d4fbac39586e77ec53db808844b7303 |
+| netem_log_2b_4.txt | 872b87df5cf90ef0fe3a453f9463906a30c0a7d7ea135cd33fc6646ed34caee7 |
+| captura_2b_1_descartada_a.pcap (descartada, no se analiza) | 65d91c1f196a2e7f5f6a68c4b6b8ce0627be4d22a695a610f2264400a807db2a |
+| netem_log_2b_1_descartada_a.txt (descartada) | 5429fc31bd644915b0d3a3dbacbe0ae2c538e020fcef2c82548944f18b5e604a |
+| viab_2a_edge_20-11.pcap (viabilidad de 2a) | 75c2026049ef2a2c9ffb150d485570be5a41c291af94f680aa5d9645e7042837 |
+
+Salidas de `src/validation/resumen_2b.py` (en `results/ataque2b/`):
+
+| fichero | SHA-256 |
+|---|---|
+| resumen_etiquetado_2b.csv | 128352da24d67f95b450a578e0d20f5f11e8b820cb833edba952e0954226b2eb |
+| resumen_etiquetado_2b_numerico.csv | 4142f2c35aab2fdd8f13ada8f2c62e5849f0e4a3d56257581d57d077225ff7a6 |
+| resumen_etiquetado_2b.md | 2403b22f8cea2505a93d9a921d25d336e158288fdc3aa5b65094feef40b677e6 |
