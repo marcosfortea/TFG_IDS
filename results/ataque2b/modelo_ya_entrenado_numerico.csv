@@ -1,0 +1,5 @@
+ejecucion,flujos_ataque,flujos_legitimos,TP,FN,FP,TN,pct_ataque_predicho_ataque,pct_legitimo_predicho_ataque,sin_datos,otro
+2b_1,26741,2259,0,26741,0,2259,0.0,0.0,0,0
+2b_2,26052,2356,0,26052,0,2356,0.0,0.0,0,1
+2b_3,25688,2389,0,25688,0,2389,0.0,0.0,0,0
+2b_4,26106,2437,0,26106,0,2437,0.0,0.0,0,1

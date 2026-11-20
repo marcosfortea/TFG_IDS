@@ -2160,3 +2160,135 @@ Las peticiones de `atk.ps1` coinciden con las conexiones de ataque de Zeek.
 - La GNS3 VM no se reinició y el registro del kernel no muestra OOM.
 - **Hipótesis sin comprobar:** apagado cada hora por licencia de evaluación. La licencia no se ha comprobado.
 - Reinicio de W1 y W2 antes de la ejecución 3: sí. La ejecución 4 corrió de 12:30 a 12:42 sin apagado.
+
+## 2026-11-20 — Resultados de la serie 2b (análisis prerregistrados en `6c499ed`, `cd6c2e6` y `83776a7`)
+
+Ejecutados por orden de Dirección (20/11), tal como están prerregistrados, sin añadir ningún análisis, umbral ni variante. Dirección confirmó **t(0,975; 3) = 3,182446** (seis decimales, como el 2,364624 del 09/11). Se informa sin interpretar. Los cambios previos a ejecutar (hashes de los scripts, N = 20 y datos de campo) se commitearon antes en `312b975`. Código: `src/validation/truncar_2b.py`, `analisis_2b.py` y `tasa_syn.py`; se añadieron `3: 3.182446` a `T_975` de `analisis_loo.py` y las ejecuciones 2b a `EJECUCIONES` de `piloto_contexto_n.py`. Salidas en `results/ataque2b/`. Los conn.log truncados (N = 1–15) salen del truncador validado y de Zeek por ocurrencia, igual que en def_1–def_8.
+
+### (i) «Modelo ya entrenado»
+J48 entrenado con las 8 definitivas (unión 1:1, semilla 42: 37.772 filas, 18.886 de cada clase), N = 4, comportamiento (`orig_bytes`, `resp_bytes`, `orig_pkts`, `resp_pkts`), aplicado a todos los flujos de cada ejecución de 2b, sin muestrear. Árbol obtenido (salida de Weka, `modelo_ya_entrenado_weka_salida_2b_1.txt`): `orig_bytes <= 90` → BENIGN, `orig_bytes > 90` → DDoS, 2 hojas.
+
+| Ejecución | Flujos de ataque | Flujos legítimos | Ataque predicho como ataque (%) | Legítimo predicho como ataque (%) | sin_datos (aparte) | otro (aparte) |
+|---|---|---|---|---|---|---|
+| 2b_1 | 26741 | 2259 | 0,0 (0 de 26741) | 0,0 (0 de 2259) | 0 | 0 |
+| 2b_2 | 26052 | 2356 | 0,0 (0 de 26052) | 0,0 (0 de 2356) | 0 | 1 |
+| 2b_3 | 25688 | 2389 | 0,0 (0 de 25688) | 0,0 (0 de 2389) | 0 | 0 |
+| 2b_4 | 26106 | 2437 | 0,0 (0 de 26106) | 0,0 (0 de 2437) | 0 | 1 |
+
+Control de la tubería (no es un análisis): el ARFF de prueba de 2b_1 tiene 29.000 filas (26.741 DDoS y 2.259 BENIGN) y valores no degenerados: `orig_bytes` de 75 a 90 (7 valores distintos), `orig_pkts` de 2 a 3, `resp_pkts` de 1 a 2 y `resp_bytes` 0.
+
+### (ii) LOO de 4 pliegues (las 4 ejecuciones de 2b)
+Mismos conjuntos que el 09/11 (comportamiento de cuatro atributos y contexto con N = mín(N, 3)), N = 1–15 y «completo», J48 por defecto, muestreo 1:1 de la unión con semilla 42, MCC desde la matriz, IC95 = media ± 3,182446·sd/√4, y el mismo criterio de N\* (variante principal). **N\* = no definido**: en «completo» el límite inferior del IC95 del comportamiento (0,247) no llega a 0,90 y el límite superior del contexto (0,257) no es menor que 0,10. Diferencia máxima entre el MCC de Weka y el de la matriz: 0,00037 (límite 0,001). Pliegues con MCC no definido (= 0): comportamiento, 4 de 4 en N = 1 a 6 y 3 de 4 en N = 7 y 8; contexto, 4 de 4 en N = 1 y 2.
+
+| N | Comportamiento: media [IC95] | Contexto: media [IC95] |
+|---|---|---|
+| 1 | 0,000 [0,000; 0,000] | 0,000 [0,000; 0,000] |
+| 2 | 0,000 [0,000; 0,000] | 0,000 [0,000; 0,000] |
+| 3 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 4 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 5 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 6 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 7 | 0,001 [−0,002; 0,004] | 0,094 [−0,069; 0,257] |
+| 8 | 0,001 [−0,002; 0,004] | 0,094 [−0,069; 0,257] |
+| 9 | 0,270 [0,248; 0,292] | 0,094 [−0,069; 0,257] |
+| 10 | 0,270 [0,248; 0,292] | 0,094 [−0,069; 0,257] |
+| 11 | 0,267 [0,244; 0,290] | 0,094 [−0,069; 0,257] |
+| 12 | 0,266 [0,246; 0,286] | 0,094 [−0,069; 0,257] |
+| 13 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| 14 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| 15 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| completo | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+
+(Salidas: `loo/loo_2b_j48.csv` con la matriz de cada pliegue, `loo/loo_2b_ic95.csv`, `loo/loo_2b_nstar.csv`, `loo/loo_2b_tamanos.csv` y `loo_2b_mcc_por_n.csv/.md`.)
+
+### (iii) Tasa de SYN (def_1–def_8 y las 4 de 2b)
+SYN cliente→servidor (bandera SYN sin ACK, destino 10.0.100.10) extraídos con tshark. Definiciones del prerregistro y de la aclaración. **Precisiones operativas fijadas al implementar** (el texto prerregistrado decía «alineadas a múltiplos de su duración en tiempo de captura»): las ventanas se cuentan desde el primer paquete de cada pcap y solo se usan las ventanas completas; el periodo de ataque es `ventana_real` de `label_fase2`; una ventana solo legítima es la que queda entera fuera de ese intervalo; la detección es la primera ventana que se solapa con el periodo de ataque y tiene recuento estrictamente mayor que el umbral, con la alarma al cierre, y el tiempo se mide desde el primer SYN del atacante. Control: los SYN totales coinciden con las conexiones de Zeek (50.810; 60.108; 50.772; 50.566; 56.332; 52.546; 52.240; 54.329 en def_1–def_8, con 52.554 conexiones en def_6 porque sus 8 `sin_datos` son FIN sueltos sin SYN; 29.000; 28.408; 28.077; 28.543 en 2b_1–2b_4).
+
+**Ventana de 100 ms, umbral con las otras 11 ejecuciones (principal):**
+
+| ejecución | umbral (SYN/ventana) | ventanas solo legítimas | falsas alarmas | detectada | tiempo hasta la detección (s) |
+|---|---|---|---|---|---|
+| def_1 | 6 | 2125 | 0 | si | 1,815 |
+| def_2 | 6 | 2304 | 0 | si | 0,103 |
+| def_3 | 6 | 2414 | 0 | si | 1,805 |
+| def_4 | 6 | 2568 | 0 | si | 3,160 |
+| def_5 | 6 | 2128 | 0 | si | 2,114 |
+| def_6 | 6 | 2320 | 0 | si | 2,376 |
+| def_7 | 6 | 2499 | 0 | si | 0,187 |
+| def_8 | 6 | 2417 | 0 | si | 1,349 |
+| 2b_1 | 6 | 2672 | 0 | si | 22,775 |
+| 2b_2 | 6 | 2770 | 0 | si | 17,323 |
+| 2b_3 | 6 | 2750 | 0 | si | 16,057 |
+| 2b_4 | 6 | 2791 | 0 | si | 17,200 |
+
+**Ventana de 100 ms, umbral con las ejecuciones de la misma familia (7 para LOIC, 3 para 2b):**
+
+| ejecución | umbral (SYN/ventana) | ventanas solo legítimas | falsas alarmas | detectada | tiempo hasta la detección (s) |
+|---|---|---|---|---|---|
+| def_1 | 6 | 2125 | 0 | si | 1,815 |
+| def_2 | 6 | 2304 | 0 | si | 0,103 |
+| def_3 | 6 | 2414 | 0 | si | 1,805 |
+| def_4 | 6 | 2568 | 0 | si | 3,160 |
+| def_5 | 6 | 2128 | 0 | si | 2,114 |
+| def_6 | 6 | 2320 | 0 | si | 2,376 |
+| def_7 | 6 | 2499 | 0 | si | 0,187 |
+| def_8 | 6 | 2417 | 0 | si | 1,349 |
+| 2b_1 | 6 | 2672 | 0 | si | 22,775 |
+| 2b_2 | 6 | 2770 | 0 | si | 17,323 |
+| 2b_3 | 6 | 2750 | 0 | si | 16,057 |
+| 2b_4 | 6 | 2791 | 0 | si | 17,200 |
+
+**Ventana de 1 s, umbral con las otras 11 ejecuciones:**
+
+| ejecución | umbral (SYN/ventana) | ventanas solo legítimas | falsas alarmas | detectada | tiempo hasta la detección (s) |
+|---|---|---|---|---|---|
+| def_1 | 15 | 211 | 0 | si | 1,115 |
+| def_2 | 15 | 229 | 0 | si | 0,403 |
+| def_3 | 15 | 241 | 0 | si | 0,605 |
+| def_4 | 14 | 255 | 1 | si | 1,360 |
+| def_5 | 15 | 211 | 0 | si | 1,114 |
+| def_6 | 15 | 231 | 0 | si | 0,676 |
+| def_7 | 15 | 249 | 0 | si | 0,987 |
+| def_8 | 15 | 241 | 0 | si | 0,749 |
+| 2b_1 | 15 | 265 | 0 | si | 4,075 |
+| 2b_2 | 15 | 276 | 0 | si | 1,123 |
+| 2b_3 | 15 | 273 | 0 | si | 9,357 |
+| 2b_4 | 15 | 278 | 0 | si | 5,800 |
+
+**Ventana de 1 s, umbral con las ejecuciones de la misma familia:**
+
+| ejecución | umbral (SYN/ventana) | ventanas solo legítimas | falsas alarmas | detectada | tiempo hasta la detección (s) |
+|---|---|---|---|---|---|
+| def_1 | 15 | 211 | 0 | si | 1,115 |
+| def_2 | 15 | 229 | 0 | si | 0,403 |
+| def_3 | 15 | 241 | 0 | si | 0,605 |
+| def_4 | 14 | 255 | 1 | si | 1,360 |
+| def_5 | 15 | 211 | 0 | si | 1,114 |
+| def_6 | 15 | 231 | 0 | si | 0,676 |
+| def_7 | 15 | 249 | 0 | si | 0,987 |
+| def_8 | 15 | 241 | 0 | si | 0,749 |
+| 2b_1 | 14 | 265 | 0 | si | 4,075 |
+| 2b_2 | 14 | 276 | 0 | si | 1,123 |
+| 2b_3 | 14 | 273 | 0 | si | 8,357 |
+| 2b_4 | 12 | 278 | 1 | si | 1,800 |
+
+**SHA-256** de las salidas (en `results/ataque2b/`, saltos de línea LF):
+
+| fichero | SHA-256 |
+|---|---|
+| loo_2b_mcc_por_n.csv | e8eef761800d545fa67bb11daeb0f0dbd54fddc8b9f94242ec14b067d397423b |
+| modelo_ya_entrenado.csv | a0c6e18bceb6aa98d3651a2b457d9d3bb75288863c4bb94af170ded01ca12f76 |
+| modelo_ya_entrenado_numerico.csv | 342ca1635055f338b642b4a0449b2d6ffd7aede15a533e8ae3aa86e3c06c25d1 |
+| resumen_etiquetado_2b.csv | 128352da24d67f95b450a578e0d20f5f11e8b820cb833edba952e0954226b2eb |
+| resumen_etiquetado_2b_numerico.csv | 4142f2c35aab2fdd8f13ada8f2c62e5849f0e4a3d56257581d57d077225ff7a6 |
+| tasa_syn.csv | b745a3d10a3a0d5c5e9bf2f0fb9499f21d797d3feedd6860c1157d5b71784290 |
+| tasa_syn_numerico.csv | 801a64a5fa8024aea628eca37bedc166e007df7a37bf063beaaca21f1b94a56e |
+| loo_2b_mcc_por_n.md | 4faa65ff09e55eaa226829875d85d26569aa0bb2815bee05d6b534b1eed0a23c |
+| modelo_ya_entrenado.md | ab47a99fdf4f0e03ed72ec21b579c804b59ddd4022e24ba4ec20de6183cf42e8 |
+| resumen_etiquetado_2b.md | 2403b22f8cea2505a93d9a921d25d336e158288fdc3aa5b65094feef40b677e6 |
+| tasa_syn.md | b1cfc5d8eeda6c64d61be82fb8995be3512b06bab88e68db904cc3fa2a7e0125 |
+| modelo_ya_entrenado_weka_salida_2b_1.txt | 08afe98473f18cba0ff1bc4cbe47e86de80dc99a2d3d1eb5396757a89c65c7eb |
+| loo/loo_2b_ic95.csv | abfbb5b3ab5afb17af1ad4cc097e989ea58daa39152071deaa692eb2c72b17b0 |
+| loo/loo_2b_j48.csv | b76390b9c5842ed2e463086912eec9aa86ac28257f29b2b6dcf721f1d57cafe0 |
+| loo/loo_2b_nstar.csv | 4d78280f99fc83fa607d04c874755f6ef83007fca625a0bcc647ab164640ed02 |
+| loo/loo_2b_tamanos.csv | 527607e5fa3ce4d406eef9c349df72ca2f070e13b8bd0efc8d418205ca8a05fe |

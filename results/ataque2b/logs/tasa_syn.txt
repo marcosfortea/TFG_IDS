@@ -1,0 +1,74 @@
+def_1 SYN cliente->servidor: 50810 | ventana real 1794160823.467 1794161297.044
+Running as user "root" and group "root". This could be dangerous.
+def_2 SYN cliente->servidor: 60108 | ventana real 1794162541.859 1794163024.971
+Running as user "root" and group "root". This could be dangerous.
+def_3 SYN cliente->servidor: 50772 | ventana real 1794163514.293 1794163984.762
+Running as user "root" and group "root". This could be dangerous.
+def_4 SYN cliente->servidor: 50566 | ventana real 1794164423.934 1794164881.671
+Running as user "root" and group "root". This could be dangerous.
+def_5 SYN cliente->servidor: 56332 | ventana real 1794171306.685 1794171806.489
+Running as user "root" and group "root". This could be dangerous.
+def_6 SYN cliente->servidor: 52546 | ventana real 1794174062.693 1794174543.275
+Running as user "root" and group "root". This could be dangerous.
+def_7 SYN cliente->servidor: 52240 | ventana real 1794174860.137 1794175323.818
+Running as user "root" and group "root". This could be dangerous.
+def_8 SYN cliente->servidor: 54329 | ventana real 1794175681.861 1794176154.577
+Running as user "root" and group "root". This could be dangerous.
+2b_1 SYN cliente->servidor: 29000 | ventana real 1795175210.943 1795175652.374
+Running as user "root" and group "root". This could be dangerous.
+2b_2 SYN cliente->servidor: 28408 | ventana real 1795176022.158 1795176460.042
+Running as user "root" and group "root". This could be dangerous.
+2b_3 SYN cliente->servidor: 28077 | ventana real 1795177105.815 1795177547.23
+Running as user "root" and group "root". This could be dangerous.
+2b_4 SYN cliente->servidor: 28543 | ventana real 1795177975.284 1795178414.961
+| Ejecución | Ventana | Umbral calculado con | Umbral (SYN/ventana) | Ventanas solo legítimas | Falsas alarmas | Detectada | Tiempo hasta la detección (s) |
+|---|---|---|---|---|---|---|---|
+| def_1 | 100 ms | las otras 11 | 6 | 2125 | 0 | si | 1,815 |
+| def_1 | 100 ms | misma familia (7) | 6 | 2125 | 0 | si | 1,815 |
+| def_1 | 1 s | las otras 11 | 15 | 211 | 0 | si | 1,115 |
+| def_1 | 1 s | misma familia (7) | 15 | 211 | 0 | si | 1,115 |
+| def_2 | 100 ms | las otras 11 | 6 | 2304 | 0 | si | 0,103 |
+| def_2 | 100 ms | misma familia (7) | 6 | 2304 | 0 | si | 0,103 |
+| def_2 | 1 s | las otras 11 | 15 | 229 | 0 | si | 0,403 |
+| def_2 | 1 s | misma familia (7) | 15 | 229 | 0 | si | 0,403 |
+| def_3 | 100 ms | las otras 11 | 6 | 2414 | 0 | si | 1,805 |
+| def_3 | 100 ms | misma familia (7) | 6 | 2414 | 0 | si | 1,805 |
+| def_3 | 1 s | las otras 11 | 15 | 241 | 0 | si | 0,605 |
+| def_3 | 1 s | misma familia (7) | 15 | 241 | 0 | si | 0,605 |
+| def_4 | 100 ms | las otras 11 | 6 | 2568 | 0 | si | 3,160 |
+| def_4 | 100 ms | misma familia (7) | 6 | 2568 | 0 | si | 3,160 |
+| def_4 | 1 s | las otras 11 | 14 | 255 | 1 | si | 1,360 |
+| def_4 | 1 s | misma familia (7) | 14 | 255 | 1 | si | 1,360 |
+| def_5 | 100 ms | las otras 11 | 6 | 2128 | 0 | si | 2,114 |
+| def_5 | 100 ms | misma familia (7) | 6 | 2128 | 0 | si | 2,114 |
+| def_5 | 1 s | las otras 11 | 15 | 211 | 0 | si | 1,114 |
+| def_5 | 1 s | misma familia (7) | 15 | 211 | 0 | si | 1,114 |
+| def_6 | 100 ms | las otras 11 | 6 | 2320 | 0 | si | 2,376 |
+| def_6 | 100 ms | misma familia (7) | 6 | 2320 | 0 | si | 2,376 |
+| def_6 | 1 s | las otras 11 | 15 | 231 | 0 | si | 0,676 |
+| def_6 | 1 s | misma familia (7) | 15 | 231 | 0 | si | 0,676 |
+| def_7 | 100 ms | las otras 11 | 6 | 2499 | 0 | si | 0,187 |
+| def_7 | 100 ms | misma familia (7) | 6 | 2499 | 0 | si | 0,187 |
+| def_7 | 1 s | las otras 11 | 15 | 249 | 0 | si | 0,987 |
+| def_7 | 1 s | misma familia (7) | 15 | 249 | 0 | si | 0,987 |
+| def_8 | 100 ms | las otras 11 | 6 | 2417 | 0 | si | 1,349 |
+| def_8 | 100 ms | misma familia (7) | 6 | 2417 | 0 | si | 1,349 |
+| def_8 | 1 s | las otras 11 | 15 | 241 | 0 | si | 0,749 |
+| def_8 | 1 s | misma familia (7) | 15 | 241 | 0 | si | 0,749 |
+| 2b_1 | 100 ms | las otras 11 | 6 | 2672 | 0 | si | 22,775 |
+| 2b_1 | 100 ms | misma familia (3) | 6 | 2672 | 0 | si | 22,775 |
+| 2b_1 | 1 s | las otras 11 | 15 | 265 | 0 | si | 4,075 |
+| 2b_1 | 1 s | misma familia (3) | 14 | 265 | 0 | si | 4,075 |
+| 2b_2 | 100 ms | las otras 11 | 6 | 2770 | 0 | si | 17,323 |
+| 2b_2 | 100 ms | misma familia (3) | 6 | 2770 | 0 | si | 17,323 |
+| 2b_2 | 1 s | las otras 11 | 15 | 276 | 0 | si | 1,123 |
+| 2b_2 | 1 s | misma familia (3) | 14 | 276 | 0 | si | 1,123 |
+| 2b_3 | 100 ms | las otras 11 | 6 | 2750 | 0 | si | 16,057 |
+| 2b_3 | 100 ms | misma familia (3) | 6 | 2750 | 0 | si | 16,057 |
+| 2b_3 | 1 s | las otras 11 | 15 | 273 | 0 | si | 9,357 |
+| 2b_3 | 1 s | misma familia (3) | 14 | 273 | 0 | si | 8,357 |
+| 2b_4 | 100 ms | las otras 11 | 6 | 2791 | 0 | si | 17,200 |
+| 2b_4 | 100 ms | misma familia (3) | 6 | 2791 | 0 | si | 17,200 |
+| 2b_4 | 1 s | las otras 11 | 15 | 278 | 0 | si | 5,800 |
+| 2b_4 | 1 s | misma familia (3) | 12 | 278 | 1 | si | 1,800 |
+

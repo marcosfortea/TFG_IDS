@@ -1,0 +1,17 @@
+1795176460.041788 warning in /opt/zeek/share/zeek/base/misc/find-filtered-trace.zeek, line 69: The analyzed trace file was determined to contain only TCP control packets, which may indicate it's been pre-filtered.  By default, Zeek reports the missing segments for this type of trace, but the 'detect_filtered_trace' option may be toggled if that's not desired.
+2b_2 N=1: listo en 14 s
+1795176460.041921 warning in /opt/zeek/share/zeek/base/misc/find-filtered-trace.zeek, line 69: The analyzed trace file was determined to contain only TCP control packets, which may indicate it's been pre-filtered.  By default, Zeek reports the missing segments for this type of trace, but the 'detect_filtered_trace' option may be toggled if that's not desired.
+2b_2 N=2: listo en 12 s
+2b_2 N=3: listo en 13 s
+2b_2 N=4: listo en 16 s
+2b_2 N=5: listo en 16 s
+2b_2 N=6: listo en 20 s
+2b_2 N=7: listo en 27 s
+2b_2 N=8: listo en 29 s
+2b_2 N=9: listo en 34 s
+2b_2 N=10: listo en 28 s
+2b_2 N=11: listo en 27 s
+2b_2 N=12: listo en 34 s
+2b_2 N=13: listo en 43 s
+2b_2 N=14: listo en 39 s
+2b_2 N=15: listo en 39 s

@@ -1,0 +1,108 @@
+  [2b_1, N=1] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=2] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=3] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=4] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=5] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=6] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=7] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=8] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=9] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=10] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=11] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=12] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=13] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=14] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_1, N=15] Emparejadas 29000 de 29000 filas truncadas (29000 en la referencia)
+  [2b_2, N=1] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=2] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=3] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=4] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=5] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=6] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=7] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=8] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=9] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=10] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=11] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=12] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=13] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=14] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_2, N=15] Emparejadas 28409 de 28409 filas truncadas (28409 en la referencia)
+  [2b_3, N=1] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=2] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=3] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=4] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=5] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=6] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=7] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=8] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=9] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=10] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=11] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=12] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=13] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=14] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_3, N=15] Emparejadas 28077 de 28077 filas truncadas (28077 en la referencia)
+  [2b_4, N=1] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=2] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=3] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=4] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=5] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=6] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=7] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=8] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=9] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=10] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=11] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=12] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=13] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=14] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  [2b_4, N=15] Emparejadas 28544 de 28544 filas truncadas (28544 en la referencia)
+  union comportamiento N=1: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=2: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=3: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=4: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=5: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=6: MCC [0.0, 0.0, 0.0, 0.0]
+  union comportamiento N=7: MCC [0.004, 0.0, 0.0, 0.0]
+  union comportamiento N=8: MCC [0.004, 0.0, 0.0, 0.0]
+  union comportamiento N=9: MCC [0.286, 0.273, 0.252, 0.268]
+  union comportamiento N=10: MCC [0.286, 0.273, 0.252, 0.268]
+  union comportamiento N=11: MCC [0.286, 0.261, 0.252, 0.268]
+  union comportamiento N=12: MCC [0.282, 0.261, 0.252, 0.268]
+  union comportamiento N=13: MCC [0.282, 0.264, 0.252, 0.268]
+  union comportamiento N=14: MCC [0.282, 0.264, 0.252, 0.268]
+  union comportamiento N=15: MCC [0.282, 0.264, 0.252, 0.268]
+  union comportamiento N=full: MCC [0.282, 0.264, 0.252, 0.268]
+  union contexto N=1: MCC [0.0, 0.0, 0.0, 0.0]
+  union contexto N=2: MCC [0.0, 0.0, 0.0, 0.0]
+  union contexto N=3: MCC [0.124, -0.018, 0.05, 0.221]
+
+128 filas en results/ataque2b/loo/loo_2b_j48.csv (union, j48).
+Diferencia maxima |MCC Weka - MCC matriz|: 0.00037 (limite 0.001)
+Pliegues con MCC no definido (=0) por conjunto y N:
+  comportamiento: N=1:4, N=2:4, N=3:4, N=4:4, N=5:4, N=6:4, N=7:3, N=8:3, N=9:0, N=10:0, N=11:0, N=12:0, N=13:0, N=14:0, N=15:0, N=full:0
+  contexto: N=1:4, N=2:4, N=3:0, N=4:0, N=5:0, N=6:0, N=7:0, N=8:0, N=9:0, N=10:0, N=11:0, N=12:0, N=13:0, N=14:0, N=15:0, N=full:0
+Tiempo: 143.9 s
+
+N* (variante principal, t(3) = 3,182446): no definido
+  en el ultimo N de la rejilla (full): comportamiento NO cumple, contexto NO cumple
+| N | Comportamiento: media [IC95] | Contexto: media [IC95] |
+|---|---|---|
+| 1 | 0,000 [0,000; 0,000] | 0,000 [0,000; 0,000] |
+| 2 | 0,000 [0,000; 0,000] | 0,000 [0,000; 0,000] |
+| 3 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 4 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 5 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 6 | 0,000 [0,000; 0,000] | 0,094 [−0,069; 0,257] |
+| 7 | 0,001 [−0,002; 0,004] | 0,094 [−0,069; 0,257] |
+| 8 | 0,001 [−0,002; 0,004] | 0,094 [−0,069; 0,257] |
+| 9 | 0,270 [0,248; 0,292] | 0,094 [−0,069; 0,257] |
+| 10 | 0,270 [0,248; 0,292] | 0,094 [−0,069; 0,257] |
+| 11 | 0,267 [0,244; 0,290] | 0,094 [−0,069; 0,257] |
+| 12 | 0,266 [0,246; 0,286] | 0,094 [−0,069; 0,257] |
+| 13 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| 14 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| 15 | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+| completo | 0,267 [0,247; 0,286] | 0,094 [−0,069; 0,257] |
+

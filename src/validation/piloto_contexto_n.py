@@ -75,6 +75,15 @@ for _n, _nodo in _ATACANTE_DEF.items():
         "atacante_ip": _IP_NODO[_nodo],
         "legitimo_ip": _IP_NODO["W2" if _nodo == "W1" else "W1"],
     }
+
+_ATACANTE_2B = {1: "W1", 2: "W2", 3: "W2", 4: "W1"}  # serie 2b (prerregistro 19/11, aclaracion cd6c2e6)
+for _n, _nodo in _ATACANTE_2B.items():
+    EJECUCIONES[f"2b_{_n}"] = {
+        "pcap": f"prueba_fase1/captura_2b_{_n}.pcap",
+        "conn_log_ref": f"prueba_fase1/zeek_2b_{_n}/conn.log",
+        "atacante_ip": _IP_NODO[_nodo],
+        "legitimo_ip": _IP_NODO["W2" if _nodo == "W1" else "W1"],
+    }
 VALORES_N = [1, 2, 3]
 SEMILLA = 42
 DIR_TRABAJO = "prueba_fase1/loeo"  # ARFF de train/test del leave-one-execution-out, sin git

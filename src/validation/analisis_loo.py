@@ -52,7 +52,7 @@ CLASIFICADORES = {
     "j48": ("weka.classifiers.trees.J48",),
     "rf": ("weka.classifiers.trees.RandomForest", "-S", "42"),
 }
-T_975 = {2: 4.302653, 7: 2.364624}  # t(0,975; gl), gl = pliegues - 1; 7 = definitivas, 2 = pruebas con 3 ejecuciones
+T_975 = {2: 4.302653, 3: 3.182446, 7: 2.364624}  # t(0,975; gl), gl = pliegues - 1; 7 = definitivas, 2 = pruebas con 3 ejecuciones
 LIMITE_COMPORTAMIENTO = 0.90
 LIMITE_CONTEXTO = 0.10
 TOLERANCIA_WEKA = 0.001
