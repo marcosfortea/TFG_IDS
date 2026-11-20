@@ -2292,3 +2292,15 @@ SYN cliente→servidor (bandera SYN sin ACK, destino 10.0.100.10) extraídos con
 | loo/loo_2b_j48.csv | b76390b9c5842ed2e463086912eec9aa86ac28257f29b2b6dcf721f1d57cafe0 |
 | loo/loo_2b_nstar.csv | 4d78280f99fc83fa607d04c874755f6ef83007fca625a0bcc647ab164640ed02 |
 | loo/loo_2b_tamanos.csv | 527607e5fa3ce4d406eef9c349df72ca2f070e13b8bd0efc8d418205ca8a05fe |
+
+## 2026-11-20 — PRERREGISTRO: análisis descriptivo de la captura de viabilidad de 2a (Edge legítimo), antes de ejecutarlo
+
+Ordenado por Dirección (20/11). Se registra y se commitea **antes de ejecutar nada**. Es un análisis **descriptivo**: una sola captura de la prueba de viabilidad de 2a, con pocos flujos. **No sustituye a la serie 2a, que no se ejecutó** (descartada por el número de conexiones de Edge, ~220 por 12 min; ver la entrada de descarte de 2a), y no entra en ningún LOO, IC ni N\*.
+
+- **Datos.** `prueba_fase1/viab_2a_edge_20-11.pcap` (91.607 B, SHA-256 `75c2026049ef2a2c9ffb150d485570be5a41c291af94f680aa5d9645e7042837`; sin versionar, `*.pcap` en `.gitignore`). Tráfico de Edge (156.0.4314.58, legítimo) desde 10.0.1.10, 150 s. No es una serie.
+- **Modelo.** El mismo J48 de (i) «modelo ya entrenado» de 2b: 8 definitivas, unión 1:1 con semilla 42, N = 4, solo comportamiento (`orig_bytes`, `resp_bytes`, `orig_pkts`, `resp_pkts`). Se reutiliza el ARFF de entrenamiento de (i), `prueba_fase1/loeo_analisis_2b/modelo8_n4_train.arff` (SHA-256 `513d1a335323cb9e1b6bdfce146dc64a9473930ff5294786ca9fb529cb44580e`), con J48 por defecto de Weka 3.8.6.
+- **Procedimiento (igual que en (i)).** Zeek (`-C -r`, vía WSL) sobre el pcap completo como referencia; truncado a N = 4 con el truncador validado y Zeek por ocurrencia; emparejamiento con la referencia; Weka con `-t` (entrenamiento) y `-T` (prueba), sin muestrear la prueba.
+- **Etiquetado por nodo.** Legítimo = origen 10.0.1.10 hacia el puerto de destino 80. Cualquier otro origen, o 10.0.1.10 hacia otro puerto, se cuenta **aparte** («otro») y no entra en el porcentaje. No hay atacante en esta captura.
+- **Se informa.** (1) Nº de flujos (legítimos, y los «otro» aparte). (2) % de flujos legítimos predichos como ataque (con el recuento absoluto). (3) Distribución de `orig_bytes` a N = 4 en los flujos legítimos: mínimo, mediana y máximo.
+- **No se añade** ningún otro análisis, umbral, variante ni gráfico. Sin interpretar. Sin push.
+- **Código** (se commitea con los resultados): `src/validation/viab_2a_modelo.py`; la ejecución se registra en `EJECUCIONES` de `piloto_contexto_n.py` como `viab_2a` (conn.log de referencia en `prueba_fase1/zeek_viab_2a_edge/`).
