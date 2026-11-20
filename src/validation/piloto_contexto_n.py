@@ -84,6 +84,11 @@ for _n, _nodo in _ATACANTE_2B.items():
         "atacante_ip": _IP_NODO[_nodo],
         "legitimo_ip": _IP_NODO["W2" if _nodo == "W1" else "W1"],
     }
+EJECUCIONES["viab_2a"] = {  # captura de viabilidad de 2a (Edge legitimo, 150 s); descriptivo, no es serie (prerregistro 20/11)
+    "pcap": "prueba_fase1/viab_2a_edge_20-11.pcap",
+    "conn_log_ref": "prueba_fase1/zeek_viab_2a_edge/conn.log",
+    "atacante_ip": None, "legitimo_ip": "10.0.1.10",
+}
 VALORES_N = [1, 2, 3]
 SEMILLA = 42
 DIR_TRABAJO = "prueba_fase1/loeo"  # ARFF de train/test del leave-one-execution-out, sin git

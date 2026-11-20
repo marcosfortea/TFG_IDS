@@ -2304,3 +2304,14 @@ Ordenado por Dirección (20/11). Se registra y se commitea **antes de ejecutar n
 - **Se informa.** (1) Nº de flujos (legítimos, y los «otro» aparte). (2) % de flujos legítimos predichos como ataque (con el recuento absoluto). (3) Distribución de `orig_bytes` a N = 4 en los flujos legítimos: mínimo, mediana y máximo.
 - **No se añade** ningún otro análisis, umbral, variante ni gráfico. Sin interpretar. Sin push.
 - **Código** (se commitea con los resultados): `src/validation/viab_2a_modelo.py`; la ejecución se registra en `EJECUCIONES` de `piloto_contexto_n.py` como `viab_2a` (conn.log de referencia en `prueba_fase1/zeek_viab_2a_edge/`).
+
+## 2026-11-20 — Resultados del análisis descriptivo de la captura de viabilidad de 2a (prerregistrado en `7c2d353`)
+
+Ejecutado tal como está prerregistrado, sin añadir nada. **Descriptivo: una sola captura de 150 s y pocos flujos; no sustituye a la serie 2a, que no se ejecutó.** Código: `src/validation/viab_2a_modelo.py` (y la entrada `viab_2a` de `EJECUCIONES` en `piloto_contexto_n.py`). Salidas en `results/viab_2a/`. Se informa sin interpretar.
+
+- **Flujos.** 46 legítimos (10.0.1.10 hacia el puerto 80) y 1 «otro» aparte (un ICMPv6 desde `fe80::30e8:49ff:fef0:9587` hacia `ff02::2`). Emparejamiento del truncado a N = 4: 47 de 47.
+- **Modelo (el de (i); árbol `orig_bytes <= 90` → BENIGN, `> 90` → DDoS).** Predichos como ataque: **27 de 46 (58,7 %)**; predichos como legítimo: 19 de 46 (41,3 %).
+- **`orig_bytes` a N = 4 (flujos legítimos).** Mínimo 0, mediana 385, máximo 463. Valores: 0 (19 flujos), 322 (4), 448 (4), 454 (3), 457 (3), 458 (3), 461 (3), 462 (4), 463 (3).
+- **Hecho para el registro.** Los 19 flujos con `orig_bytes` = 0 a N = 4 también tienen `orig_bytes` = 0 en el conn.log completo (estado `SF`); en el conn.log completo, los 46 flujos legítimos van de 0 a 1.221 `orig_bytes` (mediana 455,5).
+
+SHA-256 de las salidas (`results/viab_2a/`): `viab_2a.csv` `7b2b37e60e8ea4d65d5a36510c24bc68e1d5ad02410b50d0734581e5a69c0fc1`; `viab_2a_weka_salida.txt` `d6b0d4f751e0a57940a04564d94b068374d27ab8d463cce75bee1136db67c61a`. Sin push.
