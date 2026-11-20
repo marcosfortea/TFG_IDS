@@ -14,7 +14,8 @@
 #   -Segundos  duracion hasta el deadline: 480 s (minuto 2 a minuto 10). Parada manual en el minuto 10: Ctrl+C
 #              (en una parada manual no se imprime el total de peticiones).
 #
-# N de las ejecuciones 2b (rellenar tras calibrar): ____
+# N de las ejecuciones 2b: 20. Fijado el 20/11 tras la calibracion y ANTES de la primera ejecucion; se registra
+# en este fichero despues (la version que se ejecuto en las Windows, SHA-256 f1e0b782..., tenia aqui el valor en blanco).
 param([int]$N, [int]$Segundos = 480, [string]$Base = "http://10.0.100.10")
 
 if ($N -lt 1) {

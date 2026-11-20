@@ -2087,7 +2087,7 @@ Cuatro ejecuciones válidas, con el atacante W1, W2, W2, W1 y las semillas de ne
 Las filas `otro` de 2b_2 y 2b_4 son un router solicitation ICMPv6 (fe80::… → ff02::2), como en def_2 y def_5. Las conexiones con SYN de cada nodo coinciden con los SYN contados en la GNS3 VM (atacante 26.741 / 26.052 / 25.688 / 26.106; legítimo 2.259 / 2.356 / 2.389 / 2.437) y la ventana real coincide con el primer y último SYN del atacante.
 
 ### Alarma de arranque
-El ataque arranca entre 43 y 49 s después del «Inicio» que imprime `atk.ps1`, por el arranque de los 20 procesos PowerShell (causa anotada por el operador). Frente a lo esperado por `ini2.sh` (inicio a los 2:00 y fin a los 10:00 del primer paquete), la ventana real empieza 32,9 / 41,9 / 33,6 / 41,2 s más tarde y termina −5,6 / −0,2 / −4,9 / +0,9 s respecto a los 10:00 (inicio real a 152,9 / 161,9 / 153,6 / 161,2 s y fin real a 594,4 / 599,8 / 595,1 / 600,9 s del primer paquete). Supera la alarma de 30 s del protocolo del 07/11 en las cuatro ejecuciones (esa regla dice: «hay que revisar esa ejecución antes de usarla»). El etiquetado usa la ventana de la captura, no la hora anotada.
+El ataque arranca entre 43 y 49 s después del «Inicio» que imprime `atk.ps1`. Causa **probable, no medida**: el arranque de los 20 `Start-Job`. Hay dos referencias para el retraso. (1) Desde el «Inicio» de `atk.ps1` hasta el primer SYN del atacante: 43,9 / 49,0 / 42,8 / 47,3 s (dato de campo; con el «Inicio» y el primer SYN de esta entrada, 2b_2 da 49,2 s: 11:59:33 → 12:00:22,158). (2) Frente a los 2:00 nominales de `ini2.sh`: 32,9 / 41,9 / 33,6 / 41,2 s. **Referencia del protocolo:** el protocolo del 07/11 compara la ventana real con la «hora anotada a mano», y en def_1–def_8 esa comparación se hizo contra los 2:00 y 10:00 nominales (columna «desplazamiento apuntado» del 08/11); por ese precedente la referencia es la nominal, la (2). El «Inicio» de `atk.ps1` es una hora que imprime el script, no una hora anotada a mano. Con cualquiera de las dos referencias, las cuatro ejecuciones superan los 30 s. Frente a lo esperado por `ini2.sh` (inicio a los 2:00 y fin a los 10:00 del primer paquete), la ventana real empieza 32,9 / 41,9 / 33,6 / 41,2 s más tarde y termina −5,6 / −0,2 / −4,9 / +0,9 s respecto a los 10:00 (inicio real a 152,9 / 161,9 / 153,6 / 161,2 s y fin real a 594,4 / 599,8 / 595,1 / 600,9 s del primer paquete). Supera la alarma de 30 s del protocolo del 07/11 en las cuatro ejecuciones (esa regla dice: «hay que revisar esa ejecución antes de usarla»). El etiquetado usa la ventana de la captura, no la hora anotada.
 
 ### Intento descartado de 2b_1
 Las dos Windows se apagaron a las 11:31 UTC (apagado limpio; causa sin confirmar). La captura y el registro netem de ese intento se conservan como `captura_2b_1_descartada_a.pcap` y `netem_log_2b_1_descartada_a.txt` y **no se analizan**. 2b_1 se repitió con la misma semilla (5001) y el mismo atacante (W1). La fila de `ejecuciones_fase2.csv` lleva la nota «repetición tras intento descartado a».
@@ -2120,3 +2120,43 @@ Salidas de `src/validation/resumen_2b.py` (en `results/ataque2b/`):
 | resumen_etiquetado_2b.csv | 128352da24d67f95b450a578e0d20f5f11e8b820cb833edba952e0954226b2eb |
 | resumen_etiquetado_2b_numerico.csv | 4142f2c35aab2fdd8f13ada8f2c62e5849f0e4a3d56257581d57d077225ff7a6 |
 | resumen_etiquetado_2b.md | 2403b22f8cea2505a93d9a921d25d336e158288fdc3aa5b65094feef40b677e6 |
+
+## 2026-11-20 — Serie 2b: datos de campo y comprobaciones previas a los análisis (hechos)
+
+Datos de campo aportados por el operador y comprobaciones hechas antes de ejecutar los análisis prerregistrados. Las horas son UTC: **el reloj de las Windows fue igual al de la GNS3 VM**. (El 08/11, en def_1–def_8, las Windows iban con hora de Madrid.)
+
+### Scripts que se ejecutaron
+| en las Windows | fichero del repositorio | tamaño | SHA-256 |
+|---|---|---|---|
+| `atk.ps1` (2.827 B en W1 y en W2) | `lab/clients/ataque2b_curl.ps1` (commit `b5ffb23`) y copia de `prueba_fase1/` | 2.827 B | `f1e0b782a1eba71a0047d7650a2386abecd7bda75c3ceb43931e912d22b77728` |
+| `legit.ps1` (996 B) | `lab/clients/legit_mix.ps1` y copia de `prueba_fase1/` | 996 B | `1b9787f27f9399c38812c0f0ce5f239ebe8f68ab9254b1e08a99937d79a16a86` |
+
+Los tamaños coinciden con los de las Windows y los hash de las copias de `prueba_fase1/` y del repositorio son idénticos (el de `legit_mix.ps1` es el esperado, el mismo que el de la entrada del 08/11). Del contenido de las copias de las Windows solo consta el tamaño.
+
+**N = 20 procesos curl:** se fijó el 20/11 tras la calibración y antes de la primera ejecución, y se registra en el repositorio después, rellenando la cabecera de `lab/clients/ataque2b_curl.ps1` (que se ejecutó con el valor en blanco; el hash de arriba es el de esa versión).
+
+### Calibración de N (W1, `atk.ps1`)
+| N | duración pedida | peticiones | tiempo real | tasa |
+|---|---|---|---|---|
+| 10 | 60 s | 1.958 | 66 s | 29,9/s |
+| 30 | 60 s | 0 | 89 s | — |
+| 20 | 120 s | W1 5.108; W2 5.090 | W1 127 s; W2 128 s | W1 40,2/s; W2 39,8/s |
+
+Se eligió N = 20.
+
+### Ejecuciones de 2b: horas de `atk.ps1` y generador legítimo
+| ejecución | Inicio | Fin | peticiones | invocaciones aproximadas de `legit_mix.ps1` |
+|---|---|---|---|---|
+| 2b_1 | 11:46:07 | 11:54:11 | 26.741 | 2.343 |
+| 2b_2 | 11:59:33 | 12:07:36 | 26.052 | 2.389 |
+| 2b_3 | 12:17:43 | 12:25:45 | 25.688 | 2.405 |
+| 2b_4 | 12:32:08 | 12:40:09 | 26.106 | 2.454 |
+
+Las peticiones de `atk.ps1` coinciden con las conexiones de ataque de Zeek.
+
+### Intento descartado de 2b_1: datos recogidos
+- Captura de ese intento: de 11:19:31 a 11:31:44 UTC.
+- W1 arrancó a las 10:31. Su registro de eventos marca «Event log service was stopped» a las 11:31: apagado limpio, sin aviso de apagado inesperado en el arranque siguiente.
+- La GNS3 VM no se reinició y el registro del kernel no muestra OOM.
+- **Hipótesis sin comprobar:** apagado cada hora por licencia de evaluación. La licencia no se ha comprobado.
+- Reinicio de W1 y W2 antes de la ejecución 3: sí. La ejecución 4 corrió de 12:30 a 12:42 sin apagado.
