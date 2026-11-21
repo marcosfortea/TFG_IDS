@@ -2355,3 +2355,42 @@ Pedido por Dirección (21/11). **Descriptivo, sin modelos y no prerregistrado** 
 Hechos para el registro: en el laboratorio ninguna conexión tiene menos de 4 paquetes ni `duration` = 0; en CICIDS2017, 12.769 benignas tienen menos de 4 paquetes (la duración es la del flujo completo) y 267 tienen `duration` = 0, y ninguna de ataque. Por ejecución (def_1–def_8), la mediana de ataque va de 47,817 a 61,395 ms y la de legítimo de 42,357 a 66,200 ms (tabla por ejecución en `tiempo_n4.md`). Según la bitácora, netem estuvo activo durante las ejecuciones del laboratorio. No se interpretan las cifras.
 
 SHA-256 (`results/tiempo_n4/`): `tiempo_n4.csv` `3271693c708eae22685911b878a6e17e7e82edd86ababe93d82e31c985ad9fd5`; `tiempo_n4.md` `ef015e445fa0046f77497f120eeb93a81abf18a62041f25c716176a25b80b86a`; `tiempo_n4_numerico.csv` `7692a30c5a28327492de848f965d54cc11bf74117a5ebd20a07e6dce822d6eea`.
+
+## 2026-11-22 — ANÁLISIS POSTERIOR: caracterización de las 8 definitivas (Tabla 13, tercer paquete y TPR con N = 3)
+
+Pedido por Dirección el 22/11 para verificar cifras de la memoria. **Es posterior a los resultados, solo describe y no cambia ningún resultado ni decisión.** Código: `src/analysis/caracterizacion_def.py`. Salidas en `results/caracterizacion/`. Commit `d10e3ab`. Solo lee datos: la salida de tshark se lee por stdout y no se escribe nada en `data/`. El emparejamiento 1:1 con la referencia se cumple en las 8 ejecuciones con N = 6 y con N = 3.
+
+**1. Tabla 13 (Zeek sobre el flujo completo).** Fuente: `prueba_fase1/zeek_def_k/conn.log` y `http.log` (el `conn_log_ref` de `EJECUCIONES`; en `data/zeek/` solo están los truncados), con la clase de `label_fase2`. Todas las filas de la memoria coinciden:
+
+| Fila | Ataque | Legítimo |
+|---|---|---|
+| Conexiones | 408.813 (48.126–57.807 por ejecución) | 18.886 (2.235–2.481) |
+| Peticiones por conexión (máx. `trans_depth` por `uid`) | 1 en todas | 1 en 16.343; 2 en 810, 3 en 895 y 4 en 838 (2.543 con 2 a 4) |
+| Método y ruta | HEAD / en las 408.813 | GET a 7 rutas, de 3.350 (`/documentos.html`) a 3.474 (`/productos.html`) |
+| User-Agent | 110 distintos, todos Firefox, en cada una de las 8 | `curl/7.55.1`, único en las 8 |
+| `orig_bytes` | 130–138, mediana 131 | 75–359, mediana 88, p95 263,75 |
+| `resp_bytes` | 238 en todas | 280 (mínimo = p5) – 2.916, mediana 614 |
+| Paquetes cliente/servidor | mediana y moda 5/4; mínimo 3/3; máximo 6/13 | mediana 6/5; p95 10/11; máximo 14/16 |
+| `duration` | mediana 69,6 ms (p5–p95 17,1–180,8); máximo 71.330 ms | mediana 113,8 ms (32,6–250,6); máximo 1.139 ms |
+| `conn_state` | SF 408.810, RSTO 3 | SF 18.883, S1 3 |
+
+Fuera de las dos clases: `sin_datos` SF 4 (def_3) y SHR 8 (def_6); `otro` OTH 2. Invocaciones de `legit_mix` (2.309–2.505): no salen de los datos de red, sino de la columna «N legit_mix» (contador del propio script) de la entrada del 08/11. Las peticiones HTTP legítimas de http.log son 2.838–3.129 por ejecución.
+
+**2. Tercer paquete** (tshark 3.6.2, `tcp.len` y `tcp.flags`, sobre `data/truncados/def_k_n6_occ*.pcap`; paquete k = k-ésimo en orden de fichero):
+
+| Clase | Paquete 3 (siempre del cliente) | Banderas | Flujos |
+|---|---|---|---|
+| ataque | carga 0 | ACK | 384.205 |
+| ataque | carga > 0 | ACK+PSH | 23.031 |
+| ataque | carga > 0 | ACK+PSH+FIN | 1.577 |
+| legítimo | carga 0 | ACK | 18.858 |
+| legítimo | carga > 0 | ACK+PSH | 28 |
+
+- En **24.608 de 408.813** flujos de ataque (**6,0 %**) la petición viaja en el paquete 3, que es el ACK que completa el establecimiento con PSH (y además FIN en 1.577). En el legítimo, 28 de 18.886.
+- **Por qué la entrada del 19/11 da 2,2 %:** los 9.141 de `tabla_tamano_paquetes_1a6.md` son los flujos en los que el **paquete 4 es del servidor**, no los que llevan la petición en el paquete 3. De los 24.608 con petición en el paquete 3, en 9.141 el paquete 4 es del servidor y en 15.467 sigue siendo del cliente. En el legítimo, de los 28, en 27 el paquete 4 es del servidor (los 27 de la tabla) y en 1 del cliente. Las dos cifras son correctas; miden cosas distintas.
+
+**3. TPR con N = 3 (comportamiento, unión).** `def_loo_j48.csv`: TPR por pliegue de 0,051 a 0,076, media **0,0603**, FP = 0 en los 8. El árbol es en los 8 pliegues una sola división, `orig_bytes <= 90` → BENIGN y `> 90` → DDoS (`results/def_loo/exploratorio/arboles_comportamiento_n3.csv`). Cruce con `data/zeek/def_k_n3_conn.log`: los 24.608 flujos de ataque con carga en el paquete 3 tienen `orig_bytes` > 90 con N = 3, y los 384.205 sin carga, ≤ 90; las 28 legítimas con carga se quedan en ≤ 90. Por tanto, **TPR 0,060 = 24.608 / 408.813 = 0,0602**: el árbol marca como ataque justo las conexiones cuya petición va en el paquete 3. No hubo que reentrenar.
+
+**Corrección de la verificación de la memoria del mismo día:** el «6 %» de la memoria es correcto. Se había dado por incorrecto comparándolo con el 2,2 %, que mide otra cosa. La Tabla 13, que antes no se podía confirmar, queda confirmada.
+
+SHA-256 (`results/caracterizacion/`): `conexiones_por_ejecucion.csv` `d631b08f508c603d430e180a0a954d635263643f4884a54dc1317bac8b174c8f`; `conn_state_por_clase.csv` `0952a16bea6aff534d86fdf968cb8676a4d44d57d292ed27430ebef80d6a28d6`; `estadisticos_flujo_completo.csv` `b8d9a4c0d187c798c73f185d9307904baeb381ea585f5b889297485ca1587bcf`; `http_metodo_ruta.csv` `3bbd0e82a0b13b13252b1aca833ade6d332ce501fc385142a386ed06aff393ee`; `loo_n3_comportamiento.csv` `f7609ad3cd59fd4b5ba006759c4476988adc60c7f492660267ac519b1c7e4569`; `n3_orig_bytes_mayor_90_por_ejecucion.csv` `0f976c36f99f56ce8fcc0f30504dcabdd2c211d9a87e318a520a375fef5d114d`; `paquete3_con_carga_ataque_por_ejecucion.csv` `93b564652ed147dff2ead352d8fa3170e1e361b7878d14725a25cc28626ce1a9`; `paquete3_frente_a_orig_bytes_n3.csv` `84b039d2cf3a10e732831795e5b5eb52afcf550a38ce243870e4f269971d12b9`; `paquete3_frente_a_paquete4.csv` `ca90d8d5fac38d987e82037670e309ee87c76c60a4d55dbe754392bb263df922`; `paquete3_por_clase.csv` `e7bb50f600bf7fb485877232129f6536f46945b2f9c0c7003b9b82f3b3f76966`; `paquete4_sentido_por_clase.csv` `c47a72ce818e9c4b7779b9fce491db77cb1cb97aad52047a51ee6552afaa8147`; `peticiones_por_conexion.csv` `c6c9375c449e80a2df4fabdbe693178fd112cda87e7031d8f26788d17aca09fb`; `user_agent_por_ejecucion.csv` `1c27b9dae61207be48ceb5f0c78f69168b8c80b9188a78608b82ef5285153521`.
