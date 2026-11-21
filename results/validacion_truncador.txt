@@ -1,0 +1,222 @@
+Validacion del truncador: conexion mas reciente de la 5-tupla con ts <= T
+(T = mayor timestamp visto en la 5-tupla, orden de llegada),
+un pcap por ocurrencia de 5-tupla. Criterio: cero discrepancias sin causa identificada.
+
+=== ddos_ventana: 5-tuplas con causa identificada {'fragmentacion_ip': 5}; paquetes TCP/UDP sin conexion por causa {'fragmentacion_ip': 5}
+
+--- ddos_ventana, n=100000 ---
+  tiempo truncador: 21.1 s; tiempo Zeek (33 ficheros): 55.6 s
+  paquetes_leidos: 1615315
+  paquetes_escritos: 1611375
+  paquetes_no_ip: 3935
+  paquetes_tcp_udp_sin_conexion: 5
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 118311
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 0
+  num_ficheros: 33
+  Conexiones: referencia=118337, truncado=118337
+  Ausentes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499453701.378995   udp 192.168.10.50    45053.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499453734.235055   udp 192.168.10.50    55956.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499454598.721502   udp 192.168.10.50    53348.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499453701.378997   udp 192.168.10.50    45053.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499453734.235056   udp 192.168.10.50    55956.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499454598.721503   udp 192.168.10.50    53348.0 192.168.10.3       88.0            Dd              1.0              2.0
+  Diferencias por campo: {'service': 0, 'duration': 0, 'orig_bytes': 0, 'resp_bytes': 0, 'conn_state': 0, 'local_orig': 0, 'local_resp': 0, 'missed_bytes': 0, 'history': 0, 'orig_pkts': 0, 'orig_ip_bytes': 0, 'resp_pkts': 0, 'resp_ip_bytes': 0, 'tunnel_parents': 0, 'ip_proto': 0}
+  Emparejadas con algun campo distinto: 0 {}
+  DISCREPANCIAS: 10 {'fragmentacion_ip': 10}
+
+--- ddos_ventana, n=1 ---
+  tiempo truncador: 11.2 s; tiempo Zeek (33 ficheros): 13.5 s
+  paquetes_leidos: 1615315
+  paquetes_escritos: 118419
+  paquetes_no_ip: 3935
+  paquetes_tcp_udp_sin_conexion: 5
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 118311
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 118222
+  num_ficheros: 33
+  Conexiones: referencia=118337, truncado=118337
+  Ausentes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499453701.378995   udp 192.168.10.50    45053.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499453734.235055   udp 192.168.10.50    55956.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499454598.721502   udp 192.168.10.50    53348.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499453701.378997   udp 192.168.10.50    45053.0 192.168.10.3       88.0             D              1.0              0.0
+      1499453734.235056   udp 192.168.10.50    55956.0 192.168.10.3       88.0             D              1.0              0.0
+      1499454598.721503   udp 192.168.10.50    53348.0 192.168.10.3       88.0             D              1.0              0.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 10 {'fragmentacion_ip': 10}
+
+--- ddos_ventana, n=2 ---
+  tiempo truncador: 11.3 s; tiempo Zeek (33 ficheros): 16.9 s
+  paquetes_leidos: 1615315
+  paquetes_escritos: 236641
+  paquetes_no_ip: 3935
+  paquetes_tcp_udp_sin_conexion: 5
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 118311
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 113998
+  num_ficheros: 33
+  Conexiones: referencia=118337, truncado=118337
+  Ausentes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499453701.378995   udp 192.168.10.50    45053.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499453734.235055   udp 192.168.10.50    55956.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499454598.721502   udp 192.168.10.50    53348.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499453701.378997   udp 192.168.10.50    45053.0 192.168.10.3       88.0            Dd              1.0              1.0
+      1499453734.235056   udp 192.168.10.50    55956.0 192.168.10.3       88.0            Dd              1.0              1.0
+      1499454598.721503   udp 192.168.10.50    53348.0 192.168.10.3       88.0            Dd              1.0              1.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 10 {'fragmentacion_ip': 10}
+
+--- ddos_ventana, n=4 ---
+  tiempo truncador: 11.7 s; tiempo Zeek (33 ficheros): 23.5 s
+  paquetes_leidos: 1615315
+  paquetes_escritos: 464616
+  paquetes_no_ip: 3935
+  paquetes_tcp_udp_sin_conexion: 5
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 118311
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 103145
+  num_ficheros: 33
+  Conexiones: referencia=118337, truncado=118337
+  Ausentes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499453701.378995   udp 192.168.10.50    45053.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499453734.235055   udp 192.168.10.50    55956.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499454598.721502   udp 192.168.10.50    53348.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 5 {'fragmentacion_ip': 5}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499453701.378997   udp 192.168.10.50    45053.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499453734.235056   udp 192.168.10.50    55956.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499454598.721503   udp 192.168.10.50    53348.0 192.168.10.3       88.0            Dd              1.0              2.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 10 {'fragmentacion_ip': 10}
+
+=== benigno_1130_1330: 5-tuplas con causa identificada {'fragmentacion_ip': 21}; paquetes TCP/UDP sin conexion por causa {'fragmentacion_ip': 20}
+
+--- benigno_1130_1330, n=100000 ---
+  tiempo truncador: 7.3 s; tiempo Zeek (112 ficheros): 48.3 s
+  paquetes_leidos: 721779
+  paquetes_escritos: 709095
+  paquetes_no_ip: 12664
+  paquetes_tcp_udp_sin_conexion: 20
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 39029
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 0
+  num_ficheros: 112
+  Conexiones: referencia=39030, truncado=39030
+  Ausentes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499438459.823952   udp 192.168.10.50    33359.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499438491.675355   udp 192.168.10.50    53007.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499439356.235572   udp 192.168.10.50    40906.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499438459.823953   udp 192.168.10.50    33359.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499438491.675356   udp 192.168.10.50    53007.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499439356.235573   udp 192.168.10.50    40906.0 192.168.10.3       88.0            Dd              1.0              2.0
+  Diferencias por campo: {'service': 0, 'duration': 0, 'orig_bytes': 0, 'resp_bytes': 0, 'conn_state': 0, 'local_orig': 0, 'local_resp': 0, 'missed_bytes': 0, 'history': 0, 'orig_pkts': 0, 'orig_ip_bytes': 0, 'resp_pkts': 0, 'resp_ip_bytes': 0, 'tunnel_parents': 0, 'ip_proto': 0}
+  Emparejadas con algun campo distinto: 0 {}
+  DISCREPANCIAS: 40 {'fragmentacion_ip': 40}
+
+--- benigno_1130_1330, n=1 ---
+  tiempo truncador: 4.8 s; tiempo Zeek (112 ficheros): 36.6 s
+  paquetes_leidos: 721779
+  paquetes_escritos: 39073
+  paquetes_no_ip: 12664
+  paquetes_tcp_udp_sin_conexion: 20
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 39029
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 38817
+  num_ficheros: 112
+  Conexiones: referencia=39030, truncado=39030
+  Ausentes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499438459.823952   udp 192.168.10.50    33359.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499438491.675355   udp 192.168.10.50    53007.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499439356.235572   udp 192.168.10.50    40906.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499438459.823953   udp 192.168.10.50    33359.0 192.168.10.3       88.0             D              1.0              0.0
+      1499438491.675356   udp 192.168.10.50    53007.0 192.168.10.3       88.0             D              1.0              0.0
+      1499439356.235573   udp 192.168.10.50    40906.0 192.168.10.3       88.0             D              1.0              0.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 40 {'fragmentacion_ip': 40}
+
+--- benigno_1130_1330, n=2 ---
+  tiempo truncador: 5.0 s; tiempo Zeek (112 ficheros): 37.8 s
+  paquetes_leidos: 721779
+  paquetes_escritos: 77890
+  paquetes_no_ip: 12664
+  paquetes_tcp_udp_sin_conexion: 20
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 39029
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 28735
+  num_ficheros: 112
+  Conexiones: referencia=39030, truncado=39030
+  Ausentes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499438459.823952   udp 192.168.10.50    33359.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499438491.675355   udp 192.168.10.50    53007.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499439356.235572   udp 192.168.10.50    40906.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499438459.823953   udp 192.168.10.50    33359.0 192.168.10.3       88.0            Dd              1.0              1.0
+      1499438491.675356   udp 192.168.10.50    53007.0 192.168.10.3       88.0            Dd              1.0              1.0
+      1499439356.235573   udp 192.168.10.50    40906.0 192.168.10.3       88.0            Dd              1.0              1.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 40 {'fragmentacion_ip': 40}
+
+--- benigno_1130_1330, n=4 ---
+  tiempo truncador: 5.1 s; tiempo Zeek (112 ficheros): 39.3 s
+  paquetes_leidos: 721779
+  paquetes_escritos: 135300
+  paquetes_no_ip: 12664
+  paquetes_tcp_udp_sin_conexion: 20
+  paquetes_ambiguos: 0
+  conexiones_tcp_udp: 39029
+  conexiones_sin_paquetes: 0
+  conexiones_truncadas: 13783
+  num_ficheros: 112
+  Conexiones: referencia=39030, truncado=39030
+  Ausentes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_orig  orig_pkts_orig  resp_pkts_orig
+      1499438459.823952   udp 192.168.10.50    33359.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499438491.675355   udp 192.168.10.50    53007.0 192.168.10.3       88.0           Dd             2.0             2.0
+      1499439356.235572   udp 192.168.10.50    40906.0 192.168.10.3       88.0           Dd             2.0             2.0
+  Sobrantes: 20 {'fragmentacion_ip': 20}
+                     ts proto     id.orig_h  id.orig_p    id.resp_h  id.resp_p history_trunc  orig_pkts_trunc  resp_pkts_trunc
+      1499438459.823953   udp 192.168.10.50    33359.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499438491.675356   udp 192.168.10.50    53007.0 192.168.10.3       88.0            Dd              1.0              2.0
+      1499439356.235573   udp 192.168.10.50    40906.0 192.168.10.3       88.0            Dd              1.0              2.0
+  Paquetes distintos de min(n, referencia): 0 {}
+  DISCREPANCIAS: 40 {'fragmentacion_ip': 40}
+
+=== Resumen
+pcap | n | truncador (s) | Zeek (s) | K | discrepancias por causa
+ddos_ventana | 100000 | 21.1 | 55.6 | 33 | 10 {'fragmentacion_ip': 10}
+ddos_ventana | 1 | 11.2 | 13.5 | 33 | 10 {'fragmentacion_ip': 10}
+ddos_ventana | 2 | 11.3 | 16.9 | 33 | 10 {'fragmentacion_ip': 10}
+ddos_ventana | 4 | 11.7 | 23.5 | 33 | 10 {'fragmentacion_ip': 10}
+benigno_1130_1330 | 100000 | 7.3 | 48.3 | 112 | 40 {'fragmentacion_ip': 40}
+benigno_1130_1330 | 1 | 4.8 | 36.6 | 112 | 40 {'fragmentacion_ip': 40}
+benigno_1130_1330 | 2 | 5.0 | 37.8 | 112 | 40 {'fragmentacion_ip': 40}
+benigno_1130_1330 | 4 | 5.1 | 39.3 | 112 | 40 {'fragmentacion_ip': 40}
+
+RESULTADO: 0 discrepancias sin causa identificada. conn.log de n=4 escritos con sufijo _provisional.
