@@ -2336,3 +2336,22 @@ Fuente: `http.log` de Zeek de las 4 ejecuciones (peticiones por conexión = `max
 - **Matriz de cada pliegue** (TP, FN, FP, TN): 2b_1 2.259, 0, 1.917, 342; 2b_2 2.356, 0, 2.030, 326; 2b_3 2.389, 0, 2.103, 286; 2b_4 2.437, 0, 2.110, 327. Los FP y TN coinciden con el número de legítimas con 1 petición y con más de 1 petición de la ejecución de prueba, respectivamente (coincidencia numérica medida en las 4, sin atribuir causa).
 
 SHA-256: `edge_conexiones_exploratorio.csv` `c329e65d2b0a6e1e6023c7ee2dc04ed3bb9f9dc5520a6d52a26f68440c2ab6e6`; `edge_vacias_pareja_exploratorio.csv` `eda7b3a9cf8d855832c6cfaba2c38faefa99964022b8a5ebcbb0215ed00f8523`; `exploratorio_peticiones_por_conexion.csv` `85ab54745e9b42f088fa5d945f7dc7045f005623260318ead73eed75a8abcb66`; `exploratorio_arboles_n9.csv` `1af0851d52b603a544bd7ce55764755446449c6beec77f2e52a673aa60f3f339`.
+
+## 2026-11-21 — Descriptivo: tiempo hasta el paquete N = 4 (`duration` de los conn.log truncados), por clase
+
+Pedido por Dirección (21/11). **Descriptivo, sin modelos y no prerregistrado** (posterior a los resultados anteriores; no cambia ninguno). Código: `src/validation/tiempo_hasta_n4.py`. Salidas en `results/tiempo_n4/` (`tiempo_n4.csv/.md` con la tabla formateada, `tiempo_n4_numerico.csv` con los valores completos).
+
+**Datos y definiciones.** `duration` de Zeek en el conn.log truncado a N = 4 (tiempo entre el primer y el último paquete del flujo truncado; si el flujo tiene menos de 4 paquetes, es el del flujo completo), en milisegundos. Mediana, p90 (`numpy.percentile`, interpolación lineal) y máximo.
+- **LOIC en el laboratorio:** los 8 conn.log truncados `data/zeek/def_k_n4_conn.log`, con el mismo emparejamiento y etiquetado por papel (`label_fase2`) que el resto del análisis; solo las clases ataque y legítimo; las 8 ejecuciones juntas, sin muestrear (408.813 de ataque y 18.886 legítimas, los totales de siempre). Las 3 conexiones de ataque con `orig_bytes` = 0 tienen `duration` vacío en Zeek: cuentan en las 408.813 pero quedan fuera de los percentiles.
+- **CICIDS2017:** `data/weka/ddos_n4_clave.csv` (lista base de 154.349 filas sin EXCLUIDO: 94.614 DDoS y 59.735 benignas; las 154.349 con emparejamiento exacto), con la etiqueta de referencia y la `duration` del conn.log truncado a N = 4.
+
+| Conjunto (N = 4) | Clase | Conexiones | Mediana (ms) | p90 (ms) | Máximo (ms) |
+|---|---|---|---|---|---|
+| LOIC laboratorio, def_1–def_8 | ataque | 408.813 | 53,669 | 90,457 | 1.046,798 |
+| LOIC laboratorio, def_1–def_8 | legítimo | 18.886 | 54,898 | 94,329 | 1.010,818 |
+| CICIDS2017 | ataque (DDoS) | 94.614 | 2,093 | 24,981 | 1.030,395 |
+| CICIDS2017 | benigno | 59.735 | 30,565 | 200,595 | 59.015,776 |
+
+Hechos para el registro: en el laboratorio ninguna conexión tiene menos de 4 paquetes ni `duration` = 0; en CICIDS2017, 12.769 benignas tienen menos de 4 paquetes (la duración es la del flujo completo) y 267 tienen `duration` = 0, y ninguna de ataque. Por ejecución (def_1–def_8), la mediana de ataque va de 47,817 a 61,395 ms y la de legítimo de 42,357 a 66,200 ms (tabla por ejecución en `tiempo_n4.md`). Según la bitácora, netem estuvo activo durante las ejecuciones del laboratorio. No se interpretan las cifras.
+
+SHA-256 (`results/tiempo_n4/`): `tiempo_n4.csv` `3271693c708eae22685911b878a6e17e7e82edd86ababe93d82e31c985ad9fd5`; `tiempo_n4.md` `ef015e445fa0046f77497f120eeb93a81abf18a62041f25c716176a25b80b86a`; `tiempo_n4_numerico.csv` `7692a30c5a28327492de848f965d54cc11bf74117a5ebd20a07e6dce822d6eea`.
