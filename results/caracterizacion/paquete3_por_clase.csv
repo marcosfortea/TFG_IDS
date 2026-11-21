@@ -1,0 +1,6 @@
+clase;sentido_3;carga_3;banderas_3;flujos
+ataque;cliente;carga 0;ACK;384205
+ataque;cliente;carga > 0;ACK+PSH;23031
+ataque;cliente;carga > 0;ACK+PSH+FIN;1577
+legitimo;cliente;carga 0;ACK;18858
+legitimo;cliente;carga > 0;ACK+PSH;28

@@ -1,0 +1,10 @@
+clase;method;uri;peticiones
+ataque;HEAD;/;408813
+legitimo;GET;/;3455
+legitimo;GET;/app.js;3446
+legitimo;GET;/contacto.html;3412
+legitimo;GET;/datos.json;3407
+legitimo;GET;/documentos.html;3350
+legitimo;GET;/productos.html;3474
+legitimo;GET;/style.css;3456
+sin_datos;HEAD;/;4

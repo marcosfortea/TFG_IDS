@@ -1,0 +1,5 @@
+clase;sentido_3;carga_3;orig_bytes_n3_mayor_90;flujos
+ataque;cliente;carga 0;False;384205
+ataque;cliente;carga > 0;True;24608
+legitimo;cliente;carga 0;False;18858
+legitimo;cliente;carga > 0;False;28

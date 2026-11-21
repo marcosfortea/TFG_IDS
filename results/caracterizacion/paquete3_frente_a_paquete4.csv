@@ -1,0 +1,7 @@
+clase;sentido_3;carga_3;sentido_4;flujos
+ataque;cliente;carga 0;cliente;384205
+ataque;cliente;carga > 0;cliente;15467
+ataque;cliente;carga > 0;servidor;9141
+legitimo;cliente;carga 0;cliente;18858
+legitimo;cliente;carga > 0;cliente;1
+legitimo;cliente;carga > 0;servidor;27
