@@ -2446,3 +2446,36 @@ Script: `src/analysis/contraste_liu.py`; salida: `results/contraste_liu/`.
   - A conexiones `bot_icmp` y `no_truncable` no se asigna ningún flujo.
 
 SHA-256: `src/analysis/contraste_liu.py` `4a43dac5259c71973cec9ea6e2ce54896cffb87c21df81d4ccbe9386c781fd65`; `acuerdo_por_clase.csv` `fd741b2913a5ef032ed5b09f4d02f4055ca2dab6b5f1452913809a7678d8a6dc`; `conflictos_detalle.csv` `65ae59ece7e2eed654784a7e326e54a73deb1a7b60d3afd6d2e0016b86789a85`; `continuaciones_por_clase.csv` `9ff4294f47777aee0fbb903c2329032b13df3d0b40ce04ae5facfc5c9a996f48`; `cruce_inverso.csv` `00e967482dc758b599cc4679676bac7c776ac9705da8ba5c90d00fed1ce0f2d1`; `desfase_cuantiles_us.csv` `1e6d41ffa77c86b11256aa9e49d1e427c7b690da9e52831cc08bd959a8419242`; `desfase_tramos_us.csv` `66227052d71aff512f9887fbb12cccf99b140c9cc6d343bbe9c8ffed5d0c8613`; `flujos_asignados_a_sin_pareja.csv` `ca4494d1eed7dc97b55566d6eecd0c17bf40ab86671ebe9deeb8eff797a9ef6e`; `principal_multiple.csv` `637d869175f480a2b23a243a8a27fbf79897c04120488d5b8172bfa34e9a4cf1`; `sentido_principal.csv` `15a55ee9b884870a70be20882010549dfb7e0ab11d27dfd878ed6933852bcdb2`; `tabla_etiquetas.csv` `2c85ceca92398b9e2fbe899a44f74c5de0d2d385410064aa04d8c6ccc37103a0`.
+
+## 2026-11-22 — Procedencia del CSV de [8]: el zip descargado (complementa el prerregistro `8ede9a0`, que no se modifica)
+
+`CICIDS2017_improved.zip` está en la carpeta de descargas del usuario (fuera del repositorio; no se versiona).
+- Tamaño: 343.549.013 bytes. SHA-256 `97fdb91d339e2d8cf5627f981b831e5e7e400b981c58181c451a38fd03c48883`.
+- Fecha del fichero (hora local del equipo): creado el 22/11/2026 a las 11:53:32; última escritura a las 11:54:03.
+- `Zone.Identifier`: ZoneId = 3; `HostUrl` = https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/CICIDS2017_improved.zip; `ReferrerUrl` = https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/.
+- Contiene `friday.csv`, `monday.csv`, `thursday.csv`, `tuesday.csv` y `wednesday.csv`, con fecha interna del zip del 27/04/2023 (16:16–16:17). El `friday.csv` del zip, leído sin extraer, tiene 285.188.226 bytes y el mismo SHA-256 que `data/externo/liu2022/friday.csv` (`ebd499e6…2d0`).
+- La versión del conjunto sigue sin registrar.
+
+## 2026-11-22 — EXPLORATORIO POSTERIOR a los resultados del contraste con [8] (`e418ffa`): las 533 DDoS con principal BENIGN
+
+Pedido por Dirección tras ver los resultados. No cambia etiquetas ni resultados. `python -m src.analysis.contraste_liu_exploratorio` rehace el emparejamiento prerregistrado con las funciones de `contraste_liu.py` (sin modificarlo). Los campos de Zeek salen del CSV etiquetado, que los copia del conn.log completo. Salida: `results/contraste_liu/exploratorio/`.
+
+1. **Intersección:** las 533 DDoS con principal BENIGN son exactamente las 533 con sentido invertido; las 94.081 con principal DDoS tienen todas el mismo sentido.
+2. **Las 533, en nuestro conn.log:**
+   - `conn_state`: `RSTO` en las 533 (también en las 94.081).
+   - `history`: `^hSADadfR` 491, `^hSADadftR` 20, `^hSDadfAR` 16, `^hSAaDdfR` 4, `^hSADafR` 2; las 533 empiezan por `^`. Entre las 94.081 en acuerdo, 640 empiezan por `^`.
+   - `orig_bytes` 20 y `resp_bytes` 11.595 en las 533.
+   - `orig_pkts`: 6 → 3, 7 → 139, 8 → 259, 9 → 108, 10 → 24.
+3. **Las 533, en el principal de [8]:**
+   - `Flow Duration`: mínimo 167.893 µs, p5 1.615.740, mediana 6.569.838, p95 12.354.473 y máximo 45.120.703.
+   - `Total Fwd Packet`: 3 → 2, 4 → 99, 5 → 178, 6 → 206, 7 → 47, 8 → 1.
+   - `Total Bwd packets`: 6 → 3, 7 → 139, 8 → 259, 9 → 108, 10 → 24.
+   - Total de paquetes: 10 → 1, 11 → 48, 12 → 93, 13 → 139, 14 → 135, 15 → 86, 16 → 28, 17 → 3.
+   - Como referencia, en las 94.081: `Flow Duration` con mediana 6.572.308 µs (mínimo 39.033, máximo 82.075.274); `Total Fwd Packet` de 6 a 14 (mediana 8) y `Total Bwd packets` de 3 a 13 (mediana 5).
+4. **Por minuto (UTC, `ts` de Zeek), 533 / 94.081:**
+   - 18:56 24 / 1.331; 18:57 63 / 4.867; 18:58 44 / 4.829; 18:59 34 / 4.819; 19:00 51 / 4.839.
+   - 19:01 44 / 4.926; 19:02 38 / 4.873; 19:03 41 / 4.880; 19:04 24 / 4.807; 19:05 27 / 4.839.
+   - 19:06 10 / 5.075; 19:07 17 / 4.907; 19:08 14 / 4.843; 19:09 20 / 4.862; 19:10 9 / 4.930.
+   - 19:11 13 / 4.878; 19:12 10 / 4.937; 19:13 20 / 4.906; 19:14 18 / 4.885; 19:15 12 / 4.848.
+
+SHA-256: `src/analysis/contraste_liu_exploratorio.py` `045fa3af5104a00ad71ad04c472be0c988e81fbaf6c5f4a45f06294c1475b57b`; `distribucion_conn_state.csv` `766996a5eef138f326268f1db2c569df38a6708a3118f23cbb17535318b6ba1e`; `distribucion_history.csv` `35d28ad2de12b368e986a557396f36fe7064f9afde4955770ffc372a7228243b`; `estadisticos_numericos.csv` `509f0b11447333af9d0a3de262fd7f4edcf503eebff5228c0e6e42018813e7ed`; `interseccion_desacuerdo_sentido.csv` `dffe405a575a5789e776f313fa8cb8a83172fe75942ca0675ce942636b67bc49`; `por_minuto.csv` `ad08a19d0d0c15843ed269d255b7e581f588d99ce985fa35c81c17b1cef1d245`; `valores_533_bwd_liu.csv` `10894e69dd355870325487ae68cc7bdae0826f84a62f51be49b33e32cdb40699`; `valores_533_fwd_liu.csv` `59103274fa4b5cc3913292e6fecb3a682c9549ac2d59a6d587fc60b2e215db93`; `valores_533_orig_bytes.csv` `4798721f4b9cb9ed8819a8db25ccdf0434efa5216d147290f9562fb9011a79ad`; `valores_533_orig_pkts.csv` `4ef6150c28ffa70e0d3d115d67b687a5edd456bfccb071ee023ed149f38ae574`; `valores_533_pkts_liu.csv` `e811732847fd2155da748d591771ed43a0a288a6f2525f79cdf6e522bb400150`; `valores_533_resp_bytes.csv` `d1697083c7a94d7db229113267ad82a049a2cbc4a75c2650baafb0a8bd6c70bb`.
