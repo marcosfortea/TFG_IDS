@@ -2479,3 +2479,16 @@ Pedido por Dirección tras ver los resultados. No cambia etiquetas ni resultados
    - 19:11 13 / 4.878; 19:12 10 / 4.937; 19:13 20 / 4.906; 19:14 18 / 4.885; 19:15 12 / 4.848.
 
 SHA-256: `src/analysis/contraste_liu_exploratorio.py` `045fa3af5104a00ad71ad04c472be0c988e81fbaf6c5f4a45f06294c1475b57b`; `distribucion_conn_state.csv` `766996a5eef138f326268f1db2c569df38a6708a3118f23cbb17535318b6ba1e`; `distribucion_history.csv` `35d28ad2de12b368e986a557396f36fe7064f9afde4955770ffc372a7228243b`; `estadisticos_numericos.csv` `509f0b11447333af9d0a3de262fd7f4edcf503eebff5228c0e6e42018813e7ed`; `interseccion_desacuerdo_sentido.csv` `dffe405a575a5789e776f313fa8cb8a83172fe75942ca0675ce942636b67bc49`; `por_minuto.csv` `ad08a19d0d0c15843ed269d255b7e581f588d99ce985fa35c81c17b1cef1d245`; `valores_533_bwd_liu.csv` `10894e69dd355870325487ae68cc7bdae0826f84a62f51be49b33e32cdb40699`; `valores_533_fwd_liu.csv` `59103274fa4b5cc3913292e6fecb3a682c9549ac2d59a6d587fc60b2e215db93`; `valores_533_orig_bytes.csv` `4798721f4b9cb9ed8819a8db25ccdf0434efa5216d147290f9562fb9011a79ad`; `valores_533_orig_pkts.csv` `4ef6150c28ffa70e0d3d115d67b687a5edd456bfccb071ee023ed149f38ae574`; `valores_533_pkts_liu.csv` `e811732847fd2155da748d591771ed43a0a288a6f2525f79cdf6e522bb400150`; `valores_533_resp_bytes.csv` `d1697083c7a94d7db229113267ad82a049a2cbc4a75c2650baafb0a8bd6c70bb`.
+
+## 2026-11-22 — COMPROBACIÓN POSTERIOR: recálculo de la Tabla 16 de la memoria (conexiones por clase de los pilotos v4–v9)
+
+Pedido por Dirección (22/11). Comprobación posterior a los resultados: no cambia ninguna decisión ni resultado. Script `src/analysis/conexiones_pilotos.py` (commit `50e2998`): `label_fase2` (etiquetado por papel de nodo) sobre el conn.log completo de cada piloto (`conn_log_ref` de `EJECUCIONES`, `prueba_fase1/zeek_piloto_vK/conn.log`); `sin_datos` y `otro` quedan fuera de ataque / legítimo, como en def_1–def_8. Salida: `results/caracterizacion/conexiones_pilotos_v4_v9.csv`, SHA-256 `2a52068abdc2c29a889c14bece9ac30be27e120223376d703e63daae02502e94`.
+
+| Piloto | Atacante | Total | Ataque | Legítimo | sin_datos | otro | Tabla 16 |
+|---|---|---|---|---|---|---|---|
+| v4 | 10.0.2.10 | 54.345 | 52.052 | 2.291 | 0 | 2 | coincide |
+| v5 | 10.0.1.10 | 47.512 | 45.244 | 2.261 | 4 | 3 | coincide |
+| v6 | 10.0.2.10 | 55.485 | 53.265 | 2.218 | 0 | 2 | coincide |
+| v7 | 10.0.1.10 | 52.209 | 50.070 | 2.121 | 16 | 2 | coincide |
+| v8 | 10.0.2.10 | 53.757 | 51.515 | 2.232 | 8 | 2 | coincide |
+| v9 | 10.0.1.10 | 51.868 | 49.546 | 2.322 | 0 | 0 | coincide |
