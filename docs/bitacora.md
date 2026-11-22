@@ -2394,3 +2394,35 @@ Fuera de las dos clases: `sin_datos` SF 4 (def_3) y SHR 8 (def_6); `otro` OTH 2.
 **Corrección de la verificación de la memoria del mismo día:** el «6 %» de la memoria es correcto. Se había dado por incorrecto comparándolo con el 2,2 %, que mide otra cosa. La Tabla 13, que antes no se podía confirmar, queda confirmada.
 
 SHA-256 (`results/caracterizacion/`): `conexiones_por_ejecucion.csv` `d631b08f508c603d430e180a0a954d635263643f4884a54dc1317bac8b174c8f`; `conn_state_por_clase.csv` `0952a16bea6aff534d86fdf968cb8676a4d44d57d292ed27430ebef80d6a28d6`; `estadisticos_flujo_completo.csv` `b8d9a4c0d187c798c73f185d9307904baeb381ea585f5b889297485ca1587bcf`; `http_metodo_ruta.csv` `3bbd0e82a0b13b13252b1aca833ade6d332ce501fc385142a386ed06aff393ee`; `loo_n3_comportamiento.csv` `f7609ad3cd59fd4b5ba006759c4476988adc60c7f492660267ac519b1c7e4569`; `n3_orig_bytes_mayor_90_por_ejecucion.csv` `0f976c36f99f56ce8fcc0f30504dcabdd2c211d9a87e318a520a375fef5d114d`; `paquete3_con_carga_ataque_por_ejecucion.csv` `93b564652ed147dff2ead352d8fa3170e1e361b7878d14725a25cc28626ce1a9`; `paquete3_frente_a_orig_bytes_n3.csv` `84b039d2cf3a10e732831795e5b5eb52afcf550a38ce243870e4f269971d12b9`; `paquete3_frente_a_paquete4.csv` `ca90d8d5fac38d987e82037670e309ee87c76c60a4d55dbe754392bb263df922`; `paquete3_por_clase.csv` `e7bb50f600bf7fb485877232129f6536f46945b2f9c0c7003b9b82f3b3f76966`; `paquete4_sentido_por_clase.csv` `c47a72ce818e9c4b7779b9fce491db77cb1cb97aad52047a51ee6552afaa8147`; `peticiones_por_conexion.csv` `c6c9375c449e80a2df4fabdbe693178fd112cda87e7031d8f26788d17aca09fb`; `user_agent_por_ejecucion.csv` `1c27b9dae61207be48ceb5f0c78f69168b8c80b9188a78608b82ef5285153521`.
+
+## 2026-11-22 — PRERREGISTRO: contraste del etiquetado de CICIDS2017 con las etiquetas corregidas de Liu et al. [8], antes de ejecutarlo
+
+Pedido por el tutor el 19/11 (capítulo 5). Criterios fijados antes de ejecutar el contraste. Antes de esta entrada solo se inspeccionó el CSV de [8] sin cruzar etiquetas: recuentos de `Label` por ventana, formato de la marca de tiempo y, en una muestra de 2 × 2.000 conexiones de los conn.log, el desfase de la marca y el sentido, sin leer etiquetas nuestras. En esa muestra el desfase fue exactamente 0 µs en 1.993 de 2.000 (`ddos_ventana`) y 1.949 de 2.000 (`benigno_1130_1330`), y el sentido salió invertido en 8 y 11.
+
+**1. Datos.**
+- Fichero: `data/externo/liu2022/friday.csv`, SHA-256 `ebd499e6f23bd59f9cb81bec28178491b02b925fa5640a24215c9437d79482d0`, 285.188.226 bytes, 547.557 filas y 91 columnas. No se versiona.
+- Procedencia: extraído de `CICIDS2017_improved.zip`, descargado de Internet (`Zone.Identifier`, ZoneId = 3). El metadato no guarda la URL. El alumno indica el 22/11 que se descargó de https://intrusion-detection.distrinet-research.be/CNS2022/Datasets/; no consta en los metadatos del fichero ni se ha comprobado. Fecha de descarga y versión: no registradas. El zip ya no está en `data/externo/`.
+- Corresponde al conjunto corregido de [8] (Liu et al., CNS 2022, doi 10.1109/CNS56114.2022.9947235). Esto se infiere del nombre del zip y de la columna «Attempted Category»; no está comprobado con la página de descarga.
+- Marca de tiempo `Timestamp`: cadena sin zona con 6 decimales; se lee como UTC (las filas DDoS caen en 18:56–19:16 UTC, la franja documentada por el CIC en hora local UTC−3).
+
+**2. Conjunto.** Las 154.349 conexiones evaluadas: lista L de `_referencia` (`src/ml/prepare_weka.py`, con `PCAPS`, `data/labeled` y `RUTA_EXCLUSIONES`) sin EXCLUIDO, que ya incluye las 28 exclusiones adicionales (94.614 DDoS y 59.735 BENIGN). Aparte, las 3.018 conexiones EXCLUIDO (2.990 de `label_ddos` + 28 adicionales), solo para el cruce inverso. El script aborta si L no tiene 154.349 filas con ese reparto o si el SHA-256 del CSV no coincide.
+
+**3. Emparejamiento.**
+- Protocolo + 5-tupla en los dos sentidos; marcas en µs enteros (UTC): `ts` y `duration` de Zeek × 10⁶ redondeados (`duration` vacía = 0) y `Timestamp` de [8].
+- Cada flujo de [8] se asigna a como mucho una conexión de Zeek (de las 157.367: L y EXCLUIDO): las candidatas son las de su protocolo y 5-tupla cuyo intervalo [ts − 1 ms, ts + duration + 1 ms] contiene el inicio del flujo; si hay varias, la más reciente con ts ≤ inicio + 1 ms.
+- Flujo principal de una conexión: el flujo asignado que empieza a ≤ 1 ms de su `ts` (si hay más de uno, el más cercano; se cuenta cuántas veces pasa). El resto de flujos asignados son continuaciones.
+- Sin pareja (a): conexión sin principal cuyo `ts` cae dentro de un flujo de [8] de su 5-tupla que empezó antes (inicio < ts − 1 ms ≤ ts ≤ inicio + `Flow Duration` + 1 ms). Sin pareja (b): sin principal y sin ese flujo.
+- Sentido: «mismo» si `Src IP`/`Src Port` del principal son `id.orig_h`/`id.orig_p`; si no, «invertido».
+
+**4. Acuerdo.**
+- Acuerdo: nuestra DDoS con principal DDoS; nuestra BENIGN con principal BENIGN.
+- Desacuerdo: cualquier otro cruce, desglosado por etiqueta de [8] (incluida «Botnet - Attempted»).
+- Sin pareja (a) y (b): se informan aparte; no cuentan como acuerdo ni como desacuerdo.
+- Porcentaje de acuerdo por clase = acuerdo / (acuerdo + desacuerdo) de esa clase.
+- Conflicto de etiqueta: conexión con alguna continuación cuya etiqueta de [8] difiere de la de su principal.
+
+**5. Cruce inverso.** Flujos de [8] que empiezan en las dos ventanas (UTC: `ddos_ventana` 18:50:00 ≤ t < 19:24:57; `benigno_1130_1330` 14:30:00 ≤ t < 16:30:00) y no se asignan a ninguna de las 154.349: por etiqueta de [8] y destino, que es «asignado a EXCLUIDO» con su motivo (`contiguo`, `red_atacante`, `bot_icmp`, `fragmentacion_ip`, `no_truncable`) o «sin conexión». Se da también el recuento de los asignados a L, para cuadrar el total.
+
+**6. Uso del resultado.** El contraste no cambia nuestras etiquetas ni los resultados de CICIDS2017. Se informa como comprobación del etiquetado, posterior a esos resultados.
+
+Script: `src/analysis/contraste_liu.py`; salida: `results/contraste_liu/`.
