@@ -2426,3 +2426,23 @@ Pedido por el tutor el 19/11 (capítulo 5). Criterios fijados antes de ejecutar 
 **6. Uso del resultado.** El contraste no cambia nuestras etiquetas ni los resultados de CICIDS2017. Se informa como comprobación del etiquetado, posterior a esos resultados.
 
 Script: `src/analysis/contraste_liu.py`; salida: `results/contraste_liu/`.
+
+## 2026-11-22 — Resultados del contraste con Liu et al. [8] (prerregistrado en `8ede9a0`; solo hechos medidos)
+
+`python -m src.analysis.contraste_liu` (SHA-256 del CSV de [8] comprobado; L = 154.349 = 94.614 DDoS + 59.735 BENIGN). Salida en `results/contraste_liu/`. Comprobación del etiquetado posterior a los resultados: no cambia etiquetas ni resultados.
+
+| Nuestra etiqueta | Principal BENIGN | Principal DDoS | Sin pareja (a) | Sin pareja (b) | Acuerdo |
+|---|---|---|---|---|---|
+| DDoS (94.614) | 533 | 94.081 | 0 | 0 | 99,4367 % |
+| BENIGN (59.735) | 58.103 | 0 | 1.473 | 159 | 100 % |
+
+- Ningún principal con «Botnet», «Botnet - Attempted» ni «Portscan». Ninguna conexión con más de un flujo a ≤ 1 ms.
+- Continuaciones: 1.652 conexiones BENIGN con 2.097 flujos; 0 DDoS; 0 conflictos de etiqueta. A conexiones sin pareja (a) se asignan además 124 flujos BENIGN.
+- Desfase del principal: 0 µs en 58.103 BENIGN y 94.572 DDoS; 1 µs en 41 DDoS y entre 11 y 100 µs en 1 DDoS; mínimo −12 µs.
+- Sentido invertido del principal: 533 DDoS y 213 BENIGN.
+- Cruce inverso (flujos de [8] que empiezan en la ventana):
+  - `ddos_ventana` (118.475): DDoS 94.081 a L y 1.063 a EXCLUIDO/`contiguo`; Botnet - Attempted 350 a EXCLUIDO/`red_atacante`; BENIGN 22.924 a L, 6 a `contiguo`, 5 a `fragmentacion_ip`, 2 a `red_atacante` y 44 sin conexión.
+  - `benigno_1130_1330` (39.526): BENIGN 37.927 a L, 21 a `fragmentacion_ip` y 72 sin conexión; Botnet - Attempted 1.506 a `red_atacante`.
+  - A conexiones `bot_icmp` y `no_truncable` no se asigna ningún flujo.
+
+SHA-256: `src/analysis/contraste_liu.py` `4a43dac5259c71973cec9ea6e2ce54896cffb87c21df81d4ccbe9386c781fd65`; `acuerdo_por_clase.csv` `fd741b2913a5ef032ed5b09f4d02f4055ca2dab6b5f1452913809a7678d8a6dc`; `conflictos_detalle.csv` `65ae59ece7e2eed654784a7e326e54a73deb1a7b60d3afd6d2e0016b86789a85`; `continuaciones_por_clase.csv` `9ff4294f47777aee0fbb903c2329032b13df3d0b40ce04ae5facfc5c9a996f48`; `cruce_inverso.csv` `00e967482dc758b599cc4679676bac7c776ac9705da8ba5c90d00fed1ce0f2d1`; `desfase_cuantiles_us.csv` `1e6d41ffa77c86b11256aa9e49d1e427c7b690da9e52831cc08bd959a8419242`; `desfase_tramos_us.csv` `66227052d71aff512f9887fbb12cccf99b140c9cc6d343bbe9c8ffed5d0c8613`; `flujos_asignados_a_sin_pareja.csv` `ca4494d1eed7dc97b55566d6eecd0c17bf40ab86671ebe9deeb8eff797a9ef6e`; `principal_multiple.csv` `637d869175f480a2b23a243a8a27fbf79897c04120488d5b8172bfa34e9a4cf1`; `sentido_principal.csv` `15a55ee9b884870a70be20882010549dfb7e0ab11d27dfd878ed6933852bcdb2`; `tabla_etiquetas.csv` `2c85ceca92398b9e2fbe899a44f74c5de0d2d385410064aa04d8c6ccc37103a0`.

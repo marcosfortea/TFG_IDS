@@ -1,0 +1,13 @@
+ventana;liu;destino;flujos
+benigno_1130_1330;BENIGN;EXCLUIDO/fragmentacion_ip;21
+benigno_1130_1330;BENIGN;asignado a L;37927
+benigno_1130_1330;BENIGN;sin conexion;72
+benigno_1130_1330;Botnet - Attempted;EXCLUIDO/red_atacante;1506
+ddos_ventana;BENIGN;EXCLUIDO/contiguo;6
+ddos_ventana;BENIGN;EXCLUIDO/fragmentacion_ip;5
+ddos_ventana;BENIGN;EXCLUIDO/red_atacante;2
+ddos_ventana;BENIGN;asignado a L;22924
+ddos_ventana;BENIGN;sin conexion;44
+ddos_ventana;Botnet - Attempted;EXCLUIDO/red_atacante;350
+ddos_ventana;DDoS;EXCLUIDO/contiguo;1063
+ddos_ventana;DDoS;asignado a L;94081
