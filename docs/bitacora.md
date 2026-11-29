@@ -2492,3 +2492,12 @@ Pedido por Dirección (22/11). Comprobación posterior a los resultados: no camb
 | v7 | 10.0.1.10 | 52.209 | 50.070 | 2.121 | 16 | 2 | coincide |
 | v8 | 10.0.2.10 | 53.757 | 51.515 | 2.232 | 8 | 2 | coincide |
 | v9 | 10.0.1.10 | 51.868 | 49.546 | 2.322 | 0 | 0 | coincide |
+
+## 2026-11-29 — Corrección posterior: viabilidad de la serie 2a
+
+Corrige las cifras de las entradas del 20/11 (l.2099 y l.2300), que no se modifican. Medido el 29/11 sobre `prueba_fase1/viab_2a_edge_20-11.pcap` (SHA-256 `75c2026049ef2a2c9ffb150d485570be5a41c291af94f680aa5d9645e7042837`) con tshark y capinfos 3.6.2 en WSL.
+
+- **Duración.** tcpdump duró 150 s (`viab2a.sh`), pero Edge solo generó tráfico unos 120 s: 46 SYN de 10.0.1.10 al puerto 80 entre los segundos 0,0 y 118,0 de la captura (`tcp.flags.syn==1 && tcp.flags.ack==0`). Última petición HTTP en el segundo 118,3; paquetes de 10:43:57,93 a 10:46:02,81 UTC (124,9 s).
+- **Estimación.** Las líneas 2099 y 2300 dividen por 150 s (46 × 720 / 150 ≈ 220). La estimación correcta es de menos de 300 conexiones en 12 minutos (46 × 720 / 118 ≈ 281), no ~220.
+- **Decisión.** No cambia: la serie 2a sigue sin hacerse, porque el mínimo es de 1.000 conexiones legítimas por ejecución (decisión del 07/11).
+- **Script.** No consta qué script generó la captura: `ataque2a_edge_viab.ps1 -FreshProfile` o `ataque2a_edge.ps1 -Segundos 120` producen el mismo tráfico. La ausencia de respuestas 304 y de peticiones condicionales (`If-None-Match`, `If-Modified-Since`), con `style.css` pedido en cada carga de página (17 veces), confirma un perfil nuevo en cada lanzamiento.
