@@ -1,0 +1,306 @@
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:15:45.643413 eth0 delay=30ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:15:45.645710 eth1 delay=61ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:00.647699 eth0 delay=46ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:00.648563 eth1 delay=78ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:15.650976 eth0 delay=58ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:15.651810 eth1 delay=83ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:30.653540 eth0 delay=85ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:30.654673 eth1 delay=66ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:45.656842 eth0 delay=75ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:16:45.658605 eth1 delay=65ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:00.661639 eth0 delay=79ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:00.662534 eth1 delay=61ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:15.664022 eth0 delay=34ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:15.664872 eth1 delay=40ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:30.666653 eth0 delay=47ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:30.667674 eth1 delay=72ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:47.442452 eth0 delay=70ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:17:47.443813 eth1 delay=41ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:02.447262 eth0 delay=79ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:02.448187 eth1 delay=18ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:17.450378 eth0 delay=98ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:17.451692 eth1 delay=76ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:32.453543 eth0 delay=48ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:32.454695 eth1 delay=32ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:47.457208 eth0 delay=72ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:18:47.458945 eth1 delay=29ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:02.460378 eth0 delay=51ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:02.461479 eth1 delay=65ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:17.463525 eth0 delay=10ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:17.464835 eth1 delay=41ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:32.466914 eth0 delay=86ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:32.468805 eth1 delay=37ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:47.471229 eth0 delay=75ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:19:47.472712 eth1 delay=30ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:02.474720 eth0 delay=39ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:02.476289 eth1 delay=54ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:17.479077 eth0 delay=94ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:17.484033 eth1 delay=96ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:32.487465 eth0 delay=72ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:32.489313 eth1 delay=23ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:47.493829 eth0 delay=33ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:20:47.496039 eth1 delay=79ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:02.497799 eth0 delay=13ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:02.498960 eth1 delay=29ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:17.500989 eth0 delay=27ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:17.502683 eth1 delay=10ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:32.505235 eth0 delay=45ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:32.506283 eth1 delay=15ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:47.508602 eth0 delay=69ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:21:47.510406 eth1 delay=55ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:02.512657 eth0 delay=15ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:02.514545 eth1 delay=27ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:17.516773 eth0 delay=37ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:17.518265 eth1 delay=54ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:32.519923 eth0 delay=75ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:32.521078 eth1 delay=80ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:47.524034 eth0 delay=30ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:22:47.525958 eth1 delay=64ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:02.528916 eth0 delay=30ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:02.531183 eth1 delay=16ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:17.533922 eth0 delay=92ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:17.535797 eth1 delay=95ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:32.537726 eth0 delay=11ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:32.539201 eth1 delay=57ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:47.541358 eth0 delay=70ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:23:47.542970 eth1 delay=30ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:02.544838 eth0 delay=15ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:02.546439 eth1 delay=32ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:17.548091 eth0 delay=44ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:17.549454 eth1 delay=90ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:34.038156 eth0 delay=82ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:34.039789 eth1 delay=55ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:49.041831 eth0 delay=98ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:24:49.043392 eth1 delay=44ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:04.045322 eth0 delay=46ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:04.046783 eth1 delay=44ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:19.048819 eth0 delay=93ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:19.050896 eth1 delay=65ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:34.052728 eth0 delay=74ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:34.054331 eth1 delay=83ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:49.056432 eth0 delay=35ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:25:49.058232 eth1 delay=62ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:04.060320 eth0 delay=12ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:04.061134 eth1 delay=47ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:19.063536 eth0 delay=18ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:19.064451 eth1 delay=56ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:34.068236 eth0 delay=50ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:34.069540 eth1 delay=68ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:49.073854 eth0 delay=75ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:26:49.076594 eth1 delay=38ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:04.080849 eth0 delay=49ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:04.081875 eth1 delay=29ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:19.084188 eth0 delay=94ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:19.084969 eth1 delay=54ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:34.088801 eth0 delay=31ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:34.089623 eth1 delay=54ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:49.091389 eth0 delay=57ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:27:49.093367 eth1 delay=74ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:28:04.095662 eth0 delay=26ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:28:04.096488 eth1 delay=58ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:28:19.102359 eth0 delay=13ms seed=5003
+/netem_random.py:11: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  print(f"{datetime.datetime.utcnow().isoformat()} {iface} delay={delay}ms seed={seed}", flush=True)
+2026-11-20T12:28:19.103220 eth1 delay=97ms seed=5003

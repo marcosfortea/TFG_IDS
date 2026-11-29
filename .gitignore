@@ -7,3 +7,7 @@ models/
 *.pcap
 *.pcapng
 .claude/
+prueba_fase1/loeo*/
+prueba_fase1/viab_a2/
+prueba_fase1/zeek_*/
+Claude outputs/
