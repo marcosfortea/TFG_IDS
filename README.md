@@ -110,22 +110,16 @@ src/
   validation/   validación del truncador, logs de la rejilla, análisis LOO del escenario y serie 2b
   apartado1/    métricas, IC95 y modelos por N de CICIDS2017
   analysis/     caracterización de las ejecuciones definitivas, conexiones de los pilotos, contraste con Liu et al.
-  legacy/       código de una fase anterior, que la cadena actual no usa
 lab/            laboratorio GNS3
   router/       Dockerfile del router, prep/ini/fin (y prep2/ini2/fin2 para 2a y 2b), netem_random.py, viab2a.sh
   nginx/        Dockerfile del servidor y sitio web que sirve (site/)
   clients/      generadores de tráfico
-                usados en los resultados de la memoria:
                   legit_mix.ps1           legítimo de def_1–def_8 y de 2b_1–2b_4
-                  ataque2b_curl.ps1       atacante de la inundación con curl (serie 2b)
-                bucle de Edge headless (serie 2a):
-                  ataque2a_edge_viab.ps1  versión de la prueba de viabilidad
-                  ataque2a_edge.ps1       versión para las ejecuciones 2a_1–2a_4, que no se realizaron
-                no usados en los resultados de la memoria:
-                  legit_loop.ps1          legítimo del piloto 1 (piloto01_v2 y piloto01_v3), descartado
-                  ataque2_wrk.lua, ataque2_legit.py   de un diseño anterior
-  cliente_ataque2/  no usado en los resultados de la memoria: Dockerfile del cliente Linux (wrk y Chromium
-                headless con Playwright), de un diseño anterior
+                  ataque2b_curl.ps1       atacante de la inundación con curl (serie 2b); la versión ejecutada en
+                                          2b_1–2b_4 es la copia de prueba_fase1/ (SHA-256 f1e0b782…); la de lab/
+                                          solo añade en un comentario el valor N = 20, registrado después
+                  ataque2a_edge_viab.ps1  bucle de Edge headless: versión de la prueba de viabilidad (serie 2a)
+                  ataque2a_edge.ps1       bucle de Edge headless: versión para las ejecuciones 2a_1–2a_4, que no se realizaron
 prueba_fase1/   análisis del escenario: ejecuciones_fase2.csv (datos de cada ejecución), registros de netem
                 (netem_log_*.txt) y copias de los scripts del laboratorio usados en las ejecuciones
 results/        salidas de la validación, de Weka y de los análisis
