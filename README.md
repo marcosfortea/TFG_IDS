@@ -1,6 +1,8 @@
-# TFG: cuántos paquetes de una conexión hacen falta para detectar LOIC
+# Determinación del número mínimo de paquetes necesarios para la detección temprana de ataques de red mediante aprendizaje automático
 
-Trabajo de Fin de Grado. Mide cuántos paquetes de cada conexión hacen falta para detectar el tráfico de LOIC a partir de los metadatos de la conexión que calcula Zeek. Usa dos fuentes:
+El trabajo estudia qué aprende realmente un detector que mira los primeros paquetes de una conexión. Para responderlo, mide con LOIC el número mínimo de paquetes (N\*) con el que el comportamiento de la conexión separa el ataque del tráfico legítimo, y qué información de esos paquetes lo permite. El código de este repositorio es el instrumento de esa medida.
+
+Usa dos fuentes:
 
 - **Estudio preliminar con CICIDS2017**: pcap del viernes 07/07/2017, recortado en la ventana del DDoS (`ddos_ventana`) y en un tramo benigno (`benigno_1130_1330`).
 - **Escenario propio en GNS3**: router, servidor nginx y dos clientes (W1 y W2). Incluye las ejecuciones definitivas de LOIC (`def_1`–`def_8`), la inundación con curl (serie 2b, `2b_1`–`2b_4`) y el navegador Edge (serie 2a: solo prueba de viabilidad; evaluación descriptiva).
@@ -112,11 +114,18 @@ src/
 lab/            laboratorio GNS3
   router/       Dockerfile del router, prep/ini/fin (y prep2/ini2/fin2 para 2a y 2b), netem_random.py, viab2a.sh
   nginx/        Dockerfile del servidor y sitio web que sirve (site/)
-  clients/      generadores: legítimos (legit_mix.ps1, ataque2a_edge.ps1, ataque2_legit.py) y de ataque
-                (ataque2b_curl.ps1, ataque2_wrk.lua); ataque2a_edge_viab.ps1 para la prueba de viabilidad
-                de la serie 2a; legit_loop.ps1, de un diseño anterior; no se usa en los resultados de la memoria
-  cliente_ataque2/  Dockerfile del cliente Linux del ataque 2 (wrk y Chromium headless con Playwright),
-                de un diseño anterior; no se usa en los resultados de la memoria
+  clients/      generadores de tráfico
+                usados en los resultados de la memoria:
+                  legit_mix.ps1           legítimo de def_1–def_8 y de 2b_1–2b_4
+                  ataque2b_curl.ps1       atacante de la inundación con curl (serie 2b)
+                bucle de Edge headless (serie 2a):
+                  ataque2a_edge_viab.ps1  versión de la prueba de viabilidad
+                  ataque2a_edge.ps1       versión para las ejecuciones 2a_1–2a_4, que no se realizaron
+                no usados en los resultados de la memoria:
+                  legit_loop.ps1          legítimo del piloto 1 (piloto01_v2 y piloto01_v3), descartado
+                  ataque2_wrk.lua, ataque2_legit.py   de un diseño anterior
+  cliente_ataque2/  no usado en los resultados de la memoria: Dockerfile del cliente Linux (wrk y Chromium
+                headless con Playwright), de un diseño anterior
 prueba_fase1/   análisis del escenario: ejecuciones_fase2.csv (datos de cada ejecución), registros de netem
                 (netem_log_*.txt) y copias de los scripts del laboratorio usados en las ejecuciones
 results/        salidas de la validación, de Weka y de los análisis
